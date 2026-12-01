@@ -2,7 +2,7 @@
 
 Estudio privado · Mérida, Yucatán, México · **https://polarissoundlab.com** (también https://drophlex.github.io)
 
-Sitio estático (HTML/CSS/JS, sin dependencias) con **ÓRBITA mini**, un sintetizador generativo en Web Audio que suena desde la primera interacción y se apaga con un clic (o con `Esc`).
+Sitio estático (HTML/CSS/JS, sin dependencias) con **CÉNIT**, la radio generativa de Polaris en Web Audio (nació del motor de ÓRBITA; los planetas tocan una nota al cruzar el cénit) que suena desde la primera interacción y se apaga con un clic (o con `Esc`).
 
 ## Editar
 - Textos, estilos y código: `src/index.html`, `src/style.css`, `src/app.js`
