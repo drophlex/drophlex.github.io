@@ -13,12 +13,12 @@ const VIDEOS = [
 ];
 const GH = 'https://github.com/drophlex/', W = 'https://drophlex.github.io/';
 const SOFT = [
-  { n: 'ÓRBITA', man: [GH + 'ORBITA/blob/main/docs/ORBITA-Web-Manual-ES.pdf', GH + 'ORBITA/blob/main/docs/ORBITA-Web-Manual-EN.pdf'], sub: ['Sintetizador generativo', 'Generative synthesizer'], p: ['Planetas que tocan notas al orbitar. La radio de esta página es su versión mini.', 'Planets that play notes as they orbit. This page’s radio is its mini version.'],
+  { n: 'ÓRBITA', man: [GH + 'ORBITA/blob/main/docs/ORBITA-Web-Manual-ES.pdf', GH + 'ORBITA/blob/main/docs/ORBITA-Web-Manual-EN.pdf'], sub: ['Sintetizador generativo', 'Generative synthesizer'], p: ['Planetas que tocan notas al orbitar. CÉNIT, la radio de esta página, nació de su motor.', 'Planets that play notes as they orbit. CÉNIT, this page’s radio, grew out of its engine.'],
     tags: [['Open source'], ['Web · VST3 · FM-1', 'w']], links: [['Web', 'https://drophlex.github.io/ORBITA/'], ['GitHub', GH + 'ORBITA']] },
   { n: 'ANDRÓMEDA', man: [GH + 'ANDROMEDA/blob/main/manual/ANDROMEDA-Manual-ES.pdf', GH + 'ANDROMEDA/blob/main/manual/ANDROMEDA-Manual-EN.pdf'], sub: ['Texturas y espacios', 'Textures & spaces'], p: ['Instrumento ambient con eco de cinta Space Tape y visuales de arte matemático.', 'Ambient instrument with Space Tape echo and mathematical-art visuals.'],
     tags: [['Open source'], ['Web · VST · FM-1', 'w']], links: [['Web', 'https://drophlex.github.io/ANDROMEDA/'], ['GitHub', GH + 'ANDROMEDA'], ['FM-1', GH + 'ANDROMEDAFM1']] },
-  { n: 'PULSAR', man: [GH + 'PULSAR/blob/main/manual/PULSAR-Manual-ES.pdf', GH + 'PULSAR/blob/main/manual/PULSAR-Manual-EN.pdf'], sub: ['Ritmo / secuencia / FX', 'Rhythm / sequence / FX'], p: ['Caja de ritmos de breaks e IDM.', 'Breaks and IDM drum machine.'],
-    tags: [['Open source'], ['Web · VST · FM-1', 'w']], links: [['Web', W + 'PULSAR/'], ['GitHub', GH + 'PULSAR']] },
+  { n: 'PULSAR', man: [GH + 'PULSAR/blob/main/manual/PULSAR-Manual-ES.pdf', GH + 'PULSAR/blob/main/manual/PULSAR-Manual-EN.pdf'], sub: ['Ritmo / secuencia / FX', 'Rhythm / sequence / FX'], p: ['Caja de ritmos de breaks e IDM. Ahora también nativa en el M-VAVE FM-1: breaks reales, escenas y un arreglo que se toca solo.', 'Breaks and IDM drum machine. Now native on the M-VAVE FM-1 too: real breaks, scenes and an arrangement that plays itself.'],
+    tags: [['Open source'], ['Web · VST · FM-1', 'w']], links: [['Web', W + 'PULSAR/'], ['FM-1', W + 'PULSAR/firmware/'], ['GitHub', GH + 'PULSAR']] },
   { n: 'DFD ACID', man: [GH + 'DFD-ACID-ENGINE/blob/main/manual/DFD-ACID-ENGINE-Web-Manual-ES.pdf', GH + 'DFD-ACID-ENGINE/blob/main/manual/DFD-ACID-ENGINE-Web-Manual-EN.pdf'], sub: ['Sintetizador acid', 'Acid synthesizer'], p: ['Sinte y secuenciador acid con slides y acentos.', 'Acid synth and sequencer with slides and accents.'],
     tags: [['Lab'], ['Web · VST3 · AU · FM-1', 'w']], links: [['Web', W + 'DFD-ACID-ENGINE/'], ['GitHub', GH + 'DFD-ACID-ENGINE']] },
   { n: 'OMEGA', man: [GH + 'OMEGA/blob/main/manual/Omega-Manual-ES.pdf', GH + 'OMEGA/blob/main/manual/Omega-Manual-EN.pdf'], sub: ['Master / mix bus', 'Master / mix bus'], p: ['Procesador de mastering con loudness BS.1770, pico real y A/B honesto al mismo volumen.', 'Mastering processor with BS.1770 loudness, true peak and honest level-matched A/B.'],
@@ -245,13 +245,13 @@ function updateButtons() {
   $('#player').classList.toggle('live', running);
   $('#player').classList.toggle('waiting', !running && wantOn);
 }
-['#start', '#start2'].forEach(s => $(s).addEventListener('click', startAudio));
-['#stop', '#stop2'].forEach(s => $(s).addEventListener('click', () => stopAudio()));
+$('#start').addEventListener('click', startAudio);
+$('#stop').addEventListener('click', () => stopAudio());
 // start with the first interaction anywhere (browsers forbid sound before it), unless the visitor turned it off
 const firstGesture = e => {
   ['pointerdown', 'keydown'].forEach(n => document.removeEventListener(n, firstGesture, true));
   if (store.get('audio', 'on') === 'off' || running) return;
-  if (e.target.closest && e.target.closest('#stop,#stop2,.vid')) return;
+  if (e.target.closest && e.target.closest('#stop,.vid')) return;
   startAudio();
 };
 ['pointerdown', 'keydown'].forEach(n => document.addEventListener(n, firstGesture, true));
