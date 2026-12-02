@@ -42,6 +42,8 @@
       reading: "Reading the cover…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't read that cover. Try the barcode on the back, or type it.",
       isThis: "Is it one of these? Tap it.", match: "match", notIt: "None of these", onDiscogs: "Look it up on Discogs ↗", retry: "Try again", read: (w) => `Read on the cover: <b>${w}</b>`,
       night: "Night mode", day: "Day mode", manual: "Manual", buyStore: (p) => `Get Pro${p ? " · " + p : ""}`, restore: "Restore purchases", storeErr: "The store didn't answer. Check your connection and try again.", nothingRestored: "No earlier purchase found on this account.",
+      trialH: "30 days of Pro, free", trialGo: "Start the free 30-day trial", trialOn: "Your 30 days of Pro start now.", tryFree: "Try Pro free",
+      trialNone: "You're on the free plan.", trialTerms: (r, sl, se, li) => `Everything unlocked for 30 days, no charge. When the trial ends you keep the free plan: up to ${r} records, sets of up to ${sl}, ${se} saved sets and ${li} listens a month. Pro is a single purchase; nothing is charged automatically.`,
       venues: { restaurant: "Restaurant", cafe: "Café", gym: "Gym", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Warm", dark: "Dark", euphoric: "Euphoric", deep: "Deep", groovy: "Groovy", dreamy: "Dreamy" },
       trial: (d) => `Trial · ${d} days`, free: "Free · Go Pro", pro: "Pro ✦",
@@ -86,6 +88,8 @@
       reading: "Leyendo la portada…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude leer esa portada. Prueba el código de barras de atrás, o escríbelo.",
       isThis: "¿Es alguno de estos? Tócalo.", match: "parecido", notIt: "Ninguno", onDiscogs: "Buscarlo en Discogs ↗", retry: "Otra vez", read: (w) => `Leí en la portada: <b>${w}</b>`,
       night: "Modo noche", day: "Modo día", manual: "Manual", buyStore: (p) => `Obtener Pro${p ? " · " + p : ""}`, restore: "Restaurar compras", storeErr: "La tienda no respondió. Revisa tu conexión e intenta otra vez.", nothingRestored: "No hay compras anteriores en esta cuenta.",
+      trialH: "30 días de Pro, gratis", trialGo: "Empezar la prueba gratis de 30 días", trialOn: "Tus 30 días de Pro empiezan ahora.", tryFree: "Prueba Pro gratis",
+      trialNone: "Estás en el plan gratis.", trialTerms: (r, sl, se, li) => `Todo desbloqueado durante 30 días, sin costo. Al terminar la prueba conservas el plan gratis: hasta ${r} discos, sets de hasta ${sl}, ${se} sets guardados y ${li} escuchas al mes. Pro es una sola compra; no se cobra nada automáticamente.`,
       venues: { restaurant: "Restaurante", cafe: "Cafetería", gym: "Gimnasio", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Cálido", dark: "Oscuro", euphoric: "Eufórico", deep: "Profundo", groovy: "Groovy", dreamy: "Onírico" },
       trial: (d) => `Prueba · ${d} días`, free: "Gratis · Hazte Pro", pro: "Pro ✦",
@@ -119,22 +123,31 @@
   const t = (k, ...a) => { const v = W[st.lang][k] ?? W.en[k] ?? k; return typeof v === "function" ? v(...a) : v; };
   let isPro = false;
   /* the App Store / Google Play edition sells Pro through the store itself */
-  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()), PID = "mx.polarissoundlab.selector.pro";
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()), PID = "mx.polarissoundlab.selector.pro", TID = "mx.polarissoundlab.selector.trial30";
   let storeProduct = null;
   function initStore() {
     const C = window.CdvPurchase; if (!NATIVE || !C) return;
     const { store, ProductType, Platform } = C, plat = window.Capacitor.getPlatform() === "ios" ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
-    store.register([{ id: PID, type: ProductType.NON_CONSUMABLE, platform: plat }]);
+    store.register([{ id: PID, type: ProductType.NON_CONSUMABLE, platform: plat }].concat(IOS_TRIAL ? [{ id: TID, type: ProductType.NON_CONSUMABLE, platform: plat }] : []));
+    const startTrial = () => { if (!st.trialStart) { st.trialStart = Date.now(); save(); paintPlan(); route(); return true; } return false; };
     store.when().productUpdated((p) => { if (p.id === PID) storeProduct = p; })
       .approved((tr) => tr.verify()).verified((r) => r.finish())
-      .finished(() => { if (!isPro) { isPro = true; st.storePro = true; save(); paintPlan(); closeModal(); toast(t("thanks")); route(); } })
-      .receiptUpdated(() => { const p = store.get(PID, plat); if (p && p.owned && !isPro) { isPro = true; st.storePro = true; save(); paintPlan(); route(); } });
+      .finished((tr) => {
+        const ids = (tr.products || []).map((x) => x.id);
+        if (ids.includes(TID)) { if (startTrial()) { closeModal(); toast(t("trialOn")); } return; }
+        if (!isPro) { isPro = true; st.storePro = true; save(); paintPlan(); closeModal(); toast(t("thanks")); route(); }
+      })
+      .receiptUpdated(() => {
+        const p = store.get(PID, plat); if (p && p.owned && !isPro) { isPro = true; st.storePro = true; save(); paintPlan(); route(); }
+        const tp = IOS_TRIAL && store.get(TID, plat); if (tp && tp.owned) startTrial();
+      });
     store.initialize([plat]).catch(() => {});
   }
   document.addEventListener("deviceready", initStore, false);
   /* after a good night, ask once in a while for a store review (the store decides whether to show it) */
   function askReview() { if (!NATIVE || (st.reviewAt && Date.now() - st.reviewAt < 120 * 864e5)) return; st.reviewAt = Date.now(); save(); try { window.Capacitor.nativePromise("InAppReview", "requestReview", {}).catch(() => {}); } catch {} }
-  const trialDays = () => Math.max(0, TRIAL_DAYS - Math.floor((Date.now() - st.first) / 864e5));
+  const IOS_TRIAL = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === "ios");
+  const trialDays = () => { const from = IOS_TRIAL ? st.trialStart : st.first; return from ? Math.max(0, TRIAL_DAYS - Math.floor((Date.now() - from) / 864e5)) : 0; };
   const full = () => isPro || trialDays() > 0;
   const toast = (m) => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2800); };
 
@@ -158,7 +171,7 @@
   }
   function paintPlan() {
     const p = $("#plan"); p.classList.toggle("pro", isPro);
-    p.textContent = isPro ? t("pro") : trialDays() > 0 ? t("trial", trialDays()) : t("free");
+    p.textContent = isPro ? t("pro") : trialDays() > 0 ? t("trial", trialDays()) : IOS_TRIAL && !st.trialStart ? t("tryFree") : t("free");
   }
   const night = () => document.documentElement.dataset.theme === "night";
   function setTheme(n) { document.documentElement.dataset.theme = n ? "night" : "day"; $('meta[name="theme-color"]').content = n ? "#0e0e10" : "#f2efe6"; window.dispatchEvent(new Event("themechange")); }
@@ -408,7 +421,7 @@
         setTimeout(() => {
           const bpm = S.detectBPM(ds, sr), key = S.detectKey(ds, sr), energy = S.detectEnergy(ds, sr, bpm);
           st.listens.n++; save();
-          out.innerHTML = `${t("heard")} <b>${bpm || "–"}</b> BPM · <b>${key.key}</b> (${key.name}) · ${t("energy")} <b>${energy}</b> <small>· ${t("conf")} ${Math.round(key.confidence * 100)}%</small>`;
+          out.innerHTML = `<div class="stat3"><div><b>${bpm || "–"}</b>BPM</div><div><b>${key.key}</b>${key.name}</div><div><b>${energy}</b>${t("energy")}</div></div><small>${t("heard")} · ${t("conf")} ${Math.round(key.confidence * 100)}%</small>`;
           done && done({ bpm, key: key.key, energy });
         }, 30);
       }
@@ -488,7 +501,7 @@
     const x = b.tracks[b.i], nx = b.tracks[b.i + 1];
     el.innerHTML = `<div class="booth"><div class="platter" id="platter">${x.cover ? `<img src="${esc(x.cover)}" alt="">` : `<div class="lab"></div>`}</div>
       <div class="now"><small>${t("nowPlaying")} · ${b.i + 1}/${b.tracks.length}</small><h2>${esc(x.title || x.record)}</h2><div class="by">${esc(x.artist)} · ${esc(x.record)} ${x.pos ? "· " + esc(x.pos) : ""}</div>
-        <div class="big3"><div><b>${x.bpm ? Math.round(x.bpm * (1 + (x.pitch || 0) / 100) * 10) / 10 : "–"}</b>BPM</div><div><b>${x.pitch > 0 ? "+" : ""}${x.pitch || 0}%</b>PITCH</div><div><b>${x.key || "–"}</b>KEY</div><div><b>${x.energy || "–"}</b>${st.lang === "es" ? "ENERGÍA" : "ENERGY"}</div></div>
+        <div class="big3"><div><b>${x.bpm ? Math.round(x.bpm * (1 + (x.pitch || 0) / 100) * 10) / 10 : "–"}</b>BPM</div><div><b>${x.pitch > 0 ? "+" : ""}${x.pitch || 0}%</b>PITCH</div><div><b>${x.key || "–"}</b>${st.lang === "es" ? "TONO" : "KEY"}</div><div><b>${x.energy || "–"}</b>${st.lang === "es" ? "ENERGÍA" : "ENERGY"}</div></div>
         ${nx ? `<small>${t("upNext")}</small><div class="next">${nx.cover ? `<img src="${esc(nx.cover)}" alt="">` : `<div class="ph"></div>`}<div><b>${esc(nx.title || nx.record)}</b><br><small>${esc(nx.artist)} · ${t("pitchTo")} ${nx.pitch > 0 ? "+" : ""}${nx.pitch}% · ${nx.key || "–"} · ${t("mixQ")} ${nx.trans}</small></div></div>` : `<small>${t("end")}</small>`}
         <div class="bctl"><button class="btn ghost" id="bPrev" ${b.i ? "" : "disabled"}>${t("prev")}</button><button class="btn gold big" id="bNext" ${nx ? "" : "disabled"}>${t("nextB")}</button><button class="btn ghost fire ${x.fire ? "on" : ""}" id="bFire">✦ ${t("fireT")}</button><span class="timer" id="bTime"></span></div></div></div>`;
     $("#bPrev").onclick = () => { b.i--; save(); renderBooth(); };
@@ -549,12 +562,14 @@
   function proModal(msg) {
     const d = trialDays();
     modal(`<div class="pro"><div class="eyebrow" style="text-align:center">✦</div><h2>${t("proH")}</h2>
-      <p class="lede">${msg ? `<b style="color:var(--hot)">${esc(msg)}</b><br>` : ""}${isPro ? t("already") : d > 0 ? t("trialLeft", d) : t("trialOver")} ${isPro ? "" : t("proL")}</p>
+      <p class="lede">${msg ? `<b style="color:var(--hot)">${esc(msg)}</b><br>` : ""}${isPro ? t("already") : d > 0 ? t("trialLeft", d) : IOS_TRIAL && !st.trialStart ? t("trialNone") : t("trialOver")} ${isPro ? "" : t("proL")}</p>
+      ${IOS_TRIAL && !isPro && !st.trialStart ? `<div class="trialBox"><b>${t("trialH")}</b><p>${t("trialTerms", FREE.records, FREE.slots, FREE.sets, FREE.listens)}</p><button class="btn gold big" id="trialGo">${t("trialGo")}</button></div>` : ""}
       <div class="plans"><div class="pl"><h3>${t("planFree")}</h3><div class="price">US$0 <small>${t("forever")}</small></div><ul>${t("freeL").map((x) => `<li>${x}</li>`).join("")}</ul></div>
         <div class="pl best" data-badge="${st.lang === "es" ? "RECOMENDADO" : "RECOMMENDED"}"><h3>${t("planPro")}</h3><div class="price">${NATIVE && storeProduct?.pricing?.price ? esc(storeProduct.pricing.price) : "US$29"} <small>${t("once")}</small></div><ul>${t("proL2").map((x) => `<li>${x}</li>`).join("")}</ul>
           ${isPro ? "" : NATIVE ? `<button class="btn gold" id="storeBuy" style="margin-top:14px;width:100%">${t("buyStore", storeProduct?.pricing?.price || "")}</button><button class="btn ghost sm" id="storeRestore" style="margin-top:8px;width:100%">${t("restore")}</button>` : `<a class="btn gold" style="margin-top:14px;width:100%" href="${BUY}" target="_blank" rel="noopener">${t("buy")}</a>`}</div></div>
       ${isPro ? "" : `<form class="keyform" id="kf"><b>${t("haveKey")}</b><input id="kEmail" type="email" placeholder="${t("email")}" required><input id="kKey" placeholder="${t("keyL")}" required><button class="btn">${t("activate")}</button><p id="kMsg" class="lede"></p></form>`}</div>`, (m) => {
-      const sb = $("#storeBuy", m), sr = $("#storeRestore", m), C = window.CdvPurchase;
+      const sb = $("#storeBuy", m), sr = $("#storeRestore", m), tg = $("#trialGo", m), C = window.CdvPurchase;
+      if (tg) tg.onclick = () => { const o = C && C.store.get(TID)?.getOffer(); if (o) o.order().then((err) => err && err.code !== C.ErrorCode.PAYMENT_CANCELLED && toast(t("storeErr"))); else toast(t("storeErr")); };
       if (sb) sb.onclick = () => { const o = C && C.store.get(PID)?.getOffer(); if (o) o.order().then((err) => err && err.code !== C.ErrorCode.PAYMENT_CANCELLED && toast(t("storeErr"))); else toast(t("storeErr")); };
       if (sr) sr.onclick = () => { if (C) C.store.restorePurchases().then(() => toast(t(isPro ? "thanks" : "nothingRestored"))); };
       const f = $("#kf", m); if (!f) return;
@@ -570,6 +585,7 @@
   if (st.storePro && NATIVE) isPro = true;
   (async () => { if (st.licence) isPro = isPro || await S.verifyLicence(st.licence.email, st.licence.key).catch(() => false); paintWords(); route(); })();
   paintWords(); route();
+  if (IOS_TRIAL && !st.trialStart && !st.trialOffered && !isPro) setTimeout(() => { st.trialOffered = true; save(); proModal(); }, 1600);
   if (!NATIVE && "serviceWorker" in navigator) {
     const had = !!navigator.serviceWorker.controller; let once = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !once) { once = true; location.reload(); } });

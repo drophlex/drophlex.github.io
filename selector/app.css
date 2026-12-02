@@ -299,3 +299,8 @@ html{transition:background .25s}
 .cover .lbl{color:#f2efe6}
 :root[data-theme=night] .toolbar .btn{color:var(--paper);border-color:var(--paper);background:var(--ink)}
 :root[data-theme=night] .slot .ph,:root[data-theme=night] .res .ph,:root[data-theme=night] .next .ph{background:#222}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);margin:4px 0 8px;text-align:center}
+.stat3 div{padding:8px 4px 6px;border-right:2px solid var(--ink);font:700 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.stat3 div:last-child{border-right:0}
+.stat3 b{display:block;font:900 40px/.9 var(--sans);font-stretch:62%;color:var(--ink);background:none;padding:0;margin-bottom:3px}
+.stat3 div:first-child b{color:var(--hot)}
+.trialBox{border:3px solid var(--hot);padding:16px 18px;margin:0 0 18px;text-align:center}.trialBox b{display:block;font:900 30px/.9 var(--sans);font-stretch:62%;text-transform:uppercase;color:var(--hot)}.trialBox p{color:var(--mute);font-size:13.5px;margin:8px 0 12px}
