@@ -482,7 +482,7 @@ function composed() {
 function warn(txt) { const n = $('#formNote'); n.textContent = txt; n.style.color = RED; }
 $('#form').addEventListener('submit', e => { e.preventDefault(); const c = composed();
   if (!c.ok) return warn(lang === 'es' ? 'Escribe tu nombre y tu mensaje.' : 'Please write your name and message.');
-  location.href = `mailto:PolarisSoundLab@gmail.com?subject=${encodeURIComponent('[PSL] ' + c.svc + ' — ' + c.name)}&body=${encodeURIComponent(c.text)}`; });
+  location.href = `mailto:hola@polarissoundlab.com?subject=${encodeURIComponent('[PSL] ' + c.svc + ' — ' + c.name)}&body=${encodeURIComponent(c.text)}`; });
 $('#igSend').addEventListener('click', async () => { const c = composed();
   if (!c.ok) return warn(lang === 'es' ? 'Escribe tu nombre y tu mensaje.' : 'Please write your name and message.');
   try { await navigator.clipboard.writeText(c.text); } catch {}
