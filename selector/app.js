@@ -107,18 +107,13 @@
   const full = () => isPro || trialDays() > 0;
   const toast = (m) => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2800); };
 
-  // ------------------------------------------------------------ sky
+  // ------------------------------------------------------------ print grid (registration marks)
   (() => {
-    const c = $("#sky"), g = c.getContext("2d"); let stars = [], w, h;
-    const size = () => { w = c.width = innerWidth * devicePixelRatio; h = c.height = innerHeight * devicePixelRatio; stars = Array.from({ length: Math.round(w * h / 9000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + .2, p: Math.random() * 6.28, s: .3 + Math.random() })); };
+    const c = $("#sky"), g = c.getContext("2d");
+    const size = () => { const d = devicePixelRatio, w = c.width = innerWidth * d, h = c.height = innerHeight * d, s = 48 * d;
+      g.clearRect(0, 0, w, h); g.strokeStyle = "rgba(11,11,13,.13)"; g.lineWidth = d;
+      for (let x = s / 2; x < w; x += s) for (let y = s / 2; y < h; y += s) { g.beginPath(); g.moveTo(x - 3 * d, y); g.lineTo(x + 3 * d, y); g.moveTo(x, y - 3 * d); g.lineTo(x, y + 3 * d); g.stroke(); } };
     size(); addEventListener("resize", size);
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const draw = (ts) => {
-      g.clearRect(0, 0, w, h);
-      for (const s of stars) { const a = .25 + .55 * (0.5 + 0.5 * Math.sin(s.p + ts / 1000 * s.s)); g.fillStyle = `rgba(240,225,190,${a})`; g.beginPath(); g.arc(s.x, s.y, s.r * devicePixelRatio, 0, 6.28); g.fill(); }
-      if (!still) requestAnimationFrame(draw);
-    };
-    requestAnimationFrame(draw);
   })();
 
   // ------------------------------------------------------------ chrome
@@ -340,8 +335,8 @@
     const real = r.tracks.map((x, i) => `${px(i)},${py(x.energy || 5)}`).join(" ");
     const C = 2 * Math.PI * 64, q = (s) => s >= 80 ? "" : s >= 60 ? "mid" : "low";
     $("#setOut").innerHTML = `<div class="setHead">
-      <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="8"/><circle cx="75" cy="75" r="64" fill="none" stroke="url(#sg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - r.score / 100)}" style="transition:stroke-dashoffset 1s"/><defs><linearGradient id="sg"><stop offset="0" stop-color="#8d6ee0"/><stop offset="1" stop-color="#f0dcab"/></linearGradient></defs></svg><b>${r.score}<small>${t("score")}</small></b></div>
-      <div><svg class="curve" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><polyline points="${target}" fill="none" stroke="rgba(214,182,118,.35)" stroke-width="2" stroke-dasharray="4 5"/><polyline points="${real}" fill="none" stroke="#f0dcab" stroke-width="2.5"/>${r.tracks.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.energy || 5)}" r="4" fill="#f0dcab"/>`).join("")}</svg>
+      <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(11,11,13,.1)" stroke-width="14"/><circle cx="75" cy="75" r="64" fill="none" stroke="#ff4d1a" stroke-width="14" stroke-linecap="butt" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - r.score / 100)}" style="transition:stroke-dashoffset 1s"/></svg><b>${r.score}<small>${t("score")}</small></b></div>
+      <div><svg class="curve" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><polyline points="${target}" fill="none" stroke="rgba(11,11,13,.4)" stroke-width="2" stroke-dasharray="3 5"/><polyline points="${real}" fill="none" stroke="#ff4d1a" stroke-width="3"/>${r.tracks.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.energy || 5)}" r="5" fill="#0b0b0d"/>`).join("")}</svg>
         <div class="subs"><span>${t("flow")} <b>${r.flow}</b></span><span>${t("fit")} <b>${r.fit}</b></span><span>${t("venues")[r.venue]}${r.mood ? " · " + t("moods")[r.mood] : ""}</span><span>${n} ${st.lang === "es" ? "discos" : "records"}</span></div></div></div>
       <div class="set">${r.tracks.map((x, i) => `${i ? `<div class="mix"><span class="q ${q(x.trans)}">${t("mixQ")} ${x.trans}</span><span>${t("pitchTo")} ${x.pitch > 0 ? "+" : ""}${x.pitch}%</span></div>` : ""}
         <div class="slot" data-slot="${i}"><span class="n">${i + 1}</span>${x.cover ? `<img src="${esc(x.cover)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">` : `<div class="ph"></div>`}
@@ -420,12 +415,12 @@
     const cx = 260, cy = 260, seg = (n, r0, r1, letter) => {
       const a0 = ((n - 1) * 30 - 105) * Math.PI / 180, a1 = a0 + 30 * Math.PI / 180, p = (r, a) => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
       const k = n + letter, sc = S.keyScore(wheelSel, k), am = (a0 + a1) / 2, tr = (r0 + r1) / 2;
-      const col = k === wheelSel ? "#f0dcab" : `hsla(${(n * 30 + 200) % 360},55%,${letter === "A" ? 48 : 60}%,${sc >= 90 ? .95 : sc >= 70 ? .55 : .14})`;
-      return `<path data-k="${k}" d="M${p(r0, a0)} A${r0},${r0} 0 0 1 ${p(r0, a1)} L${p(r1, a1)} A${r1},${r1} 0 0 0 ${p(r1, a0)} Z" fill="${col}" stroke="#07060c" stroke-width="2"/>
-        <text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) - 4}" text-anchor="middle"${k === wheelSel ? ' style="fill:#1a1206"' : ""}>${k}</text><text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) + 11}" text-anchor="middle" style="font-size:10px;opacity:.75${k === wheelSel ? ";fill:#1a1206" : ""}">${S.keyName(k)}</text>`;
+      const col = k === wheelSel ? "#ff4d1a" : sc >= 90 ? (letter === "A" ? "#0b0b0d" : "#1ae0ff") : sc >= 70 ? (letter === "A" ? "rgba(11,11,13,.45)" : "rgba(26,224,255,.45)") : "rgba(11,11,13,.06)";
+      return `<path data-k="${k}" d="M${p(r0, a0)} A${r0},${r0} 0 0 1 ${p(r0, a1)} L${p(r1, a1)} A${r1},${r1} 0 0 0 ${p(r1, a0)} Z" fill="${col}" stroke="#f2efe6" stroke-width="3"/>
+        <text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) - 4}" text-anchor="middle"${k === wheelSel || (sc >= 90 && letter === "A") ? ' style="fill:#f2efe6"' : ""}>${k}</text><text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) + 11}" text-anchor="middle" style="font-size:9px;opacity:.75${k === wheelSel || (sc >= 90 && letter === "A") ? ";fill:#f2efe6" : ""}">${S.keyName(k)}</text>`;
     };
     let s = `<svg viewBox="0 0 520 520">`; for (let n = 1; n <= 12; n++) s += seg(n, 170, 250, "B") + seg(n, 90, 168, "A");
-    s += `<circle cx="${cx}" cy="${cy}" r="86" fill="#0d0b14" stroke="rgba(214,182,118,.3)"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font:500 40px 'Cormorant Garamond';fill:#f0dcab">${wheelSel}</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" style="font-size:13px;fill:#a19ab4">${S.keyName(wheelSel)}</text></svg>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="86" fill="#0b0b0d"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font:800 44px 'Archivo';font-stretch:75%;fill:#f2efe6">${wheelSel}</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" style="font-size:11px;fill:#1ae0ff;letter-spacing:.1em">${S.keyName(wheelSel)}</text></svg>`;
     $("#wheel").innerHTML = s; $$("#wheel path").forEach((p) => p.onclick = () => { wheelSel = p.dataset.k; drawWheel(); });
   }
 
@@ -434,7 +429,7 @@
   function proModal(msg) {
     const d = trialDays();
     modal(`<div class="pro"><div class="eyebrow" style="text-align:center">✦</div><h2>${t("proH")}</h2>
-      <p class="lede">${msg ? `<b style="color:var(--gold2)">${esc(msg)}</b><br>` : ""}${isPro ? t("already") : d > 0 ? t("trialLeft", d) : t("trialOver")} ${isPro ? "" : t("proL")}</p>
+      <p class="lede">${msg ? `<b style="color:var(--hot)">${esc(msg)}</b><br>` : ""}${isPro ? t("already") : d > 0 ? t("trialLeft", d) : t("trialOver")} ${isPro ? "" : t("proL")}</p>
       <div class="plans"><div class="pl"><h3>${t("planFree")}</h3><div class="price">US$0 <small>${t("forever")}</small></div><ul>${t("freeL").map((x) => `<li>${x}</li>`).join("")}</ul></div>
         <div class="pl best" data-badge="${st.lang === "es" ? "RECOMENDADO" : "RECOMMENDED"}"><h3>${t("planPro")}</h3><div class="price">US$29 <small>${t("once")}</small></div><ul>${t("proL2").map((x) => `<li>${x}</li>`).join("")}</ul>
           ${isPro ? "" : `<a class="btn gold" style="margin-top:14px;width:100%" href="${BUY}" target="_blank" rel="noopener">${t("buy")}</a>`}</div></div>
