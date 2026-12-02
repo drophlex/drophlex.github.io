@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Polaris Selector · the vinyl DJ's oracle</title>
+<meta name="description" content="Catalogue your records, read their tempo and key by ear, and let the oracle build the set for the room: restaurant, café, gym, club, bar or ambient.">
+<meta name="theme-color" content="#07060c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta property="og:title" content="Polaris Selector">
+<meta property="og:description" content="The vinyl DJ's oracle. 30 days free.">
+<meta property="og:image" content="https://polarissoundlab.com/selector/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#crate" aria-label="Polaris Selector">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="gl" r=".5"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#ecd7a4" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="32" cy="32" r="22" fill="url(#gl)" opacity=".35"/><path d="M32 4l3.2 24.8L60 32l-24.8 3.2L32 60l-3.2-24.8L4 32l24.8-3.2z" fill="#ecd7a4"/><path d="M32 18l1.4 12.6L46 32l-12.6 1.4L32 46l-1.4-12.6L18 32l12.6-1.4z" fill="#fff8e6"/></svg>
+      <span><b>POLARIS</b><i>Selector</i></span>
+    </a>
+    <nav id="nav">
+      <button data-v="crate" data-i="nav.crate">Crate</button>
+      <button data-v="oracle" data-i="nav.oracle">Oracle</button>
+      <button data-v="booth" data-i="nav.booth">Booth</button>
+      <button data-v="journal" data-i="nav.journal">Journal</button>
+      <button data-v="tools" data-i="nav.tools">Tools</button>
+    </nav>
+    <div class="hright">
+      <button class="plan" id="plan"></button>
+      <button class="lang" id="lang">ES</button>
+    </div>
+  </header>
+
+  <!-- CRATE -->
+  <section class="view" id="v-crate">
+    <div class="hero">
+      <div class="eyebrow" data-i="crate.eye">Your crate</div>
+      <h1 data-i="crate.h">Every record you own, <em>read like a star chart.</em></h1>
+      <p class="lede" data-i="crate.lede">Search by artist, album or barcode. Then let the needle play and Polaris reads the tempo and the key by ear.</p>
+      <form class="search" id="search">
+        <input id="q" autocomplete="off" data-ip="crate.ph" placeholder="Artist, album, or barcode…">
+        <button class="btn gold" data-i="crate.find">Find</button>
+        <button type="button" class="btn ghost" id="manual" data-i="crate.manual">Add by hand</button>
+      </form>
+      <div id="results" class="results"></div>
+    </div>
+    <div class="toolbar">
+      <input id="filter" data-ip="crate.filter" placeholder="Filter: artist, title, genre, 8A, 120…">
+      <select id="sort"><option value="added" data-i="sort.added">Newest</option><option value="artist" data-i="sort.artist">Artist</option><option value="bpm" data-i="sort.bpm">Tempo</option></select>
+      <span class="meter" id="crateMeter"></span>
+      <span class="sp"></span>
+      <button class="btn ghost sm" id="exportBtn" data-i="crate.export">Back up</button>
+      <label class="btn ghost sm"><span data-i="crate.import">Restore</span><input type="file" id="importFile" accept="application/json" hidden></label>
+    </div>
+    <div id="crateGrid" class="grid"></div>
+    <div id="crateEmpty" class="empty">
+      <div class="disc"></div>
+      <p data-i="crate.empty">Your crate is empty. Find your first record above – or try the demo crate.</p>
+      <button class="btn gold" id="demoBtn" data-i="crate.demo">Load the demo crate</button>
+    </div>
+  </section>
+
+  <!-- ORACLE -->
+  <section class="view" id="v-oracle">
+    <div class="eyebrow" data-i="oracle.eye">The oracle</div>
+    <h1 data-i="oracle.h">Tell it the room. <em>It reads the set.</em></h1>
+    <div class="panel">
+      <h3 data-i="oracle.where">Where are you playing?</h3>
+      <div class="venues" id="venues"></div>
+      <h3 data-i="oracle.mood">What should it feel like?</h3>
+      <div class="chips" id="moods"></div>
+      <div class="orow">
+        <label><span data-i="oracle.count">Records</span> <b id="countV">10</b><input type="range" id="count" min="2" max="40" value="10"></label>
+        <label><span data-i="oracle.range">Pitch range</span>
+          <select id="range"><option value="8">±8%</option><option value="16">±16%</option><option value="6">±6%</option></select></label>
+        <label class="chk"><input type="checkbox" id="keylock"> <span data-i="oracle.keylock">Key lock / master tempo</span></label>
+        <button class="btn gold big" id="consult" data-i="oracle.go">Consult the oracle</button>
+      </div>
+    </div>
+    <div id="setOut"></div>
+  </section>
+
+  <!-- BOOTH -->
+  <section class="view" id="v-booth">
+    <div id="booth"></div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="view" id="v-journal">
+    <div class="eyebrow" data-i="journal.eye">Journal</div>
+    <h1 data-i="journal.h">Every night teaches <em>the next one.</em></h1>
+    <p class="lede" data-i="journal.lede">Rate your sets and mark the records that lit the room. The oracle learns from them.</p>
+    <div id="journalList"></div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="view" id="v-tools">
+    <div class="eyebrow" data-i="tools.eye">Tools</div>
+    <h1 data-i="tools.h">The selector's <em>instruments.</em></h1>
+    <div class="tools">
+      <div class="panel tool" id="listenTool">
+        <h3 data-i="tools.listen">Listen</h3>
+        <p class="lede" data-i="tools.listenL">Hold the phone near the speaker for 20 seconds. Polaris reads the tempo, the key and the energy.</p>
+        <button class="orb" id="listenBtn"><span class="ring"></span><span class="ring r2"></span><b data-i="tools.listenGo">Listen</b></button>
+        <div id="listenOut" class="readout"></div>
+      </div>
+      <div class="panel tool">
+        <h3 data-i="tools.tap">Tap tempo</h3>
+        <button class="tap" id="tapBtn"><b id="tapBpm">—</b><small data-i="tools.tapL">tap with the kick</small></button>
+        <button class="btn ghost sm" id="tapReset" data-i="tools.reset">Reset</button>
+      </div>
+      <div class="panel tool">
+        <h3 data-i="tools.pitch">Pitch</h3>
+        <div class="pitchcalc">
+          <label><span data-i="tools.from">Record</span><input type="number" id="pcA" value="120" step="0.1"></label>
+          <label><span data-i="tools.to">Target</span><input type="number" id="pcB" value="124" step="0.1"></label>
+        </div>
+        <div class="readout" id="pcOut"></div>
+      </div>
+      <div class="panel tool wide">
+        <h3 data-i="tools.wheel">Camelot wheel</h3>
+        <p class="lede" data-i="tools.wheelL">Tap a key: the bright ones mix with it.</p>
+        <div id="wheel"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Polaris Sound Lab · Mérida, Yucatán</span>
+    <a href="https://polarissoundlab.com/" data-i="foot.more">More from the lab</a>
+    <a id="footPro" href="#" data-i="foot.pro">Polaris Selector Pro</a>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="x" id="mclose" aria-label="Close">×</button><div id="mbody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
