@@ -289,6 +289,10 @@ footer .cross.l{left:16px;top:14px}footer .cross.r{right:16px;top:14px}
 .player.waiting .hint{display:block}
 .player.waiting .btn.go{animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,59,34,.35)}}
+
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+#form.sent .formNote{color:#0d0d0f;font-weight:700}
+#sendBtn:disabled{opacity:.5;cursor:wait}
 </style>
 </head>
 <body>
@@ -451,16 +455,18 @@ footer .cross.l{left:16px;top:14px}footer .cross.r{right:16px;top:14px}
 </section>
 
 <section id="contacto">
- <div class="sh rv"><span class="n">04</span><h2 class="wide" data-en="Contact">Contacto</h2><div class="meta mono"><span class="jp">連絡</span><span data-en="E-mail or Instagram only">Solo correo o Instagram</span></div></div>
+ <div class="sh rv"><span class="n">04</span><h2 class="wide" data-en="Contact">Contacto</h2><div class="meta mono"><span class="jp">連絡</span><span data-en="Written messages only">Solo por escrito</span></div></div>
  <div class="contact rv">
   <div class="rules">
-   <div class="big"><span data-en="By appointment only //">Solo con cita //</span><span class="red" data-en="E-mail or Instagram">Correo o Instagram</span></div>
+   <div class="big"><span data-en="By appointment only //">Solo con cita //</span><span class="red" data-en="Write to us">Escríbenos</span></div>
    <a class="chan" id="mailLink" href="mailto:hola@polarissoundlab.com"><svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><g fill="none" stroke="#0d0d0f" stroke-width="3"><rect x="2" y="2" width="36" height="26"/><path d="M2 2l18 15L38 2"/></g></svg><span><b data-en="E-mail">Correo</b><small>hola@polarissoundlab.com</small></span></a>
    <a class="chan" href="https://ig.me/m/polaris.sound.lab" target="_blank" rel="noopener"><svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#0d0d0f" stroke-width="3.5"><rect x="3" y="3" width="38" height="38" rx="10"/><circle cx="22" cy="22" r="9"/></g></svg><span><b data-en="Instagram DM">DM de Instagram</b><small>@polaris.sound.lab</small></span></a>
-   <p class="no mono" data-en="No calls · No WhatsApp · No walk-ins<br>Every project starts in writing: tell us what you need and we reply with a date and a quote.">Sin llamadas · Sin WhatsApp · Sin visitas sin cita<br>Todo proyecto empieza por escrito: cuéntanos qué necesitas y respondemos con fecha y cotización.</p>
+   <p class="no mono" data-en="No calls · No walk-ins<br>Leave your e-mail or WhatsApp in the form: we reply there with a date and a quote, usually within 24 h.">Sin llamadas · Sin visitas sin cita<br>Deja tu correo o WhatsApp en el formulario: te respondemos ahí con fecha y cotización, normalmente en menos de 24 h.</p>
   </div>
   <form id="form" novalidate>
    <label><span data-en="Name">Nombre</span><input name="name" required autocomplete="name"></label>
+   <label><span data-en="E-mail or WhatsApp">Correo o WhatsApp</span><input name="contact" required autocomplete="email" data-ph-en="you@mail.com · 999 123 4567" placeholder="tu@correo.com · 999 123 4567"></label>
+   <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
    <label><span data-en="Service">Servicio</span>
     <select name="svc" id="svcSel">
      <option value="vinilo" data-en="Vinyl wash &amp; flattening">Limpieza y aplanado de vinilos</option>
@@ -473,10 +479,10 @@ footer .cross.l{left:16px;top:14px}footer .cross.r{right:16px;top:14px}
     </select></label>
    <label class="full"><span data-en="Message">Mensaje</span><textarea name="msg" required data-ph-en="Tell us about your project, dates and references." placeholder="Cuéntanos tu proyecto, fechas y referencias."></textarea></label>
    <div class="sendRow full">
-    <button type="submit" class="mail" data-en="Send by e-mail →">Enviar por correo →</button>
-    <button type="button" class="igb" id="igSend" data-en="Copy &amp; open Instagram">Copiar y abrir Instagram</button>
+    <button type="submit" class="mail" id="sendBtn" data-en="Send message →">Enviar mensaje →</button>
+    <button type="button" class="igb" id="igSend" data-en="Or via Instagram">O por Instagram</button>
    </div>
-   <p class="formNote mono" id="formNote" data-en="Opens your e-mail app with everything filled in.">Abre tu app de correo con todo listo.</p>
+   <p class="formNote mono" id="formNote" data-en="Goes straight to the studio. No e-mail app, no passwords.">Llega directo al estudio. Sin abrir tu correo ni dar contraseñas.</p>
   </form>
  </div>
 </section>
@@ -977,13 +983,27 @@ $$('a.ask').forEach(a => a.addEventListener('click', () => { $('#svcSel').value 
 $('#yr').textContent = new Date().getFullYear();
 
 function composed() {
-  const f = $('#form'), name = f.name.value.trim(), msg = f.msg.value.trim(), svc = f.svc.options[f.svc.selectedIndex].textContent;
-  return { name, msg, svc, ok: name && msg, text: `${lang === 'es' ? 'Hola, soy' : 'Hi, I’m'} ${name}.\n${lang === 'es' ? 'Servicio' : 'Service'}: ${svc}\n\n${msg}` };
+  const f = $('#form'), name = f.name.value.trim(), msg = f.msg.value.trim(), svc = f.svc.options[f.svc.selectedIndex].textContent, reach = f.contact.value.trim();
+  return { name, msg, svc, ok: name && msg, text: `${lang === 'es' ? 'Hola, soy' : 'Hi, I’m'} ${name}.${reach ? ' (' + reach + ')' : ''}\n${lang === 'es' ? 'Servicio' : 'Service'}: ${svc}\n\n${msg}` };
 }
 function warn(txt) { const n = $('#formNote'); n.textContent = txt; n.style.color = RED; }
-$('#form').addEventListener('submit', e => { e.preventDefault(); const c = composed();
-  if (!c.ok) return warn(lang === 'es' ? 'Escribe tu nombre y tu mensaje.' : 'Please write your name and message.');
-  location.href = `mailto:hola@polarissoundlab.com?subject=${encodeURIComponent('[PSL] ' + c.svc + ' — ' + c.name)}&body=${encodeURIComponent(c.text)}`; });
+$('#form').addEventListener('submit', async e => { e.preventDefault(); const c = composed(), f = $('#form'), es = lang === 'es';
+  const reach = f.contact.value.trim(), okReach = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(reach) || reach.replace(/\D/g, '').length >= 8;
+  if (!c.ok) return warn(es ? 'Escribe tu nombre y tu mensaje.' : 'Please write your name and message.');
+  if (!okReach) { f.contact.focus(); return warn(es ? 'Deja un correo o un WhatsApp para responderte.' : 'Leave an e-mail or a WhatsApp number so we can reply.'); }
+  const btn = $('#sendBtn'), n = $('#formNote'); btn.disabled = true; n.style.color = ''; n.textContent = es ? 'Enviando…' : 'Sending…';
+  try {
+    const r = await fetch('https://licencias.polarissoundlab.com/contact', { method: 'POST', headers: { 'content-type': 'text/plain' },
+      body: JSON.stringify({ name: c.name, contact: reach, svc: c.svc, msg: c.msg, website: f.website.value }) });
+    const o = await r.json().catch(() => ({}));
+    if (!o.ok) throw new Error(r.status === 429 ? 'slow' : 'fail');
+    f.msg.value = ''; f.classList.add('sent'); n.style.color = '';
+    n.textContent = es ? '✓ Mensaje recibido. Te respondemos pronto por ' + (reach.includes('@') ? 'correo.' : 'WhatsApp.') : '✓ Message received. We\'ll reply soon by ' + (reach.includes('@') ? 'e-mail.' : 'WhatsApp.');
+  } catch (err) {
+    warn(err.message === 'slow' ? (es ? 'Demasiados mensajes seguidos. Intenta en una hora.' : 'Too many messages. Try again in an hour.')
+      : (es ? 'No se pudo enviar. Escríbenos a hola@polarissoundlab.com o por Instagram.' : 'Could not send. Write to hola@polarissoundlab.com or on Instagram.'));
+  } finally { btn.disabled = false; }
+});
 $('#igSend').addEventListener('click', async () => { const c = composed();
   if (!c.ok) return warn(lang === 'es' ? 'Escribe tu nombre y tu mensaje.' : 'Please write your name and message.');
   try { await navigator.clipboard.writeText(c.text); } catch {}

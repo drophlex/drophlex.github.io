@@ -276,3 +276,7 @@ footer .cross.l{left:16px;top:14px}footer .cross.r{right:16px;top:14px}
 .player.waiting .hint{display:block}
 .player.waiting .btn.go{animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,59,34,.35)}}
+
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+#form.sent .formNote{color:#0d0d0f;font-weight:700}
+#sendBtn:disabled{opacity:.5;cursor:wait}
