@@ -1,4 +1,4 @@
-const C="polaris-selector-v3.2.0",F=["./","index.html","app.css","app.js","engine.js","manifest.webmanifest","icon.svg","icon-512.png","../assets/archivo-var.woff2","../assets/SpaceMono-Regular.ttf","../assets/SpaceMono-Bold.ttf"];
+const C="polaris-selector-v3.2.1",F=["./","index.html","app.css","app.js","engine.js","manifest.webmanifest","icon.svg","icon-512.png","../assets/archivo-var.woff2","../assets/SpaceMono-Regular.ttf","../assets/SpaceMono-Bold.ttf"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
