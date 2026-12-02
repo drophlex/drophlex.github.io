@@ -135,6 +135,12 @@ section{position:relative;border-bottom:var(--line)}
 .app .links a{font:700 11px 'Mono';letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:1px solid var(--paper);padding:6px 10px}
 .app .links a:hover{background:var(--paper);color:var(--ink)}
 .app .links.man{margin-top:6px}.app .links.man a{background:var(--red);border-color:var(--red);color:var(--paper)}.app .links.man a:hover{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.app .stores{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+.badge{position:relative;display:inline-flex;align-items:center;line-height:0;transition:transform .15s}
+.badge img{display:block;height:44px;width:auto}.badge img.play{height:64px;margin:-10px -8px}
+a.badge:hover{transform:translateY(-2px)}
+.badge.soon img{opacity:.55;filter:grayscale(1)}
+.badge.soon i{position:absolute;right:-4px;top:-9px;background:var(--cyan);color:var(--ink);font:700 9px 'Mono';font-style:normal;letter-spacing:.08em;padding:2px 6px;text-transform:uppercase;line-height:1.3}
 .app .idx{position:absolute;right:16px;top:16px;font:400 13px 'Mono';color:#777}
 .softHead{display:flex;flex-direction:column;justify-content:space-between;padding:20px;border-right:1px solid #3c3c40;border-bottom:1px solid #3c3c40;background:var(--red);color:var(--ink)}
 .softHead b{font-size:34px;font-weight:900;font-stretch:110%;line-height:.95;text-transform:uppercase}

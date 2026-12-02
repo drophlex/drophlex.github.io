@@ -148,6 +148,12 @@ section{position:relative;border-bottom:var(--line)}
 .app .links a{font:700 11px 'Mono';letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:1px solid var(--paper);padding:6px 10px}
 .app .links a:hover{background:var(--paper);color:var(--ink)}
 .app .links.man{margin-top:6px}.app .links.man a{background:var(--red);border-color:var(--red);color:var(--paper)}.app .links.man a:hover{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.app .stores{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+.badge{position:relative;display:inline-flex;align-items:center;line-height:0;transition:transform .15s}
+.badge img{display:block;height:44px;width:auto}.badge img.play{height:64px;margin:-10px -8px}
+a.badge:hover{transform:translateY(-2px)}
+.badge.soon img{opacity:.55;filter:grayscale(1)}
+.badge.soon i{position:absolute;right:-4px;top:-9px;background:var(--cyan);color:var(--ink);font:700 9px 'Mono';font-style:normal;letter-spacing:.08em;padding:2px 6px;text-transform:uppercase;line-height:1.3}
 .app .idx{position:absolute;right:16px;top:16px;font:400 13px 'Mono';color:#777}
 .softHead{display:flex;flex-direction:column;justify-content:space-between;padding:20px;border-right:1px solid #3c3c40;border-bottom:1px solid #3c3c40;background:var(--red);color:var(--ink)}
 .softHead b{font-size:34px;font-weight:900;font-stretch:110%;line-height:.95;text-transform:uppercase}
@@ -528,6 +534,16 @@ const VIDEOS = [
   // { id: 'XXXXXXXXXXX', es: 'Título', en: 'Title' },
 ];
 const GH = 'https://github.com/drophlex/', W = 'https://drophlex.github.io/';
+// App stores: set live:true the day each store publishes the app, and the badge becomes a link.
+const AS = 'https://apps.apple.com/app/id', GP = 'https://play.google.com/store/apps/details?id=';
+const STORES = {
+  selector: { ios: AS + '6842079640', play: GP + 'mx.polarissoundlab.selector', live: { ios: false, play: false } },
+  acustica: { ios: AS + '6842079676', play: GP + 'mx.polarissoundlab.acustica', live: { ios: false, play: false } },
+};
+const BADGE = {
+  ios: () => 'https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg',
+  play: l => `https://play.google.com/intl/en_us/badges/static/images/badges/${l === 'es' ? 'es-419' : 'en'}_badge_web_generic.png`,
+};
 const SOFT = [
   { n: 'ÓRBITA', man: [GH + 'ORBITA/blob/main/docs/ORBITA-Web-Manual-ES.pdf', GH + 'ORBITA/blob/main/docs/ORBITA-Web-Manual-EN.pdf'], sub: ['Sintetizador generativo', 'Generative synthesizer'], p: ['Planetas que tocan notas al orbitar. CÉNIT, la radio de esta página, nació de su motor.', 'Planets that play notes as they orbit. CÉNIT, this page’s radio, grew out of its engine.'],
     tags: [['Open source'], ['Web · VST3 · FM-1', 'w']], links: [['Web', W + 'ORBITA/'], ['VST Mac', GH + 'ORBITA/releases/download/v2.0.12/ORBITA-mac.zip'], ['FM-1', W + 'ORBITA/firmware/'], ['GitHub', GH + 'ORBITA']] },
@@ -541,11 +557,11 @@ const SOFT = [
     tags: [['US$49', 'c'], [['Prueba 15 días', '15-day trial'], 'w']], links: [['Web', W + 'OMEGA/'], ['VST Mac', GH + 'OMEGA/releases/latest/download/OMEGA-macOS.pkg'], ['VST Win', GH + 'OMEGA/releases/latest/download/OMEGA-Windows-Setup.exe'], ['GitHub', GH + 'OMEGA']] },
   { n: 'CONSTELLATION', man: [GH + 'CONSTELLATION/blob/main/manual/Constellation-Manual-ES.pdf', GH + 'CONSTELLATION/blob/main/manual/Constellation-Manual-EN.pdf'], sub: ['Mezclador 3D / surround', '3D mixer / surround'], p: ['Mezcla moviendo estrellas: desenmascarado espectral, binaural y surround hasta 7.1.4.', 'Mix by moving stars: spectral unmasking, binaural and surround up to 7.1.4.'],
     tags: [['US$39', 'c'], [['Prueba 30 días', '30-day trial'], 'w']], links: [['Web', W + 'CONSTELLATION/'], ['VST Mac', GH + 'CONSTELLATION/releases/latest/download/CONSTELLATION-macOS.pkg'], ['VST Win', GH + 'CONSTELLATION/releases/latest/download/CONSTELLATION-Windows-Setup.exe'], ['GitHub', GH + 'CONSTELLATION']] },
-  { n: 'POLARIS SELECTOR', sub: ['App para DJs de vinil', 'App for vinyl DJs'], p: ['El oráculo del selector: cataloga tus discos, lee tempo y tonalidad de oído y arma el set para el lugar, del restaurante al club.', "The selector's oracle: catalogue your records, read tempo and key by ear and build the set for the room, from restaurant to club."],
+  { n: 'POLARIS SELECTOR', store: 'selector', sub: ['App para DJs de vinil', 'App for vinyl DJs'], p: ['El oráculo del selector: cataloga tus discos, lee tempo y tonalidad de oído y arma el set para el lugar, del restaurante al club.', "The selector's oracle: catalogue your records, read tempo and key by ear and build the set for the room, from restaurant to club."],
     tags: [['US$29', 'c'], [['Prueba 30 días', '30-day trial'], 'w']], links: [['App', 'https://polarissoundlab.com/selector/'], [['Comprar Pro', 'Buy Pro'], 'https://licencias.polarissoundlab.com/buy/SELECTOR']] },
   { n: 'DARK FUNK DURCAL SYNT', man: [GH + 'dark-funk-durcal-synt-fm1/blob/main/manual/DarkFunkDurcal-Manual-ES.pdf', GH + 'dark-funk-durcal-synt-fm1/blob/main/manual/DarkFunkDurcal-Manual-EN.pdf'], sub: ['Groovebox · web, plug-in y FM-1', 'Groovebox · web, plug-in & FM-1'], p: ['Un solo instrumento en tres ediciones: el navegador, el plug-in v2 para cualquier DAW (AU · VST3 · Standalone) y el M-VAVE FM-1. Acid, breaks y funk deformado, siempre en tono.', 'One instrument, three editions: the browser, the v2 plug-in for any DAW (AU · VST3 · Standalone) and the M-VAVE FM-1. Acid, breaks and warped funk, always in key.'],
     tags: [['Open source'], ['Web · VST3 · AU · FM-1', 'w']], links: [['Web', W + 'dark-funk-durcal-synt-fm1/'], ['VST Mac', GH + 'dfd-synth-plugin/releases/download/v2/DarkFunkDurcalSynt-v2-macOS.zip'], ['VST Win', GH + 'dfd-synth-plugin/releases/download/v2/DarkFunkDurcalSynt-v2-Windows.zip'], ['FM-1', W + 'dark-funk-durcal-synt-fm1/install/DarkFunkDurcal-Installer.html'], ['GitHub', GH + 'dark-funk-durcal-synt-fm1'], ['GitHub VST', GH + 'dfd-synth-plugin']] },
-  { n: 'POLARIS ACÚSTICA', man: [GH + 'polaris-acustica/blob/main/manual/PolarisAcustica-Manual-ES.pdf', GH + 'polaris-acustica/blob/main/manual/PolarisAcustica-Manual-EN.pdf'], sub: ['Medición y análisis', 'Measurement & analysis'], p: ['App de medición acústica de salas: la herramienta de nuestra asesoría.', 'Room acoustic measurement app: the tool behind our consulting.'],
+  { n: 'POLARIS ACÚSTICA', store: 'acustica', man: [GH + 'polaris-acustica/blob/main/manual/PolarisAcustica-Manual-ES.pdf', GH + 'polaris-acustica/blob/main/manual/PolarisAcustica-Manual-EN.pdf'], sub: ['Medición y análisis', 'Measurement & analysis'], p: ['App de medición acústica de salas: la herramienta de nuestra asesoría.', 'Room acoustic measurement app: the tool behind our consulting.'],
     tags: [['Open source'], ['App', 'w']], links: [['Web', W + 'polaris-acustica/'], ['Android', GH + 'polaris-acustica/releases/latest/download/polaris-acustica.3.apk'], ['GitHub', GH + 'polaris-acustica']] },
 ];
 
@@ -566,12 +582,22 @@ function applyLang() {
 $('#nightBtn').addEventListener('click', () => { const n = document.documentElement.dataset.theme !== 'night'; document.documentElement.dataset.theme = n ? 'night' : 'day'; try { localStorage.setItem('psl-theme', n ? 'night' : 'day'); } catch {} });
 $('#lang').addEventListener('click', () => { lang = lang === 'es' ? 'en' : 'es'; store.set('lang', lang); applyLang(); });
 
+function storeRow(st) {
+  const one = k => {
+    const alt = k === 'ios' ? L(['Descárgalo en el App Store', 'Download on the App Store']) : L(['Disponible en Google Play', 'Get it on Google Play']);
+    const img = `<img src="${BADGE[k](lang)}" alt="${alt}" loading="lazy" class="${k}">`;
+    return st.live[k] ? `<a class="badge" href="${st[k]}" target="_blank" rel="noopener">${img}</a>`
+      : `<span class="badge soon" title="${L(['Muy pronto', 'Coming soon'])}">${img}<i>${L(['Muy pronto', 'Coming soon'])}</i></span>`;
+  };
+  return `<div class="stores">${one('ios')}${one('play')}</div>`;
+}
 function renderSoft() {
   const box = $('#soft'); $$('.app', box).forEach(e => e.remove());
   SOFT.forEach((s, i) => {
     const a = document.createElement('article'); a.className = 'app';
     a.innerHTML = `<span class="idx">/${String(i + 1).padStart(2, '0')}</span><h3 class="${s.n.length > 8 ? 'long' : ''}">${s.n}</h3><span class="sub mono">${L(s.sub)}</span>
       <div class="tags">${s.tags.map(t => `<span class="tag ${t[1] || ''}">${L(t[0])}</span>`).join('')}</div><p>${L(s.p)}</p>
+      ${s.store ? storeRow(STORES[s.store]) : ''}
       <div class="links">${s.links.map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${L(l[0])} ↗</a>`).join('')}</div>${s.man ? `
       <div class="links man">${(lang === 'es' ? [0, 1] : [1, 0]).map(k => `<a href="${s.man[k]}" target="_blank" rel="noopener" lang="${k ? 'en' : 'es'}">Manual ${k ? 'EN' : 'ES'} ↗</a>`).join('')}</div>` : ''}`;
     box.appendChild(a);
