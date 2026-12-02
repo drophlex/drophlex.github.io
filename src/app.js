@@ -47,6 +47,7 @@ function applyLang() {
   renderSoft(); renderVids(); renderStations(); knobs.forEach(k => k.label());
   updateButtons();
 }
+$('#nightBtn').addEventListener('click', () => { const n = document.documentElement.dataset.theme !== 'night'; document.documentElement.dataset.theme = n ? 'night' : 'day'; try { localStorage.setItem('psl-theme', n ? 'night' : 'day'); } catch {} });
 $('#lang').addEventListener('click', () => { lang = lang === 'es' ? 'en' : 'es'; store.set('lang', lang); applyLang(); });
 
 function renderSoft() {

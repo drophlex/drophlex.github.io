@@ -18,12 +18,13 @@
     throw new Error("busy");
   }
 
+  const stopCamSafe = () => { try { stopCam(); } catch {} };
   // ------------------------------------------------------------ words
   const W = {
     en: {
       "nav.crate": "Crate", "nav.oracle": "Oracle", "nav.booth": "Booth", "nav.journal": "Journal", "nav.tools": "Tools",
       "crate.eye": "Your crate", "crate.h": "Every record you own, <em>read like a star chart.</em>",
-      "crate.lede": "Search by artist, album or barcode. Then let the needle play and Polaris reads the tempo and the key by ear.",
+      "crate.lede": "Scan the barcode or the cover and the tracks load by themselves. Then let the needle play: Polaris reads the tempo and the key by ear.",
       "crate.ph": "Artist, album, or barcode…", "crate.find": "Find", "crate.manual": "Add by hand", "crate.filter": "Filter: artist, title, genre, 8A, 120…",
       "crate.export": "Back up", "crate.import": "Restore", "crate.empty": "Your crate is empty. Find your first record above – or try the demo crate.", "crate.demo": "Load the demo crate",
       "sort.added": "Newest", "sort.artist": "Artist", "sort.bpm": "Tempo",
@@ -34,6 +35,13 @@
       "tools.listenGo": "Listen", "tools.tap": "Tap tempo", "tools.tapL": "tap with the kick", "tools.reset": "Reset", "tools.pitch": "Pitch", "tools.from": "Record BPM", "tools.to": "Target BPM",
       "tools.wheel": "Camelot wheel", "tools.wheelL": "Tap a key: the bright ones mix with it.",
       "foot.more": "More from the lab", "foot.pro": "Polaris Selector Pro",
+      "crate.scan": "Scan a record", "crate.scanL": "Barcode or cover · the camera does the rest", "crate.or": "or type it",
+      scanH: "Point at the <em>barcode</em> or the <em>cover.</em>", scanHint: "Barcode: it reads by itself. Cover: frame it and press the shutter.",
+      shot: "Photo of the cover", typeIt: "Type it", byHand: "Add by hand", camNo: "No camera here, or it's blocked. Allow the camera in the browser – or type it.",
+      camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: (c) => `Barcode <b>${c}</b> isn't in the open archive yet.`,
+      reading: "Reading the cover…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't read that cover. Try the barcode on the back, or type it.",
+      isThis: "Is it one of these? Tap it.", match: "match", notIt: "None of these", onDiscogs: "Look it up on Discogs ↗", retry: "Try again", read: (w) => `Read on the cover: <b>${w}</b>`,
+      night: "Night mode", day: "Day mode", manual: "Manual",
       venues: { restaurant: "Restaurant", cafe: "Café", gym: "Gym", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Warm", dark: "Dark", euphoric: "Euphoric", deep: "Deep", groovy: "Groovy", dreamy: "Dreamy" },
       trial: (d) => `Trial · ${d} days`, free: "Free · Go Pro", pro: "Pro ✦",
@@ -60,7 +68,7 @@
     es: {
       "nav.crate": "Discos", "nav.oracle": "Oráculo", "nav.booth": "Cabina", "nav.journal": "Bitácora", "nav.tools": "Herramientas",
       "crate.eye": "Tu colección", "crate.h": "Cada disco que tienes, <em>leído como un mapa de estrellas.</em>",
-      "crate.lede": "Busca por artista, disco o código de barras. Luego deja sonar la aguja y Polaris lee el tempo y la tonalidad de oído.",
+      "crate.lede": "Escanea el código de barras o la portada y las canciones se cargan solas. Luego deja correr la aguja: Polaris lee el tempo y el tono de oído.",
       "crate.ph": "Artista, disco o código de barras…", "crate.find": "Buscar", "crate.manual": "Agregar a mano", "crate.filter": "Filtra: artista, título, género, 8A, 120…",
       "crate.export": "Respaldar", "crate.import": "Restaurar", "crate.empty": "Tu colección está vacía. Busca tu primer disco arriba, o prueba la colección demo.", "crate.demo": "Cargar la colección demo",
       "sort.added": "Recientes", "sort.artist": "Artista", "sort.bpm": "Tempo",
@@ -71,6 +79,13 @@
       "tools.listenGo": "Escuchar", "tools.tap": "Tap tempo", "tools.tapL": "toca con el bombo", "tools.reset": "Reiniciar", "tools.pitch": "Pitch", "tools.from": "BPM del disco", "tools.to": "BPM objetivo",
       "tools.wheel": "Rueda Camelot", "tools.wheelL": "Toca una tonalidad: las que brillan mezclan con ella.",
       "foot.more": "Más del laboratorio", "foot.pro": "Polaris Selector Pro",
+      "crate.scan": "Escanear un disco", "crate.scanL": "Código de barras o portada · la cámara hace el resto", "crate.or": "o escríbelo",
+      scanH: "Apunta al <em>código de barras</em> o a la <em>portada.</em>", scanHint: "Código: lo lee solo. Portada: encuádrala y pulsa el disparador.",
+      shot: "Foto de la portada", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "No hay cámara o está bloqueada. Permite la cámara en el navegador, o escríbelo.",
+      camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: (c) => `El código <b>${c}</b> aún no está en el archivo abierto.`,
+      reading: "Leyendo la portada…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude leer esa portada. Prueba el código de barras de atrás, o escríbelo.",
+      isThis: "¿Es alguno de estos? Tócalo.", match: "parecido", notIt: "Ninguno", onDiscogs: "Buscarlo en Discogs ↗", retry: "Otra vez", read: (w) => `Leí en la portada: <b>${w}</b>`,
+      night: "Modo noche", day: "Modo día", manual: "Manual",
       venues: { restaurant: "Restaurante", cafe: "Cafetería", gym: "Gimnasio", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Cálido", dark: "Oscuro", euphoric: "Eufórico", deep: "Profundo", groovy: "Groovy", dreamy: "Onírico" },
       trial: (d) => `Prueba · ${d} días`, free: "Gratis · Hazte Pro", pro: "Pro ✦",
@@ -111,9 +126,9 @@
   (() => {
     const c = $("#sky"), g = c.getContext("2d");
     const size = () => { const d = devicePixelRatio, w = c.width = innerWidth * d, h = c.height = innerHeight * d, s = 48 * d;
-      g.clearRect(0, 0, w, h); g.strokeStyle = "rgba(11,11,13,.13)"; g.lineWidth = d;
+      g.clearRect(0, 0, w, h); g.strokeStyle = document.documentElement.dataset.theme === "night" ? "rgba(242,239,230,.12)" : "rgba(11,11,13,.13)"; g.lineWidth = d;
       for (let x = s / 2; x < w; x += s) for (let y = s / 2; y < h; y += s) { g.beginPath(); g.moveTo(x - 3 * d, y); g.lineTo(x + 3 * d, y); g.moveTo(x, y - 3 * d); g.lineTo(x, y + 3 * d); g.stroke(); } };
-    size(); addEventListener("resize", size);
+    size(); addEventListener("resize", size); addEventListener("themechange", size);
   })();
 
   // ------------------------------------------------------------ chrome
@@ -122,12 +137,17 @@
     $$("[data-i]").forEach((e) => { const v = t(e.dataset.i); if (typeof v === "string") e.innerHTML = v; });
     $$("[data-ip]").forEach((e) => e.placeholder = t(e.dataset.ip));
     $("#lang").textContent = st.lang === "es" ? "EN" : "ES";
+    $("#theme").title = $("#theme").ariaLabel = t(night() ? "day" : "night"); $("#manualLink").href = st.lang === "es" ? "manual/Polaris-Selector-Manual-ES.pdf" : "manual/Polaris-Selector-Manual-EN.pdf";
     paintPlan();
   }
   function paintPlan() {
     const p = $("#plan"); p.classList.toggle("pro", isPro);
     p.textContent = isPro ? t("pro") : trialDays() > 0 ? t("trial", trialDays()) : t("free");
   }
+  const night = () => document.documentElement.dataset.theme === "night";
+  function setTheme(n) { document.documentElement.dataset.theme = n ? "night" : "day"; $('meta[name="theme-color"]').content = n ? "#0e0e10" : "#f2efe6"; window.dispatchEvent(new Event("themechange")); }
+  setTheme(st.theme ? st.theme === "night" : matchMedia("(prefers-color-scheme: dark)").matches);
+  $("#theme").onclick = () => { st.theme = night() ? "day" : "night"; save(); setTheme(st.theme === "night"); paintWords(); if (location.hash === "#tools") drawWheel(); };
   $("#lang").onclick = () => { st.lang = st.lang === "es" ? "en" : "es"; save(); paintWords(); route(); };
   $("#plan").onclick = $("#footPro").onclick = (e) => { e.preventDefault(); proModal(); };
 
@@ -141,8 +161,8 @@
   $$("#nav button").forEach((b) => b.onclick = () => { location.hash = b.dataset.v; });
   addEventListener("hashchange", route);
 
-  function modal(html, onOpen) { $("#mbody").innerHTML = html; $("#modal").hidden = false; onOpen && onOpen($("#mbody")); }
-  const closeModal = () => { $("#modal").hidden = true; stopListen(); };
+  function modal(html, onOpen) { stopCamSafe(); $("#mbody").innerHTML = html; $("#modal").hidden = false; onOpen && onOpen($("#mbody")); }
+  const closeModal = () => { $("#modal").hidden = true; stopListen(); stopCamSafe(); };
   $("#mclose").onclick = closeModal; $("#modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
@@ -191,6 +211,90 @@
       st.records.push(rec); save(); $("#results").innerHTML = ""; $("#q").value = ""; toast(t("added")); renderCrate(); editRecord(rec);
     } catch { toast(t("noRes")); }
   }
+  // ------------------------------------------------------------ scan: barcode live, cover photo → read + compare
+  const CDN = "https://cdn.jsdelivr.net/npm/";
+  const loadScript = (src) => new Promise((ok, no) => { if ($(`script[src="${src}"]`)) return ok(); const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  async function detector() {
+    if (detector.d) return detector.d;
+    const want = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39"];
+    try { if ("BarcodeDetector" in window) { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes("ean_13")) return detector.d = new window.BarcodeDetector({ formats: want.filter((x) => f.includes(x)) }); } } catch {}
+    await loadScript(CDN + "barcode-detector@3.2.5/dist/iife/ponyfill.js");
+    return detector.d = new window.BarcodeDetectionAPI.BarcodeDetector({ formats: want });
+  }
+  /** a small fingerprint of a picture: 8×8 brightness gradient + 4×4 colour grid */
+  function sig(src, sx = 0, sy = 0, sw, sh) {
+    const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); c.width = 9; c.height = 8;
+    sw ??= src.videoWidth || src.naturalWidth || src.width; sh ??= src.videoHeight || src.naturalHeight || src.height;
+    g.drawImage(src, sx, sy, sw, sh, 0, 0, 9, 8); const d = g.getImageData(0, 0, 9, 8).data, lum = (i) => d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
+    const bits = []; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits.push(lum((y * 9 + x) * 4) > lum((y * 9 + x + 1) * 4) ? 1 : 0);
+    c.width = 4; c.height = 4; g.drawImage(src, sx, sy, sw, sh, 0, 0, 4, 4); const col = [...g.getImageData(0, 0, 4, 4).data].filter((_, i) => i % 4 !== 3);
+    return { bits, col };
+  }
+  const likeness = (a, b) => { let h = 0; a.bits.forEach((v, i) => h += v !== b.bits[i]); let cd = 0; for (let i = 0; i < a.col.length; i += 3) cd += Math.hypot(a.col[i] - b.col[i], a.col[i + 1] - b.col[i + 1], a.col[i + 2] - b.col[i + 2]);
+    return Math.round(100 * (.55 * (1 - h / 64) + .45 * (1 - cd / (a.col.length / 3) / 441))); };
+  const coverSig = (id) => new Promise((ok) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { try { ok(sig(im)); } catch { ok(null); } }; im.onerror = () => ok(null); im.src = `https://coverartarchive.org/release/${id}/front-250`; setTimeout(() => ok(null), 7000); });
+  const relLine = (x) => `${esc((x["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join(""))} · ${esc(x.date || "")} · ${esc(((x["label-info"] || [])[0] || {}).label?.name || "")} · ${esc((x.media || []).map((m) => m.format).filter(Boolean).join("+"))}`;
+  function showRel(rel, out, scores = {}) {
+    out.innerHTML = rel.map((x) => `<div class="res" data-id="${x.id}"><img src="https://coverartarchive.org/release/${x.id}/front-250" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">
+      <div><b>${esc(x.title)}</b><small>${relLine(x)}</small></div>${scores[x.id] != null ? `<span class="pct"><b>${scores[x.id]}%</b>${t("match")}</span>` : ""}</div>`).join("");
+    $$(".res", out).forEach((el) => el.onclick = () => { stopCam(); closeModal(); addFromMB(el.dataset.id); });
+  }
+  let camStream = null, camLoop = 0;
+  function stopCam() { cancelAnimationFrame(camLoop); clearTimeout(camLoop); if (camStream) camStream.getTracks().forEach((x) => x.stop()); camStream = null; }
+  function scanModal() {
+    if (!canAddRecord()) return;
+    modal(`<div class="scan"><h2>${t("scanH")}</h2><p class="lede">${t("scanHint")}</p>
+      <div class="cam"><video playsinline muted autoplay></video><div class="frame"><i></i><i></i><i></i><i></i><span class="laser"></span></div><div class="camMsg" id="camMsg">${t("camLoad")}</div></div>
+      <div class="scanbar"><button class="btn gold big" id="shot"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${t("shot")}</button>
+      <button class="btn ghost" id="typeIt">${t("typeIt")}</button><button class="btn ghost" id="handIt">${t("byHand")}</button></div>
+      <div id="scanOut" class="scanOut"></div></div>`, async (m) => {
+      const v = $("video", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m);
+      $("#typeIt", m).onclick = () => { stopCam(); closeModal(); $("#q").focus(); $("#q").scrollIntoView({ block: "center" }); };
+      $("#handIt", m).onclick = () => { stopCam(); closeModal(); $("#manual").click(); };
+      let busy = false;
+      const lookCode = async (code) => {
+        busy = true; stopCam(); cam.classList.add("got"); navigator.vibrate?.(60); msg.innerHTML = t("gotCode", code);
+        try {
+          const j = await mb(`https://musicbrainz.org/ws/2/release/?query=barcode:${code}&fmt=json&limit=6`), rel = j.releases || [];
+          if (rel.length === 1) { closeModal(); addFromMB(rel[0].id); return; }
+          if (rel.length) { msg.innerHTML = t("isThis"); showRel(rel, out); return; }
+          msg.innerHTML = t("noCode", code); fallback(out, code);
+        } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("noRes"); fallback(out, code); }
+      };
+      const fallback = (o, q) => { o.insertAdjacentHTML("beforeend", `<div class="fall"><button class="btn gold" data-a="again">${t("retry")}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release">${t("onDiscogs")}</a><button class="btn ghost" data-a="type">${t("typeIt")}</button><button class="btn ghost" data-a="hand">${t("byHand")}</button></div>`);
+        $('[data-a="again"]', o).onclick = () => { closeModal(); scanModal(); }; $('[data-a="type"]', o).onclick = () => $("#typeIt", m).click(); $('[data-a="hand"]', o).onclick = () => $("#handIt", m).click(); };
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+        v.srcObject = camStream; await v.play(); msg.textContent = "";
+      } catch { msg.innerHTML = t("camNo"); $("#shot", m).disabled = true; return; }
+      detector().then((d) => { const tick = async () => { if (!camStream || busy) return; try { const r = await d.detect(v); const c = r.find((x) => /^\d{8,14}$/.test(x.rawValue)); if (c) return lookCode(c.rawValue); } catch {} camLoop = setTimeout(tick, 250); }; tick(); }).catch(() => {});
+      $("#shot", m).onclick = async () => {
+        if (busy || !camStream) return; busy = true;
+        const W = v.videoWidth, H = v.videoHeight, side = Math.min(W, H) * .82, sx = (W - side) / 2, sy = (H - side) / 2;
+        const c = document.createElement("canvas"); c.width = c.height = 1000; c.getContext("2d").drawImage(v, sx, sy, side, side, 0, 0, 1000, 1000);
+        const photo = sig(c); stopCam(); cam.classList.add("got"); cam.style.backgroundImage = `url(${c.toDataURL("image/jpeg", .7)})`;
+        try { const d = await detector(), r = await d.detect(c), code = r.find((x) => /^\d{8,14}$/.test(x.rawValue)); if (code) return lookCode(code.rawValue); } catch {}
+        msg.innerHTML = t("reading");
+        try {
+          await loadScript(CDN + "tesseract.js@7.0.0/dist/tesseract.min.js");
+          const w = await Tesseract.createWorker(["eng", "spa"], 1, { logger: (l) => l.status === "recognizing text" && (msg.innerHTML = t("readPct", Math.round(l.progress * 100))) });
+          const { data } = await w.recognize(c, {}, { blocks: true }); await w.terminate();
+          const words = []; (data.blocks || []).forEach((b) => (b.paragraphs || []).forEach((p) => (p.lines || []).forEach((l) => (l.words || []).forEach((x) => words.push(x)))));
+          const keep = [...new Map(words.filter((x) => x.confidence > 55 && /\p{L}{2,}/u.test(x.text)).map((x) => [x.text.replace(/[^\p{L}\p{N}'&-]/gu, "").toLowerCase(), x])).values()]
+            .filter((x) => x.text.replace(/[^\p{L}\p{N}]/gu, "").length >= 2).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0)).slice(0, 6).map((x) => x.text.replace(/[^\p{L}\p{N}'&-]/gu, ""));
+          if (!keep.length) { msg.innerHTML = t("readNo"); fallback(out, ""); return; }
+          msg.innerHTML = t("read", esc(keep.join(" "))); const q = keep.map((x) => x.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, "")).filter(Boolean).join(" ");
+          const j = await mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`release:(${q}) OR artist:(${q})`)}&fmt=json&limit=10`); let rel = j.releases || [];
+          if (!rel.length) { out.innerHTML = `<p class="lede">${t("noRes")}</p>`; fallback(out, keep.join(" ")); return; }
+          out.innerHTML = `<p class="lede">${t("isThis")}</p><div class="results" id="sr"></div>`; showRel(rel, $("#sr", out));
+          const scores = {}; await Promise.all(rel.map(async (x) => { const g = await coverSig(x.id); if (g) scores[x.id] = likeness(photo, g); }));
+          rel = rel.map((x, i) => ({ x, k: (scores[x.id] ?? 50) + (+x.score || 0) * .25 - i })).sort((a, b) => b.k - a.k).map((o) => o.x);
+          showRel(rel, $("#sr", out), scores); fallback(out, keep.join(" "));
+        } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("readNo"); fallback(out, ""); }
+      };
+    });
+  }
+  $("#scanBtn").onclick = scanModal;
   $("#manual").onclick = () => { if (!canAddRecord()) return; const rec = { id: uid(), artist: "", title: "", tracks: [{ pos: "A1", title: "", bpm: 0, key: "", energy: 0 }], added: Date.now(), _new: true }; editRecord(rec); };
 
   function editRecord(r) {
@@ -335,8 +439,8 @@
     const real = r.tracks.map((x, i) => `${px(i)},${py(x.energy || 5)}`).join(" ");
     const C = 2 * Math.PI * 64, q = (s) => s >= 80 ? "" : s >= 60 ? "mid" : "low";
     $("#setOut").innerHTML = `<div class="setHead">
-      <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(11,11,13,.1)" stroke-width="14"/><circle cx="75" cy="75" r="64" fill="none" stroke="#ff4d1a" stroke-width="14" stroke-linecap="butt" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - r.score / 100)}" style="transition:stroke-dashoffset 1s"/></svg><b>${r.score}<small>${t("score")}</small></b></div>
-      <div><svg class="curve" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><polyline points="${target}" fill="none" stroke="rgba(11,11,13,.4)" stroke-width="2" stroke-dasharray="3 5"/><polyline points="${real}" fill="none" stroke="#ff4d1a" stroke-width="3"/>${r.tracks.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.energy || 5)}" r="5" fill="#0b0b0d"/>`).join("")}</svg>
+      <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" style="stroke:var(--soft)" stroke-width="14"/><circle cx="75" cy="75" r="64" fill="none" stroke="#ff4d1a" stroke-width="14" stroke-linecap="butt" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - r.score / 100)}" style="transition:stroke-dashoffset 1s"/></svg><b>${r.score}<small>${t("score")}</small></b></div>
+      <div><svg class="curve" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><polyline points="${target}" fill="none" style="stroke:var(--dim)" stroke-width="2" stroke-dasharray="3 5"/><polyline points="${real}" fill="none" stroke="#ff4d1a" stroke-width="3"/>${r.tracks.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.energy || 5)}" r="5" style="fill:var(--ink)"/>`).join("")}</svg>
         <div class="subs"><span>${t("flow")} <b>${r.flow}</b></span><span>${t("fit")} <b>${r.fit}</b></span><span>${t("venues")[r.venue]}${r.mood ? " · " + t("moods")[r.mood] : ""}</span><span>${n} ${st.lang === "es" ? "discos" : "records"}</span></div></div></div>
       <div class="set">${r.tracks.map((x, i) => `${i ? `<div class="mix"><span class="q ${q(x.trans)}">${t("mixQ")} ${x.trans}</span><span>${t("pitchTo")} ${x.pitch > 0 ? "+" : ""}${x.pitch}%</span></div>` : ""}
         <div class="slot" data-slot="${i}"><span class="n">${i + 1}</span>${x.cover ? `<img src="${esc(x.cover)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">` : `<div class="ph"></div>`}
@@ -415,12 +519,12 @@
     const cx = 260, cy = 260, seg = (n, r0, r1, letter) => {
       const a0 = ((n - 1) * 30 - 105) * Math.PI / 180, a1 = a0 + 30 * Math.PI / 180, p = (r, a) => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
       const k = n + letter, sc = S.keyScore(wheelSel, k), am = (a0 + a1) / 2, tr = (r0 + r1) / 2;
-      const col = k === wheelSel ? "#ff4d1a" : sc >= 90 ? (letter === "A" ? "#0b0b0d" : "#1ae0ff") : sc >= 70 ? (letter === "A" ? "rgba(11,11,13,.45)" : "rgba(26,224,255,.45)") : "rgba(11,11,13,.06)";
-      return `<path data-k="${k}" d="M${p(r0, a0)} A${r0},${r0} 0 0 1 ${p(r0, a1)} L${p(r1, a1)} A${r1},${r1} 0 0 0 ${p(r1, a0)} Z" fill="${col}" stroke="#f2efe6" stroke-width="3"/>
-        <text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) - 4}" text-anchor="middle"${k === wheelSel || (sc >= 90 && letter === "A") ? ' style="fill:#f2efe6"' : ""}>${k}</text><text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) + 11}" text-anchor="middle" style="font-size:9px;opacity:.75${k === wheelSel || (sc >= 90 && letter === "A") ? ";fill:#f2efe6" : ""}">${S.keyName(k)}</text>`;
+      const col = k === wheelSel ? "var(--hot)" : sc >= 90 ? (letter === "A" ? "var(--ink)" : "var(--cy)") : sc >= 70 ? (letter === "A" ? "var(--dim)" : "rgba(26,224,255,.45)") : "var(--wheel0)";
+      return `<path data-k="${k}" d="M${p(r0, a0)} A${r0},${r0} 0 0 1 ${p(r0, a1)} L${p(r1, a1)} A${r1},${r1} 0 0 0 ${p(r1, a0)} Z" style="fill:${col};stroke:var(--paper)" stroke-width="3"/>
+        <text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) - 4}" text-anchor="middle"${k === wheelSel || (sc >= 90 && letter === "A") ? ' style="fill:var(--paper)"' : ""}>${k}</text><text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) + 11}" text-anchor="middle" style="font-size:9px;opacity:.75${k === wheelSel || (sc >= 90 && letter === "A") ? ";fill:var(--paper)" : ""}">${S.keyName(k)}</text>`;
     };
     let s = `<svg viewBox="0 0 520 520">`; for (let n = 1; n <= 12; n++) s += seg(n, 170, 250, "B") + seg(n, 90, 168, "A");
-    s += `<circle cx="${cx}" cy="${cy}" r="86" fill="#0b0b0d"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font:800 44px 'Archivo';font-stretch:75%;fill:#f2efe6">${wheelSel}</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" style="font-size:11px;fill:#1ae0ff;letter-spacing:.1em">${S.keyName(wheelSel)}</text></svg>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="86" style="fill:var(--ink)"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font:900 46px 'Archivo';font-stretch:62%;fill:var(--paper)">${wheelSel}</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" style="font-size:11px;fill:#1ae0ff;letter-spacing:.1em">${S.keyName(wheelSel)}</text></svg>`;
     $("#wheel").innerHTML = s; $$("#wheel path").forEach((p) => p.onclick = () => { wheelSel = p.dataset.k; drawWheel(); });
   }
 
