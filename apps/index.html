@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Polaris apps · Support & privacy · Polaris Sound Lab</title>
+<meta name="description" content="Polaris Selector and Polaris Acústica for iPhone and Android: support, questions and privacy policy. Polaris Sound Lab, Mérida, Yucatán.">
+<meta name="theme-color" content="#f2efe6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("psl-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")}catch(e){}</script>
+<style>
+@font-face{font-family:'Archivo';src:url(../assets/archivo-var.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'Mono';src:url(../assets/SpaceMono-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:'Mono';src:url(../assets/SpaceMono-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:'JP';src:url(../assets/NotoJP-Bold-sub.ttf);font-weight:700;font-display:swap}
+:root{--paper:#f2efe6;--paper2:#e8e4d8;--ink:#0b0b0d;--hot:#ff4d1a;--cy:#1ae0ff;--mute:#55534d;--soft:rgba(11,11,13,.14)}
+:root[data-theme=night]{--paper:#0e0e10;--paper2:#19191c;--ink:#f2efe6;--mute:#b4b0a5;--soft:rgba(242,239,230,.16);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Archivo',system-ui,sans-serif}
+a{color:inherit}.mono{font-family:'Mono',monospace;letter-spacing:.12em;text-transform:uppercase}.jp{font-family:'JP';color:var(--hot);letter-spacing:.12em}
+header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:3px solid var(--ink);display:flex;align-items:stretch}
+header:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,var(--hot) 0 60px,var(--ink) 60px 64px,var(--cy) 64px 90px,var(--ink) 90px 94px)}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 20px 10px;text-decoration:none;font:900 22px/1 'Archivo';font-stretch:62%;letter-spacing:.02em;flex:1}
+.brand small{font:700 10px 'Mono';letter-spacing:.3em;display:block;margin-top:4px}
+header button,header a.b{border:0;border-left:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 12px 'Mono';padding:14px 16px 8px;cursor:pointer;text-decoration:none;display:grid;place-items:center}
+header button:hover,header a.b:hover{background:var(--hot);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:0 22px 60px}
+.sh{display:flex;align-items:center;gap:14px;margin:44px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.sh .n{font:900 15px 'Archivo';font-stretch:62%;background:var(--ink);color:var(--paper);padding:3px 8px 2px}
+.sh .bc{flex:1;max-width:240px;margin-left:auto;height:18px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 13px)}
+h1{font:900 clamp(48px,9vw,120px)/.84 'Archivo';font-stretch:62%;text-transform:uppercase;margin:34px 0 16px}h1 em,h2 em{font-style:normal;color:var(--hot)}
+h2{font:900 clamp(32px,5vw,54px)/.88 'Archivo';font-stretch:62%;text-transform:uppercase;margin:0 0 12px}
+h3{font:700 13px 'Mono';letter-spacing:.16em;text-transform:uppercase;margin:22px 0 8px;display:flex;gap:10px;align-items:center}h3:before{content:"";width:10px;height:10px;background:var(--hot)}
+.lede{font-size:19px;max-width:720px;color:var(--mute)}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}@media(max-width:760px){.apps{grid-template-columns:1fr}}
+.app{border:3px solid var(--ink);position:relative;background:var(--paper)}
+.app:after{content:"";position:absolute;right:-9px;bottom:-9px;width:100%;height:100%;background:repeating-linear-gradient(-45deg,var(--ink) 0 1px,transparent 1px 5px);z-index:-1}
+.app .top{display:flex;gap:16px;align-items:center;padding:18px;border-bottom:2px solid var(--ink)}
+.app img{width:84px;height:84px;flex:none}
+.app .top b{display:block;font:900 34px/.9 'Archivo';font-stretch:62%;text-transform:uppercase}
+.app .top small{font:700 11px 'Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.app ul{margin:0;padding:16px 18px 6px 18px;list-style:none}.app li{padding-left:18px;position:relative;margin:6px 0}.app li:before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;background:var(--hot)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 18px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);padding:10px 14px;font:800 13px 'Archivo';font-stretch:85%;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--paper);color:var(--ink)}
+.btn.hot{background:var(--hot);color:#fff;border-color:var(--hot)}.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.soon{font:700 10px 'Mono';letter-spacing:.14em;text-transform:uppercase;background:var(--cy);color:#0b0b0d;padding:3px 7px;margin-left:6px}
+details{border:2px solid var(--ink);margin-top:-2px;background:var(--paper)}summary{cursor:pointer;padding:14px 16px;font:800 17px 'Archivo';list-style:none;display:flex;gap:12px}summary:before{content:"+";font:900 20px/1 'Mono';color:var(--hot)}details[open] summary:before{content:"−"}
+details div{padding:0 16px 16px 44px;color:var(--mute)}
+.pol{border:2px solid var(--ink);padding:22px;background:var(--paper)}.pol p,.pol li{color:var(--mute)}.pol b{color:var(--ink)}
+.contact{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:600px){.sh .bc{display:none}.sh{flex-wrap:wrap}}
+footer{border-top:3px solid var(--ink);margin-top:60px;padding:16px 22px;font:700 11px 'Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+[data-l]{display:none}html[lang=en] [data-l=en],html[lang=es] [data-l=es]{display:revert}
+.moon,.sun{width:18px;height:18px}.sun{display:none}:root[data-theme=night] .sun{display:block}:root[data-theme=night] .moon{display:none}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0b0b0d"/><circle cx="32" cy="32" r="21" fill="none" stroke="#f2efe6" stroke-width="3"/><circle cx="32" cy="32" r="6" fill="#ff4d1a"/><path d="M32 4v14M32 46v14M4 32h14M46 32h14" stroke="#1ae0ff" stroke-width="3"/></svg><span>POLARIS SOUND LAB<small>APPS · <span class="jp">アプリ</span></small></span></a>
+  <button id="night" aria-label="Night mode"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2.2"/></svg></button>
+  <button id="lang">ES</button>
+</header>
+<main>
+  <h1><span data-l="en">Two apps. <em>One lab.</em></span><span data-l="es">Dos apps. <em>Un laboratorio.</em></span></h1>
+  <p class="lede"><span data-l="en">Made in Mérida, Yucatán, by Polaris Sound Lab. No accounts, no ads, no tracking: your records and your rooms stay on your phone.</span><span data-l="es">Hechas en Mérida, Yucatán, por Polaris Sound Lab. Sin cuentas, sin anuncios, sin rastreo: tus discos y tus espacios se quedan en tu teléfono.</span></p>
+
+  <div class="apps">
+    <div class="app">
+      <div class="top"><img src="../selector/icon.svg" alt=""><div><b>Polaris Selector</b><small data-l="en">The vinyl DJ's oracle</small><small data-l="es">El oráculo del DJ de vinil</small></div></div>
+      <ul>
+        <li data-l="en">Scan a record by its barcode or its cover: the tracks load by themselves</li><li data-l="es">Escanea un disco por su código de barras o su portada: las canciones se cargan solas</li>
+        <li data-l="en">Hear the tempo, key and energy of what's playing</li><li data-l="es">Escucha el tempo, el tono y la energía de lo que suena</li>
+        <li data-l="en">The oracle builds the set for the room: restaurant, café, gym, club, bar</li><li data-l="es">El oráculo arma el set para el lugar: restaurante, cafetería, gimnasio, club, bar</li>
+        <li data-l="en">Booth view, journal that learns, Camelot wheel, night mode</li><li data-l="es">Cabina, bitácora que aprende, rueda Camelot, modo noche</li>
+      </ul>
+      <div class="btns"><a class="btn hot" href="../selector/"><span data-l="en">Open in the browser</span><span data-l="es">Abrir en el navegador</span> →</a><span class="btn">App Store <span class="soon" data-l="en">soon</span><span class="soon" data-l="es">pronto</span></span><span class="btn">Google Play <span class="soon" data-l="en">soon</span><span class="soon" data-l="es">pronto</span></span></div>
+    </div>
+    <div class="app">
+      <div class="top"><img src="https://drophlex.github.io/polaris-acustica/icons/icon-192.png" alt=""><div><b>Polaris Acústica</b><small data-l="en">Your room, measured and fixed</small><small data-l="es">Tu espacio, medido y resuelto</small></div></div>
+      <ul>
+        <li data-l="en">Measure noise and echo with your phone in under a minute</li><li data-l="es">Mide ruido y eco con tu teléfono en menos de un minuto</li>
+        <li data-l="en">A clear plan: what to do, in what order, with what materials</li><li data-l="es">Un plan claro: qué hacer, en qué orden y con qué materiales</li>
+        <li data-l="en">Simple mode for everyone, Engineer mode with curves and bands</li><li data-l="es">Modo simple para todos y modo ingeniero con curvas y bandas</li>
+        <li data-l="en">Pro: PDF report with your brand, saved projects, before/after</li><li data-l="es">Pro: informe PDF con tu marca, proyectos guardados, antes y después</li>
+      </ul>
+      <div class="btns"><a class="btn hot" href="https://drophlex.github.io/polaris-acustica/"><span data-l="en">Open in the browser</span><span data-l="es">Abrir en el navegador</span> →</a><span class="btn">App Store <span class="soon" data-l="en">soon</span><span class="soon" data-l="es">pronto</span></span><span class="btn">Google Play <span class="soon" data-l="en">soon</span><span class="soon" data-l="es">pronto</span></span></div>
+    </div>
+  </div>
+
+  <div class="sh" id="support"><span class="n">01</span><span class="mono" data-l="en">Support</span><span class="mono" data-l="es">Soporte</span><span class="jp">サポート</span><i class="bc"></i></div>
+  <h2 data-l="en">Questions, <em>answered.</em></h2><h2 data-l="es">Preguntas, <em>resueltas.</em></h2>
+  <details><summary><span data-l="en">I paid for Pro and changed phones. How do I get it back?</span><span data-l="es">Pagué Pro y cambié de teléfono. ¿Cómo lo recupero?</span></summary><div><span data-l="en">In the app, open Pro and press <b>Restore purchases</b> with the same Apple ID or Google account you paid with. If you bought on our website, paste your e-mail and key in <b>I have a key</b>.</span><span data-l="es">En la app abre Pro y pulsa <b>Restaurar compras</b> con el mismo Apple ID o cuenta de Google con que pagaste. Si compraste en nuestra web, pega tu correo y tu clave en <b>Ya tengo una clave</b>.</span></div></details>
+  <details><summary><span data-l="en">The camera or the microphone doesn't start</span><span data-l="es">La cámara o el micrófono no encienden</span></summary><div><span data-l="en">Allow them in your phone's Settings › Polaris Selector / Polaris Acústica. On Android: Settings › Apps › Permissions. Nothing is recorded or uploaded: the sound and the image are analysed on your phone.</span><span data-l="es">Permítelos en Ajustes del teléfono › Polaris Selector / Polaris Acústica. En Android: Ajustes › Apps › Permisos. No se graba ni se sube nada: el sonido y la imagen se analizan en tu teléfono.</span></div></details>
+  <details><summary><span data-l="en">A record isn't found when I scan it</span><span data-l="es">Un disco no aparece al escanearlo</span></summary><div><span data-l="en">Some pressings aren't in the open music archive yet. Try the barcode on the back, a photo of the front cover, or type artist and album. You can always add it by hand: the oracle works the same.</span><span data-l="es">Algunas ediciones aún no están en el archivo abierto. Prueba el código de barras de atrás, una foto de la portada o escribe artista y álbum. Siempre puedes agregarlo a mano: el oráculo funciona igual.</span></div></details>
+  <details><summary><span data-l="en">How accurate are the measurements?</span><span data-l="es">¿Qué tan precisas son las mediciones?</span></summary><div><span data-l="en">Echo times are reliable with any phone. Decibels are approximate unless you calibrate against a sound level meter; an external USB-C microphone improves them. It's guidance, not a certified measurement.</span><span data-l="es">Los tiempos de eco son confiables con cualquier teléfono. Los decibeles son aproximados salvo que calibres con un sonómetro; un micrófono USB-C externo los mejora. Es una orientación, no una medición certificada.</span></div></details>
+  <details><summary><span data-l="en">Can I back up my crate?</span><span data-l="es">¿Puedo respaldar mi colección?</span></summary><div><span data-l="en">Yes: Crate › Back up saves a file you can keep anywhere, and Restore brings it back on any phone or computer.</span><span data-l="es">Sí: Discos › Respaldar guarda un archivo que puedes guardar donde quieras, y Restaurar lo recupera en cualquier teléfono o computadora.</span></div></details>
+  <h3 data-l="en">Still stuck? Write to us</h3><h3 data-l="es">¿Sigue sin funcionar? Escríbenos</h3>
+  <p data-l="en">We answer within 24 hours, usually sooner.</p><p data-l="es">Respondemos en menos de 24 horas, normalmente antes.</p>
+  <div class="contact"><a class="btn hot" href="../#contacto"><span data-l="en">Contact form</span><span data-l="es">Formulario de contacto</span> →</a><a class="btn" href="mailto:hola@polarissoundlab.com">hola@polarissoundlab.com</a></div>
+
+  <div class="sh" id="privacy"><span class="n">02</span><span class="mono" data-l="en">Privacy policy</span><span class="mono" data-l="es">Aviso de privacidad</span><span class="jp">プライバシー</span><i class="bc"></i></div>
+  <div class="pol" data-l="en">
+    <p><b>Applies to:</b> Polaris Selector and Polaris Acústica (iPhone, Android and web). Last updated: December 2, 2026. Responsible: Ramón Gómez Ramírez · Polaris Sound Lab, Mérida, Yucatán, Mexico · hola@polarissoundlab.com.</p>
+    <h3>What we collect</h3><p><b>Nothing.</b> The apps have no accounts, no ads, no analytics and no trackers. We don't sell or share data with anyone.</p>
+    <h3>What stays on your phone</h3><p>Your records, sets, journal, measurements, projects and settings are stored only on your device. Delete the app and they are gone; use Back up if you want a copy.</p>
+    <h3>Camera and microphone</h3><p>Used only while you use a feature that needs them (scanning a record, listening to a track, measuring a room). The image and the sound are analysed on your phone and are not recorded, stored or sent.</p>
+    <h3>Services the apps talk to</h3><p>To find a record, Polaris Selector sends the barcode or the words read on the cover (never the photo) to the open music archives MusicBrainz and Cover Art Archive, and loads code from the jsDelivr network. Purchases are handled entirely by Apple or Google; we only receive confirmation that Pro was bought. If you write to us through the website form, we receive the name, e-mail or WhatsApp and message you send, used only to answer you.</p>
+    <h3>Children</h3><p>The apps are not directed at children under 13 and collect no personal data from anyone.</p>
+    <h3>Your rights</h3><p>Because we hold no personal data from the apps, there is nothing to access or delete on our side. For any question, or to exercise your rights under Mexican law (LFPDPPP), write to hola@polarissoundlab.com.</p>
+  </div>
+  <div class="pol" data-l="es">
+    <p><b>Aplica a:</b> Polaris Selector y Polaris Acústica (iPhone, Android y web). Última actualización: 2 de diciembre de 2026. Responsable: Ramón Gómez Ramírez · Polaris Sound Lab, Mérida, Yucatán, México · hola@polarissoundlab.com.</p>
+    <h3>Qué recopilamos</h3><p><b>Nada.</b> Las apps no tienen cuentas, anuncios, analítica ni rastreadores. No vendemos ni compartimos datos con nadie.</p>
+    <h3>Qué se queda en tu teléfono</h3><p>Tus discos, sets, bitácora, mediciones, proyectos y ajustes se guardan solo en tu dispositivo. Si borras la app, se borran; usa Respaldar si quieres una copia.</p>
+    <h3>Cámara y micrófono</h3><p>Se usan solo mientras usas una función que los necesita (escanear un disco, escuchar una canción, medir un espacio). La imagen y el sonido se analizan en tu teléfono y no se graban, guardan ni envían.</p>
+    <h3>Servicios con los que hablan las apps</h3><p>Para encontrar un disco, Polaris Selector envía el código de barras o las palabras leídas en la portada (nunca la foto) a los archivos abiertos de música MusicBrainz y Cover Art Archive, y carga código desde la red jsDelivr. Las compras las procesan por completo Apple o Google; solo recibimos la confirmación de que se compró Pro. Si nos escribes por el formulario del sitio, recibimos el nombre, correo o WhatsApp y el mensaje que envías, y los usamos solo para responderte.</p>
+    <h3>Menores</h3><p>Las apps no están dirigidas a menores de 13 años y no recopilan datos personales de nadie.</p>
+    <h3>Tus derechos</h3><p>Como no guardamos datos personales de las apps, no hay nada que consultar ni borrar de nuestro lado. Para cualquier duda, o para ejercer tus derechos ARCO conforme a la LFPDPPP, escribe a hola@polarissoundlab.com.</p>
+  </div>
+</main>
+<footer><span>Polaris Sound Lab · Mérida, Yucatán · MX</span><a href="../">polarissoundlab.com</a></footer>
+<script>
+(function(){var L=localStorage,lang=(function(){try{return L.getItem("psl-applang")}catch(e){return null}})()||((navigator.language||"").toLowerCase().indexOf("es")===0?"es":"en");
+function set(l){lang=l;document.documentElement.lang=l;document.getElementById("lang").textContent=l==="es"?"EN":"ES";try{L.setItem("psl-applang",l)}catch(e){}}
+set(lang);document.getElementById("lang").onclick=function(){set(lang==="es"?"en":"es")};
+document.getElementById("night").onclick=function(){var n=document.documentElement.dataset.theme!=="night";document.documentElement.dataset.theme=n?"night":"day";try{L.setItem("psl-theme",n?"night":"day")}catch(e){}};})();
+</script>
+</body>
+</html>

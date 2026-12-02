@@ -132,6 +132,8 @@
     store.initialize([plat]).catch(() => {});
   }
   document.addEventListener("deviceready", initStore, false);
+  /* after a good night, ask once in a while for a store review (the store decides whether to show it) */
+  function askReview() { if (!NATIVE || (st.reviewAt && Date.now() - st.reviewAt < 120 * 864e5)) return; st.reviewAt = Date.now(); save(); try { window.Capacitor.nativePromise("InAppReview", "requestReview", {}).catch(() => {}); } catch {} }
   const trialDays = () => Math.max(0, TRIAL_DAYS - Math.floor((Date.now() - st.first) / 864e5));
   const full = () => isPro || trialDays() > 0;
   const toast = (m) => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2800); };
@@ -506,7 +508,7 @@
       <div class="r"><button class="btn sm" data-open>${t("open")}</button><button class="icon" data-del title="${t("del")}">×</button></div></div>`; }).join("");
     $$(".entry", el).forEach((e) => {
       const s = st.log.find((x) => x.id === e.dataset.id);
-      $$("[data-r]", e).forEach((b) => b.onclick = () => { s.rating = +b.dataset.r; save(); renderJournal(); });
+      $$("[data-r]", e).forEach((b) => b.onclick = () => { s.rating = +b.dataset.r; save(); renderJournal(); if (s.rating >= 4) askReview(); });
       $("[data-n]", e).onchange = (ev) => { s.notes = ev.target.value; save(); };
       $("[data-open]", e).onclick = () => {
         const tracks = s.tracks.map((x) => { const rec = st.records.find((r) => r.id === x.rid); const tr = rec && rec.tracks[x.ti]; return tr ? { ...x, ...tr, rid: x.rid, ti: x.ti, artist: rec.artist, record: rec.title, cover: rec.cover || "" } : x; });

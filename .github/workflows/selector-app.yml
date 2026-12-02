@@ -8,7 +8,7 @@ jobs:
   ios:
     runs-on: macos-15
     env:
-      HAS_APPLE: ${{ secrets.APPLE_DIST_P12 != '' }}
+      HAS_ASC: ${{ secrets.ASC_KEY_P8 != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,28 +20,28 @@ jobs:
         working-directory: native/selector/ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -30
-      - name: Signed build for the App Store (once the Apple certificates are in the repo secrets)
-        if: env.HAS_APPLE == 'true'
-        env:
-          APPLE_CERT_P12: ${{ secrets.APPLE_DIST_P12 }}
-          APPLE_CERT_PASS: ${{ secrets.APPLE_DIST_PASS }}
-          APPLE_PROFILE: ${{ secrets.APPLE_SELECTOR_PROFILE }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY: ${{ secrets.ASC_KEY_P8 }}
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -25
+      # Needs four repository secrets (Settings > Secrets and variables > Actions):
+      #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API key, role Admin)
+      # Then every push builds, signs and sends a new build to TestFlight by itself.
+      - name: Sign and send to TestFlight
+        if: env.HAS_ASC == 'true'
         working-directory: native/selector/ios/App
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          KC=$RUNNER_TEMP/b.keychain-db; security create-keychain -p x $KC; security set-keychain-settings $KC; security unlock-keychain -p x $KC
-          echo "$APPLE_CERT_P12" | base64 -d > $RUNNER_TEMP/c.p12; security import $RUNNER_TEMP/c.p12 -k $KC -P "$APPLE_CERT_PASS" -T /usr/bin/codesign
-          security list-keychains -d user -s $KC; security set-key-partition-list -S apple-tool:,apple: -s -k x $KC
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles; echo "$APPLE_PROFILE" | base64 -d > ~/Library/MobileDevice/Provisioning\ Profiles/selector.mobileprovision
-          mkdir -p ~/.appstoreconnect/private_keys; echo "$ASC_KEY" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath $RUNNER_TEMP/App.xcarchive archive -allowProvisioningUpdates \
-            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8 -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER | tail -20
+          mkdir -p ~/.appstoreconnect/private_keys; K=~/.appstoreconnect/private_keys/AuthKey_$KID.p8; printf '%s\n' "$P8" > $K
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $KID -authenticationKeyIssuerID $ISS"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath $RUNNER_TEMP/App.xcarchive archive DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH | tail -15
           cat > $RUNNER_TEMP/o.plist <<P
-          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string></dict></plist>
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string></dict></plist>
           P
-          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/o.plist -exportPath $RUNNER_TEMP/out -allowProvisioningUpdates \
-            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8 -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER | tail -20
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/o.plist -exportPath $RUNNER_TEMP/out $AUTH | tail -15
