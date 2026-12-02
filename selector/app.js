@@ -41,7 +41,7 @@
       camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: (c) => `Barcode <b>${c}</b> isn't in the open archive yet.`,
       reading: "Reading the cover…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't read that cover. Try the barcode on the back, or type it.",
       isThis: "Is it one of these? Tap it.", match: "match", notIt: "None of these", onDiscogs: "Look it up on Discogs ↗", retry: "Try again", read: (w) => `Read on the cover: <b>${w}</b>`,
-      night: "Night mode", day: "Day mode", manual: "Manual",
+      night: "Night mode", day: "Day mode", manual: "Manual", buyStore: (p) => `Get Pro${p ? " · " + p : ""}`, restore: "Restore purchases", storeErr: "The store didn't answer. Check your connection and try again.", nothingRestored: "No earlier purchase found on this account.",
       venues: { restaurant: "Restaurant", cafe: "Café", gym: "Gym", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Warm", dark: "Dark", euphoric: "Euphoric", deep: "Deep", groovy: "Groovy", dreamy: "Dreamy" },
       trial: (d) => `Trial · ${d} days`, free: "Free · Go Pro", pro: "Pro ✦",
@@ -85,7 +85,7 @@
       camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: (c) => `El código <b>${c}</b> aún no está en el archivo abierto.`,
       reading: "Leyendo la portada…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude leer esa portada. Prueba el código de barras de atrás, o escríbelo.",
       isThis: "¿Es alguno de estos? Tócalo.", match: "parecido", notIt: "Ninguno", onDiscogs: "Buscarlo en Discogs ↗", retry: "Otra vez", read: (w) => `Leí en la portada: <b>${w}</b>`,
-      night: "Modo noche", day: "Modo día", manual: "Manual",
+      night: "Modo noche", day: "Modo día", manual: "Manual", buyStore: (p) => `Obtener Pro${p ? " · " + p : ""}`, restore: "Restaurar compras", storeErr: "La tienda no respondió. Revisa tu conexión e intenta otra vez.", nothingRestored: "No hay compras anteriores en esta cuenta.",
       venues: { restaurant: "Restaurante", cafe: "Cafetería", gym: "Gimnasio", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Cálido", dark: "Oscuro", euphoric: "Eufórico", deep: "Profundo", groovy: "Groovy", dreamy: "Onírico" },
       trial: (d) => `Prueba · ${d} días`, free: "Gratis · Hazte Pro", pro: "Pro ✦",
@@ -118,6 +118,20 @@
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch {} };
   const t = (k, ...a) => { const v = W[st.lang][k] ?? W.en[k] ?? k; return typeof v === "function" ? v(...a) : v; };
   let isPro = false;
+  /* the App Store / Google Play edition sells Pro through the store itself */
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()), PID = "mx.polarissoundlab.selector.pro";
+  let storeProduct = null;
+  function initStore() {
+    const C = window.CdvPurchase; if (!NATIVE || !C) return;
+    const { store, ProductType, Platform } = C, plat = window.Capacitor.getPlatform() === "ios" ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
+    store.register([{ id: PID, type: ProductType.NON_CONSUMABLE, platform: plat }]);
+    store.when().productUpdated((p) => { if (p.id === PID) storeProduct = p; })
+      .approved((tr) => tr.verify()).verified((r) => r.finish())
+      .finished(() => { if (!isPro) { isPro = true; st.storePro = true; save(); paintPlan(); closeModal(); toast(t("thanks")); route(); } })
+      .receiptUpdated(() => { const p = store.get(PID, plat); if (p && p.owned && !isPro) { isPro = true; st.storePro = true; save(); paintPlan(); route(); } });
+    store.initialize([plat]).catch(() => {});
+  }
+  document.addEventListener("deviceready", initStore, false);
   const trialDays = () => Math.max(0, TRIAL_DAYS - Math.floor((Date.now() - st.first) / 864e5));
   const full = () => isPro || trialDays() > 0;
   const toast = (m) => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2800); };
@@ -137,7 +151,7 @@
     $$("[data-i]").forEach((e) => { const v = t(e.dataset.i); if (typeof v === "string") e.innerHTML = v; });
     $$("[data-ip]").forEach((e) => e.placeholder = t(e.dataset.ip));
     $("#lang").textContent = st.lang === "es" ? "EN" : "ES";
-    $("#theme").title = $("#theme").ariaLabel = t(night() ? "day" : "night"); $("#manualLink").href = st.lang === "es" ? "manual/Polaris-Selector-Manual-ES.pdf" : "manual/Polaris-Selector-Manual-EN.pdf";
+    $("#theme").title = $("#theme").ariaLabel = t(night() ? "day" : "night"); $("#manualLink").href = st.lang === "es" ? "https://polarissoundlab.com/selector/manual/Polaris-Selector-Manual-ES.pdf" : "https://polarissoundlab.com/selector/manual/Polaris-Selector-Manual-EN.pdf";
     paintPlan();
   }
   function paintPlan() {
@@ -535,9 +549,12 @@
     modal(`<div class="pro"><div class="eyebrow" style="text-align:center">✦</div><h2>${t("proH")}</h2>
       <p class="lede">${msg ? `<b style="color:var(--hot)">${esc(msg)}</b><br>` : ""}${isPro ? t("already") : d > 0 ? t("trialLeft", d) : t("trialOver")} ${isPro ? "" : t("proL")}</p>
       <div class="plans"><div class="pl"><h3>${t("planFree")}</h3><div class="price">US$0 <small>${t("forever")}</small></div><ul>${t("freeL").map((x) => `<li>${x}</li>`).join("")}</ul></div>
-        <div class="pl best" data-badge="${st.lang === "es" ? "RECOMENDADO" : "RECOMMENDED"}"><h3>${t("planPro")}</h3><div class="price">US$29 <small>${t("once")}</small></div><ul>${t("proL2").map((x) => `<li>${x}</li>`).join("")}</ul>
-          ${isPro ? "" : `<a class="btn gold" style="margin-top:14px;width:100%" href="${BUY}" target="_blank" rel="noopener">${t("buy")}</a>`}</div></div>
+        <div class="pl best" data-badge="${st.lang === "es" ? "RECOMENDADO" : "RECOMMENDED"}"><h3>${t("planPro")}</h3><div class="price">${NATIVE && storeProduct?.pricing?.price ? esc(storeProduct.pricing.price) : "US$29"} <small>${t("once")}</small></div><ul>${t("proL2").map((x) => `<li>${x}</li>`).join("")}</ul>
+          ${isPro ? "" : NATIVE ? `<button class="btn gold" id="storeBuy" style="margin-top:14px;width:100%">${t("buyStore", storeProduct?.pricing?.price || "")}</button><button class="btn ghost sm" id="storeRestore" style="margin-top:8px;width:100%">${t("restore")}</button>` : `<a class="btn gold" style="margin-top:14px;width:100%" href="${BUY}" target="_blank" rel="noopener">${t("buy")}</a>`}</div></div>
       ${isPro ? "" : `<form class="keyform" id="kf"><b>${t("haveKey")}</b><input id="kEmail" type="email" placeholder="${t("email")}" required><input id="kKey" placeholder="${t("keyL")}" required><button class="btn">${t("activate")}</button><p id="kMsg" class="lede"></p></form>`}</div>`, (m) => {
+      const sb = $("#storeBuy", m), sr = $("#storeRestore", m), C = window.CdvPurchase;
+      if (sb) sb.onclick = () => { const o = C && C.store.get(PID)?.getOffer(); if (o) o.order().then((err) => err && err.code !== C.ErrorCode.PAYMENT_CANCELLED && toast(t("storeErr"))); else toast(t("storeErr")); };
+      if (sr) sr.onclick = () => { if (C) C.store.restorePurchases().then(() => toast(t(isPro ? "thanks" : "nothingRestored"))); };
       const f = $("#kf", m); if (!f) return;
       f.onsubmit = async (e) => {
         e.preventDefault(); const em = $("#kEmail", m).value.trim().toLowerCase(), k = $("#kKey", m).value.trim();
@@ -548,9 +565,10 @@
   }
 
   // ------------------------------------------------------------ start
-  (async () => { if (st.licence) isPro = await S.verifyLicence(st.licence.email, st.licence.key).catch(() => false); paintWords(); route(); })();
+  if (st.storePro && NATIVE) isPro = true;
+  (async () => { if (st.licence) isPro = isPro || await S.verifyLicence(st.licence.email, st.licence.key).catch(() => false); paintWords(); route(); })();
   paintWords(); route();
-  if ("serviceWorker" in navigator) {
+  if (!NATIVE && "serviceWorker" in navigator) {
     const had = !!navigator.serviceWorker.controller; let once = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !once) { once = true; location.reload(); } });
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {});
