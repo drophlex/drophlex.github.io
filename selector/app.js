@@ -255,7 +255,7 @@
       const lookCode = async (code) => {
         busy = true; stopCam(); cam.classList.add("got"); navigator.vibrate?.(60); msg.innerHTML = t("gotCode", code);
         try {
-          const j = await mb(`https://musicbrainz.org/ws/2/release/?query=barcode:${code}&fmt=json&limit=6`), rel = j.releases || [];
+          const j = await mb(`https://musicbrainz.org/ws/2/release/?query=barcode:${code}&fmt=json&limit=6`), rel = (j.releases || []).sort((a, b) => /vinyl/i.test((b.media || []).map((m) => m.format).join(" ")) - /vinyl/i.test((a.media || []).map((m) => m.format).join(" ")));
           if (rel.length === 1) { closeModal(); addFromMB(rel[0].id); return; }
           if (rel.length) { msg.innerHTML = t("isThis"); showRel(rel, out); return; }
           msg.innerHTML = t("noCode", code); fallback(out, code);
@@ -288,7 +288,7 @@
           if (!rel.length) { out.innerHTML = `<p class="lede">${t("noRes")}</p>`; fallback(out, keep.join(" ")); return; }
           out.innerHTML = `<p class="lede">${t("isThis")}</p><div class="results" id="sr"></div>`; showRel(rel, $("#sr", out));
           const scores = {}; await Promise.all(rel.map(async (x) => { const g = await coverSig(x.id); if (g) scores[x.id] = likeness(photo, g); }));
-          rel = rel.map((x, i) => ({ x, k: (scores[x.id] ?? 50) + (+x.score || 0) * .25 - i })).sort((a, b) => b.k - a.k).map((o) => o.x);
+          rel = rel.map((x, i) => ({ x, k: (scores[x.id] ?? 50) + (+x.score || 0) * .25 - i + (/vinyl/i.test((x.media || []).map((m) => m.format).join(" ")) ? 8 : 0) })).sort((a, b) => b.k - a.k).map((o) => o.x);
           showRel(rel, $("#sr", out), scores); fallback(out, keep.join(" "));
         } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("readNo"); fallback(out, ""); }
       };
