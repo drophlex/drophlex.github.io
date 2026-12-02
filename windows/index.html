@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Install on Windows and Mac · Polaris Sound Lab plug-ins</title>
+<meta name="description" content="How to install Polaris Sound Lab plug-ins (OMEGA, CONSTELLATION, ORBITA, DFD ACID) on Windows and macOS, step by step. Instalación en Windows y Mac paso a paso.">
+<meta name="theme-color" content="#f2efe6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("psl-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")}catch(e){}</script>
+<style>
+@font-face{font-family:'Archivo';src:url(../assets/archivo-var.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'Mono';src:url(../assets/SpaceMono-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:'Mono';src:url(../assets/SpaceMono-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:'JP';src:url(../assets/NotoJP-Bold-sub.ttf);font-weight:700;font-display:swap}
+:root{--paper:#f2efe6;--paper2:#e8e4d8;--ink:#0b0b0d;--hot:#ff4d1a;--cy:#1ae0ff;--mute:#55534d;--soft:rgba(11,11,13,.14)}
+:root[data-theme=night]{--paper:#0e0e10;--paper2:#19191c;--ink:#f2efe6;--mute:#b4b0a5;--soft:rgba(242,239,230,.16);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Archivo',system-ui,sans-serif}
+a{color:inherit}.mono{font-family:'Mono',monospace;letter-spacing:.12em;text-transform:uppercase}.jp{font-family:'JP';color:var(--hot);letter-spacing:.12em}
+header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:3px solid var(--ink);display:flex;align-items:stretch}
+header:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,var(--hot) 0 60px,var(--ink) 60px 64px,var(--cy) 64px 90px,var(--ink) 90px 94px)}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 20px 10px;text-decoration:none;font:900 22px/1 'Archivo';font-stretch:62%;letter-spacing:.02em;flex:1}
+.brand small{font:700 10px 'Mono';letter-spacing:.3em;display:block;margin-top:4px}
+header button,header a.b{border:0;border-left:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 12px 'Mono';padding:14px 16px 8px;cursor:pointer;text-decoration:none;display:grid;place-items:center}
+header button:hover,header a.b:hover{background:var(--hot);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:0 22px 60px}
+.sh{display:flex;align-items:center;gap:14px;margin:44px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.sh .n{font:900 15px 'Archivo';font-stretch:62%;background:var(--ink);color:var(--paper);padding:3px 8px 2px}
+.sh .bc{flex:1;max-width:240px;margin-left:auto;height:18px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 13px)}
+h1{font:900 clamp(48px,9vw,120px)/.84 'Archivo';font-stretch:62%;text-transform:uppercase;margin:34px 0 16px}h1 em,h2 em{font-style:normal;color:var(--hot)}
+h2{font:900 clamp(32px,5vw,54px)/.88 'Archivo';font-stretch:62%;text-transform:uppercase;margin:0 0 12px}
+h3{font:700 13px 'Mono';letter-spacing:.16em;text-transform:uppercase;margin:22px 0 8px;display:flex;gap:10px;align-items:center}h3:before{content:"";width:10px;height:10px;background:var(--hot)}
+.lede{font-size:19px;max-width:720px;color:var(--mute)}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}@media(max-width:760px){.apps{grid-template-columns:1fr}}
+.app{border:3px solid var(--ink);position:relative;background:var(--paper)}
+.app:after{content:"";position:absolute;right:-9px;bottom:-9px;width:100%;height:100%;background:repeating-linear-gradient(-45deg,var(--ink) 0 1px,transparent 1px 5px);z-index:-1}
+.app .top{display:flex;gap:16px;align-items:center;padding:18px;border-bottom:2px solid var(--ink)}
+.app img{width:84px;height:84px;flex:none}
+.app .top b{display:block;font:900 34px/.9 'Archivo';font-stretch:62%;text-transform:uppercase}
+.app .top small{font:700 11px 'Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.app ul{margin:0;padding:16px 18px 6px 18px;list-style:none}.app li{padding-left:18px;position:relative;margin:6px 0}.app li:before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;background:var(--hot)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 18px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);padding:10px 14px;font:800 13px 'Archivo';font-stretch:85%;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--paper);color:var(--ink)}
+.btn.hot{background:var(--hot);color:#fff;border-color:var(--hot)}.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.soon{font:700 10px 'Mono';letter-spacing:.14em;text-transform:uppercase;background:var(--cy);color:#0b0b0d;padding:3px 7px;margin-left:6px}
+details{border:2px solid var(--ink);margin-top:-2px;background:var(--paper)}summary{cursor:pointer;padding:14px 16px;font:800 17px 'Archivo';list-style:none;display:flex;gap:12px}summary:before{content:"+";font:900 20px/1 'Mono';color:var(--hot)}details[open] summary:before{content:"−"}
+details div{padding:0 16px 16px 44px;color:var(--mute)}
+.pol{border:2px solid var(--ink);padding:22px;background:var(--paper)}.pol p,.pol li{color:var(--mute)}.pol b{color:var(--ink)}
+.contact{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:600px){.sh .bc{display:none}.sh{flex-wrap:wrap}}
+footer{border-top:3px solid var(--ink);margin-top:60px;padding:16px 22px;font:700 11px 'Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+[data-l]{display:none}html[lang=en] [data-l=en],html[lang=es] [data-l=es]{display:revert}
+.moon,.sun{width:18px;height:18px}.sun{display:none}:root[data-theme=night] .sun{display:block}:root[data-theme=night] .moon{display:none}
+
+.steps{counter-reset:s;display:grid;gap:18px;margin-top:18px}
+.step{border:3px solid var(--ink);display:grid;grid-template-columns:64px 1fr;background:var(--paper);position:relative}
+.step:after{content:"";position:absolute;right:-9px;bottom:-9px;width:100%;height:100%;background:repeating-linear-gradient(-45deg,var(--ink) 0 1px,transparent 1px 5px);z-index:-1}
+.step .k{counter-increment:s;background:var(--ink);color:var(--paper);font:900 40px/1 'Archivo';font-stretch:62%;display:grid;place-items:center}
+.step .k:before{content:counter(s,decimal-leading-zero)}
+.step .b{padding:16px 18px}.step .b p{margin:6px 0;color:var(--mute)}.step .b b{color:var(--ink)}
+.win{margin:12px 0 4px;max-width:520px;background:#0067b8;color:#fff;font:15px/1.4 'Segoe UI',system-ui,sans-serif;padding:20px 22px 16px;border:2px solid var(--ink)}
+.win .t{font-size:24px;font-weight:600;margin-bottom:8px}.win u{color:#fff;font-weight:700}
+.win .r{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.win .r span{border:2px solid #fff;padding:5px 16px}.win .r .y{background:#fff;color:#0067b8;font-weight:700;outline:3px solid var(--hot);outline-offset:3px}
+.mac{margin:12px 0 4px;max-width:520px;border:2px solid var(--ink);background:var(--paper2);padding:14px 16px;font:14px/1.45 -apple-system,system-ui,sans-serif}
+.mac .row{display:flex;justify-content:space-between;align-items:center;gap:10px}.mac .ob{border:1px solid var(--ink);padding:4px 12px;border-radius:6px;background:var(--paper);outline:3px solid var(--hot);outline-offset:3px;white-space:nowrap}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
+.dl div{border:2px solid var(--ink);padding:14px;background:var(--paper)}.dl b{font:900 26px/.9 'Archivo';font-stretch:62%;text-transform:uppercase;display:block;margin-bottom:10px}
+.dl .btn{width:100%;justify-content:space-between;margin-top:6px;font-size:12px;padding:8px 12px}
+.note{border-left:6px solid var(--cy);padding:10px 14px;background:var(--paper2);margin-top:16px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0b0b0d"/><circle cx="32" cy="32" r="21" fill="none" stroke="#f2efe6" stroke-width="3"/><circle cx="32" cy="32" r="6" fill="#ff4d1a"/><path d="M32 4v14M32 46v14M4 32h14M46 32h14" stroke="#1ae0ff" stroke-width="3"/></svg><span>POLARIS SOUND LAB<small>INSTALL · <span class="jp">インストール</span></small></span></a>
+  <button id="night" aria-label="Night mode"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2.2"/></svg></button>
+  <button id="lang">ES</button>
+</header>
+<main>
+  <h1 data-l="en">Install in <em>one minute.</em></h1><h1 data-l="es">Instala en <em>un minuto.</em></h1>
+  <p class="lede" data-l="en">Every Polaris Sound Lab plug-in comes with a normal installer: download, double-click, rescan in your DAW. The first time, Windows may ask you to confirm. Here is exactly what you will see.</p>
+  <p class="lede" data-l="es">Cada plug-in de Polaris Sound Lab trae un instalador normal: descargas, das doble clic y vuelves a escanear en tu DAW. La primera vez Windows puede pedirte que confirmes. Aquí ves exactamente qué aparece.</p>
+
+  <div class="sh" id="windows"><span class="n">01</span><h2>Windows <em>10 · 11</em></h2><span class="bc"></span></div>
+  <div class="steps">
+    <div class="step"><span class="k"></span><div class="b"><b data-l="en">Download the installer</b><b data-l="es">Descarga el instalador</b><p data-l="en">Pick your plug-in below and download the file that ends in <b>-Windows-Setup.exe</b>. If the browser asks, choose <b>Keep</b>.</p><p data-l="es">Elige tu plug-in abajo y descarga el archivo que termina en <b>-Windows-Setup.exe</b>. Si el navegador pregunta, elige <b>Conservar</b>.</p></div></div>
+    <div class="step"><span class="k"></span><div class="b"><b data-l="en">Double-click it. If a blue window appears, click “More info”</b><b data-l="es">Dale doble clic. Si aparece una ventana azul, toca “Más información”</b>
+      <p data-l="en">Windows shows this for software from independent studios it does not know yet. It is normal.</p><p data-l="es">Windows la muestra con programas de estudios independientes que todavía no conoce. Es normal.</p>
+      <div class="win" data-l="en"><div class="t">Windows protected your PC</div>Microsoft Defender SmartScreen prevented an unrecognized app from starting.<br><u>More info</u></div>
+      <div class="win" data-l="es"><div class="t">Windows protegió tu PC</div>Microsoft Defender SmartScreen impidió el inicio de una aplicación no reconocida.<br><u>Más información</u></div></div></div>
+    <div class="step"><span class="k"></span><div class="b"><b data-l="en">Click “Run anyway”</b><b data-l="es">Toca “Ejecutar de todas formas”</b>
+      <p data-l="en">The publisher reads “Unknown publisher”. Then accept the administrator prompt (Yes): the plug-in goes into the system VST3 folder.</p><p data-l="es">El editor dice “Editor desconocido”. Después acepta el permiso de administrador (Sí): el plug-in se copia a la carpeta VST3 del sistema.</p>
+      <div class="win" data-l="en"><div class="t">Windows protected your PC</div>App: CONSTELLATION-Windows-Setup.exe<br>Publisher: Unknown publisher<div class="r"><span class="y">Run anyway</span><span>Don't run</span></div></div>
+      <div class="win" data-l="es"><div class="t">Windows protegió tu PC</div>Aplicación: CONSTELLATION-Windows-Setup.exe<br>Editor: Editor desconocido<div class="r"><span class="y">Ejecutar de todas formas</span><span>No ejecutar</span></div></div></div></div>
+    <div class="step"><span class="k"></span><div class="b"><b data-l="en">Next, Next, Install</b><b data-l="es">Siguiente, Siguiente, Instalar</b><p data-l="en">The installer speaks English and Spanish. The VST3 lands in <code>C:\Program Files\Common Files\VST3</code>; manuals and the standalone app (when there is one) go to the Start menu.</p><p data-l="es">El instalador habla inglés y español. El VST3 queda en <code>C:\Program Files\Common Files\VST3</code>; los manuales y la app independiente (cuando la hay) quedan en el menú Inicio.</p></div></div>
+    <div class="step"><span class="k"></span><div class="b"><b data-l="en">Rescan in your DAW</b><b data-l="es">Vuelve a escanear en tu DAW</b><p data-l="en"><b>Ableton Live:</b> Settings → Plug-Ins → turn on “Use VST3 Plug-in System Folders” → Rescan. <b>FL Studio:</b> Options → Manage plugins → Find plugins. <b>Reaper:</b> Preferences → Plug-ins → VST → Re-scan.</p><p data-l="es"><b>Ableton Live:</b> Configuración → Plug-Ins → activa “Usar carpetas de sistema VST3” → Re-escanear. <b>FL Studio:</b> Options → Manage plugins → Find plugins. <b>Reaper:</b> Preferences → Plug-ins → VST → Re-scan.</p></div></div>
+  </div>
+
+  <div class="sh" id="mac"><span class="n">02</span><h2>macOS <em>11+</em></h2><span class="bc"></span></div>
+  <div class="steps">
+    <div class="step"><span class="k"></span><div class="b"><b data-l="en">Double-click the .pkg</b><b data-l="es">Doble clic en el .pkg</b><p data-l="en">Apple Silicon and Intel. It installs the VST3, the AU (Logic, GarageBand, Ableton) and the app when there is one.</p><p data-l="es">Apple Silicon e Intel. Instala el VST3, el AU (Logic, GarageBand, Ableton) y la app cuando la hay.</p></div></div>
+    <div class="step"><span class="k"></span><div class="b"><b data-l="en">If macOS says it can't verify the developer</b><b data-l="es">Si macOS dice que no puede verificar al desarrollador</b><p data-l="en">Open System Settings → Privacy &amp; Security, scroll down and click <b>Open Anyway</b>, then double-click the installer again.</p><p data-l="es">Abre Ajustes del Sistema → Privacidad y seguridad, baja y toca <b>Abrir de todos modos</b>; luego vuelve a dar doble clic al instalador.</p>
+      <div class="mac"><div class="row"><span data-l="en">“OMEGA-macOS.pkg” was blocked to protect your Mac.</span><span data-l="es">“OMEGA-macOS.pkg” se bloqueó para proteger tu Mac.</span><span class="ob" data-l="en">Open Anyway</span><span class="ob" data-l="es">Abrir de todos modos</span></div></div></div></div>
+  </div>
+
+  <div class="sh" id="download"><span class="n">03</span><h2 data-l="en">Downloads</h2><h2 data-l="es">Descargas</h2><span class="bc"></span></div>
+  <div class="dl"><div><b>OMEGA</b><a class="btn hot" href="https://github.com/drophlex/OMEGA/releases/latest/download/OMEGA-macOS.pkg"><span>macOS</span>↓</a><a class="btn" href="https://github.com/drophlex/OMEGA/releases/latest/download/OMEGA-Windows-Setup.exe"><span>Windows</span>↓</a></div><div><b>CONSTELLATION</b><a class="btn hot" href="https://github.com/drophlex/CONSTELLATION/releases/latest/download/CONSTELLATION-macOS.pkg"><span>macOS</span>↓</a><a class="btn" href="https://github.com/drophlex/CONSTELLATION/releases/latest/download/CONSTELLATION-Windows-Setup.exe"><span>Windows</span>↓</a></div><div><b>ÓRBITA</b><a class="btn hot" href="https://github.com/drophlex/ORBITA/releases/download/vst/ORBITA-macOS.pkg"><span>macOS</span>↓</a><a class="btn" href="https://github.com/drophlex/ORBITA/releases/download/vst/ORBITA-Windows-Setup.exe"><span>Windows</span>↓</a></div><div><b>DFD ACID</b><a class="btn hot" href="https://github.com/drophlex/DFD-ACID-ENGINE/releases/download/plugin-v1.1.7/DFD-ACID-ENGINE-Mac.zip"><span>macOS</span>↓</a><a class="btn" href="https://github.com/drophlex/DFD-ACID-ENGINE/releases/download/plugin-v1.1.7/DFD-ACID-ENGINE-Windows.zip"><span>Windows</span>↓</a></div></div>
+  <p class="note" data-l="en">Something did not work? Write to <a href="mailto:hola@polarissoundlab.com">hola@polarissoundlab.com</a> with your system and DAW, and we will answer you personally.</p>
+  <p class="note" data-l="es">¿Algo no funcionó? Escribe a <a href="mailto:hola@polarissoundlab.com">hola@polarissoundlab.com</a> con tu sistema y tu DAW, y te respondemos en persona.</p>
+</main>
+<footer><span>Polaris Sound Lab · Mérida, Yucatán · MX</span><a href="../">polarissoundlab.com</a></footer>
+<script>
+(function(){var L=localStorage,lang=(function(){try{return L.getItem("psl-applang")}catch(e){return null}})()||((navigator.language||"").toLowerCase().indexOf("es")===0?"es":"en");
+function set(l){lang=l;document.documentElement.lang=l;document.getElementById("lang").textContent=l==="es"?"EN":"ES";try{L.setItem("psl-applang",l)}catch(e){}}
+set(lang);document.getElementById("lang").onclick=function(){set(lang==="es"?"en":"es")};
+document.getElementById("night").onclick=function(){var n=document.documentElement.dataset.theme!=="night";document.documentElement.dataset.theme=n?"night":"day";try{L.setItem("psl-theme",n?"night":"day")}catch(e){}};})();
+</script>
+</body>
+</html>
