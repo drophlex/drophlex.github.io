@@ -7,6 +7,16 @@
   const BUY = "https://licencias.polarissoundlab.com/buy/SELECTOR";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const uid = () => Math.random().toString(36).slice(2, 10);
+  /** MusicBrainz asks for one request a second and answers 503 when busy: wait and try again */
+  async function mb(url, tries = 4) {
+    for (let i = 0; i < tries; i++) {
+      const r = await fetch(url, { headers: { Accept: "application/json" } }).catch(() => null);
+      if (r && r.ok) return r.json();
+      if (r && r.status !== 503 && r.status !== 429) throw new Error("mb " + r.status);
+      await new Promise((ok) => setTimeout(ok, 1200 * (i + 1)));
+    }
+    throw new Error("busy");
+  }
 
   // ------------------------------------------------------------ words
   const W = {
@@ -29,7 +39,7 @@
       trial: (d) => `Trial · ${d} days`, free: "Free · Go Pro", pro: "Pro ✦",
       listening: "Listening…", heard: "Heard", conf: "confidence", micNo: "The microphone is off. Allow it in the browser to listen.",
       listenLimit: (n) => `Free plan: ${n} listens a month. Pro listens without limit.`,
-      added: "Added to your crate", saved: "Saved", deleted: "Deleted", noRes: "Nothing found. Try fewer words, or add it by hand.", searching: "Searching the archives…",
+      added: "Added to your crate", busy: "The music archive is busy right now. Try again in a minute, or add it by hand.", saved: "Saved", deleted: "Deleted", noRes: "Nothing found. Try fewer words, or add it by hand.", searching: "Searching the archives…",
       edit: "Edit record", artist: "Artist", title: "Title", label: "Label", year: "Year", genre: "Genre", notes: "Notes", tracks: "Tracks", addTrack: "+ Track",
       save: "Save", del: "Delete", cancel: "Cancel", side: "Side", track: "Track", bpm: "BPM", key: "Key", energy: "Energy", listenT: "Listen to this track", fireT: "Fires the room",
       discogs: "Find on Discogs", needData: "Give some tracks a tempo, a key or an energy first – or use Listen.",
@@ -66,7 +76,7 @@
       trial: (d) => `Prueba · ${d} días`, free: "Gratis · Hazte Pro", pro: "Pro ✦",
       listening: "Escuchando…", heard: "Escuché", conf: "certeza", micNo: "El micrófono está apagado. Permítelo en el navegador para escuchar.",
       listenLimit: (n) => `Plan gratis: ${n} escuchas al mes. Pro escucha sin límite.`,
-      added: "Agregado a tu colección", saved: "Guardado", deleted: "Borrado", noRes: "No encontré nada. Prueba con menos palabras o agrégalo a mano.", searching: "Buscando en los archivos…",
+      added: "Agregado a tu colección", busy: "El archivo de música está ocupado. Intenta en un minuto o agrégalo a mano.", saved: "Guardado", deleted: "Borrado", noRes: "No encontré nada. Prueba con menos palabras o agrégalo a mano.", searching: "Buscando en los archivos…",
       edit: "Editar disco", artist: "Artista", title: "Título", label: "Sello", year: "Año", genre: "Género", notes: "Notas", tracks: "Tracks", addTrack: "+ Track",
       save: "Guardar", del: "Borrar", cancel: "Cancelar", side: "Lado", track: "Track", bpm: "BPM", key: "Tono", energy: "Energía", listenT: "Escuchar este track", fireT: "Enciende la pista",
       discogs: "Buscar en Discogs", needData: "Primero dale a algunos tracks tempo, tonalidad o energía, o usa Escuchar.",
@@ -167,18 +177,17 @@
     const out = $("#results"); out.innerHTML = `<p class="lede">${t("searching")}</p>`;
     const query = /^\d{8,14}$/.test(q.replace(/\s/g, "")) ? `barcode:${q.replace(/\s/g, "")}` : q;
     try {
-      const r = await fetch(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(query)}&fmt=json&limit=8`, { headers: { Accept: "application/json" } });
-      const j = await r.json(); const rel = (j.releases || []);
+      const j = await mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(query)}&fmt=json&limit=8`); const rel = (j.releases || []);
       if (!rel.length) { out.innerHTML = `<p class="lede">${t("noRes")}</p>`; return; }
       out.innerHTML = rel.map((x) => `<div class="res" data-id="${x.id}"><img src="https://coverartarchive.org/release/${x.id}/front-250" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">
         <div><b>${esc(x.title)}</b><small>${esc((x["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join(""))} · ${esc(x.date || "")} · ${esc(((x["label-info"] || [])[0] || {}).label?.name || "")} · ${esc((x.media || []).map((m) => m.format).filter(Boolean).join("+"))}</small></div></div>`).join("");
       $$(".res", out).forEach((el) => el.onclick = () => addFromMB(el.dataset.id));
-    } catch { out.innerHTML = `<p class="lede">${t("noRes")}</p>`; }
+    } catch (e) { out.innerHTML = `<p class="lede">${e.message === "busy" ? t("busy") : t("noRes")}</p>`; }
   };
   async function addFromMB(id) {
     if (!canAddRecord()) return;
     try {
-      const j = await (await fetch(`https://musicbrainz.org/ws/2/release/${id}?inc=recordings+labels+artist-credits+release-groups+genres+tags&fmt=json`)).json();
+      const j = await mb(`https://musicbrainz.org/ws/2/release/${id}?inc=recordings+labels+artist-credits+release-groups+genres+tags&fmt=json`);
       const genre = ((j["release-group"] || {}).genres || j.genres || []).sort((a, b) => b.count - a.count).map((g) => g.name).slice(0, 2).join(", ");
       const tracks = [];
       (j.media || []).forEach((m, mi) => (m.tracks || []).forEach((tr) => tracks.push({ pos: tr.number || `${mi + 1}.${tr.position}`, title: tr.title, bpm: 0, key: "", energy: 0 })));
