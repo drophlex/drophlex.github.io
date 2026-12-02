@@ -550,5 +550,9 @@
   // ------------------------------------------------------------ start
   (async () => { if (st.licence) isPro = await S.verifyLicence(st.licence.email, st.licence.key).catch(() => false); paintWords(); route(); })();
   paintWords(); route();
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    const had = !!navigator.serviceWorker.controller; let once = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !once) { once = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {});
+  }
 })();
