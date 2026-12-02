@@ -13,7 +13,7 @@
 <meta property="og:description" content="The vinyl DJ's oracle. 30 days free.">
 <meta property="og:image" content="https://polarissoundlab.com/selector/og.png">
 <link rel="preload" href="../assets/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=3.2.3">
+<link rel="stylesheet" href="app.css?v=3.3.0">
 <script>try{const s=JSON.parse(localStorage.getItem("polaris-selector-v3")||"{}");document.documentElement.dataset.theme=s.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")}catch{}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <select id="sort"><option value="added" data-i="sort.added">Newest</option><option value="artist" data-i="sort.artist">Artist</option><option value="bpm" data-i="sort.bpm">Tempo</option></select>
       <span class="meter" id="crateMeter"></span>
       <span class="sp"></span>
+      <button class="btn ghost sm" id="discogsBtn" data-i="dg.btn">Import from Discogs</button>
       <button class="btn ghost sm" id="exportBtn" data-i="crate.export">Back up</button>
       <label class="btn ghost sm"><span data-i="crate.import">Restore</span><input type="file" id="importFile" accept="application/json" hidden></label>
     </div>
@@ -66,6 +67,7 @@
       <div class="disc"></div>
       <p data-i="crate.empty">Your crate is empty. Find your first record above – or try the demo crate.</p>
       <button class="btn gold" id="demoBtn" data-i="crate.demo">Load the demo crate</button>
+      <button class="btn" id="discogsBtn2" data-i="dg.btn">Import from Discogs</button>
     </div>
   </section>
 
@@ -146,7 +148,7 @@
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="x" id="mclose" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="engine.js?v=3.2.3"></script>
-<script src="app.js?v=3.2.3"></script>
+<script src="engine.js?v=3.3.0"></script>
+<script src="app.js?v=3.3.0"></script>
 </body>
 </html>
