@@ -478,13 +478,27 @@ $$('a.ask').forEach(a => a.addEventListener('click', () => { $('#svcSel').value 
 $('#yr').textContent = new Date().getFullYear();
 
 function composed() {
-  const f = $('#form'), name = f.name.value.trim(), msg = f.msg.value.trim(), svc = f.svc.options[f.svc.selectedIndex].textContent;
-  return { name, msg, svc, ok: name && msg, text: `${lang === 'es' ? 'Hola, soy' : 'Hi, I’m'} ${name}.\n${lang === 'es' ? 'Servicio' : 'Service'}: ${svc}\n\n${msg}` };
+  const f = $('#form'), name = f.name.value.trim(), msg = f.msg.value.trim(), svc = f.svc.options[f.svc.selectedIndex].textContent, reach = f.contact.value.trim();
+  return { name, msg, svc, ok: name && msg, text: `${lang === 'es' ? 'Hola, soy' : 'Hi, I’m'} ${name}.${reach ? ' (' + reach + ')' : ''}\n${lang === 'es' ? 'Servicio' : 'Service'}: ${svc}\n\n${msg}` };
 }
 function warn(txt) { const n = $('#formNote'); n.textContent = txt; n.style.color = RED; }
-$('#form').addEventListener('submit', e => { e.preventDefault(); const c = composed();
-  if (!c.ok) return warn(lang === 'es' ? 'Escribe tu nombre y tu mensaje.' : 'Please write your name and message.');
-  location.href = `mailto:hola@polarissoundlab.com?subject=${encodeURIComponent('[PSL] ' + c.svc + ' — ' + c.name)}&body=${encodeURIComponent(c.text)}`; });
+$('#form').addEventListener('submit', async e => { e.preventDefault(); const c = composed(), f = $('#form'), es = lang === 'es';
+  const reach = f.contact.value.trim(), okReach = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(reach) || reach.replace(/\D/g, '').length >= 8;
+  if (!c.ok) return warn(es ? 'Escribe tu nombre y tu mensaje.' : 'Please write your name and message.');
+  if (!okReach) { f.contact.focus(); return warn(es ? 'Deja un correo o un WhatsApp para responderte.' : 'Leave an e-mail or a WhatsApp number so we can reply.'); }
+  const btn = $('#sendBtn'), n = $('#formNote'); btn.disabled = true; n.style.color = ''; n.textContent = es ? 'Enviando…' : 'Sending…';
+  try {
+    const r = await fetch('https://licencias.polarissoundlab.com/contact', { method: 'POST', headers: { 'content-type': 'text/plain' },
+      body: JSON.stringify({ name: c.name, contact: reach, svc: c.svc, msg: c.msg, website: f.website.value }) });
+    const o = await r.json().catch(() => ({}));
+    if (!o.ok) throw new Error(r.status === 429 ? 'slow' : 'fail');
+    f.msg.value = ''; f.classList.add('sent'); n.style.color = '';
+    n.textContent = es ? '✓ Mensaje recibido. Te respondemos pronto por ' + (reach.includes('@') ? 'correo.' : 'WhatsApp.') : '✓ Message received. We\'ll reply soon by ' + (reach.includes('@') ? 'e-mail.' : 'WhatsApp.');
+  } catch (err) {
+    warn(err.message === 'slow' ? (es ? 'Demasiados mensajes seguidos. Intenta en una hora.' : 'Too many messages. Try again in an hour.')
+      : (es ? 'No se pudo enviar. Escríbenos a hola@polarissoundlab.com o por Instagram.' : 'Could not send. Write to hola@polarissoundlab.com or on Instagram.'));
+  } finally { btn.disabled = false; }
+});
 $('#igSend').addEventListener('click', async () => { const c = composed();
   if (!c.ok) return warn(lang === 'es' ? 'Escribe tu nombre y tu mensaje.' : 'Please write your name and message.');
   try { await navigator.clipboard.writeText(c.text); } catch {}

@@ -173,16 +173,18 @@
 </section>
 
 <section id="contacto">
- <div class="sh rv"><span class="n">04</span><h2 class="wide" data-en="Contact">Contacto</h2><div class="meta mono"><span class="jp">連絡</span><span data-en="E-mail or Instagram only">Solo correo o Instagram</span></div></div>
+ <div class="sh rv"><span class="n">04</span><h2 class="wide" data-en="Contact">Contacto</h2><div class="meta mono"><span class="jp">連絡</span><span data-en="Written messages only">Solo por escrito</span></div></div>
  <div class="contact rv">
   <div class="rules">
-   <div class="big"><span data-en="By appointment only //">Solo con cita //</span><span class="red" data-en="E-mail or Instagram">Correo o Instagram</span></div>
+   <div class="big"><span data-en="By appointment only //">Solo con cita //</span><span class="red" data-en="Write to us">Escríbenos</span></div>
    <a class="chan" id="mailLink" href="mailto:hola@polarissoundlab.com"><svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><g fill="none" stroke="#0d0d0f" stroke-width="3"><rect x="2" y="2" width="36" height="26"/><path d="M2 2l18 15L38 2"/></g></svg><span><b data-en="E-mail">Correo</b><small>hola@polarissoundlab.com</small></span></a>
    <a class="chan" href="https://ig.me/m/polaris.sound.lab" target="_blank" rel="noopener"><svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#0d0d0f" stroke-width="3.5"><rect x="3" y="3" width="38" height="38" rx="10"/><circle cx="22" cy="22" r="9"/></g></svg><span><b data-en="Instagram DM">DM de Instagram</b><small>@polaris.sound.lab</small></span></a>
-   <p class="no mono" data-en="No calls · No WhatsApp · No walk-ins<br>Every project starts in writing: tell us what you need and we reply with a date and a quote.">Sin llamadas · Sin WhatsApp · Sin visitas sin cita<br>Todo proyecto empieza por escrito: cuéntanos qué necesitas y respondemos con fecha y cotización.</p>
+   <p class="no mono" data-en="No calls · No walk-ins<br>Leave your e-mail or WhatsApp in the form: we reply there with a date and a quote, usually within 24 h.">Sin llamadas · Sin visitas sin cita<br>Deja tu correo o WhatsApp en el formulario: te respondemos ahí con fecha y cotización, normalmente en menos de 24 h.</p>
   </div>
   <form id="form" novalidate>
    <label><span data-en="Name">Nombre</span><input name="name" required autocomplete="name"></label>
+   <label><span data-en="E-mail or WhatsApp">Correo o WhatsApp</span><input name="contact" required autocomplete="email" data-ph-en="you@mail.com · 999 123 4567" placeholder="tu@correo.com · 999 123 4567"></label>
+   <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
    <label><span data-en="Service">Servicio</span>
     <select name="svc" id="svcSel">
      <option value="vinilo" data-en="Vinyl wash &amp; flattening">Limpieza y aplanado de vinilos</option>
@@ -195,10 +197,10 @@
     </select></label>
    <label class="full"><span data-en="Message">Mensaje</span><textarea name="msg" required data-ph-en="Tell us about your project, dates and references." placeholder="Cuéntanos tu proyecto, fechas y referencias."></textarea></label>
    <div class="sendRow full">
-    <button type="submit" class="mail" data-en="Send by e-mail →">Enviar por correo →</button>
-    <button type="button" class="igb" id="igSend" data-en="Copy &amp; open Instagram">Copiar y abrir Instagram</button>
+    <button type="submit" class="mail" id="sendBtn" data-en="Send message →">Enviar mensaje →</button>
+    <button type="button" class="igb" id="igSend" data-en="Or via Instagram">O por Instagram</button>
    </div>
-   <p class="formNote mono" id="formNote" data-en="Opens your e-mail app with everything filled in.">Abre tu app de correo con todo listo.</p>
+   <p class="formNote mono" id="formNote" data-en="Goes straight to the studio. No e-mail app, no passwords.">Llega directo al estudio. Sin abrir tu correo ni dar contraseñas.</p>
   </form>
  </div>
 </section>
