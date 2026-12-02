@@ -1,2 +1,2 @@
-{"name":"Polaris Selector","short_name":"Selector","description":"The vinyl DJ's oracle","start_url":"./","scope":"./","display":"standalone","background_color":"#07060c","theme_color":"#07060c",
+{"name":"Polaris Selector","short_name":"Selector","description":"The vinyl DJ's oracle","start_url":"./","scope":"./","display":"standalone","background_color":"#f2efe6","theme_color":"#f2efe6",
  "icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
