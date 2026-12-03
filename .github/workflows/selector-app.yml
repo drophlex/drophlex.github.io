@@ -37,7 +37,7 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys; K=~/.appstoreconnect/private_keys/AuthKey_$KID.p8; printf '%s\n' "$P8" > $K
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $KID -authenticationKeyIssuerID $ISS"
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath $RUNNER_TEMP/App.xcarchive archive DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" \
+            -archivePath $RUNNER_TEMP/App.xcarchive archive DEVELOPMENT_TEAM=$TEAM CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH | tail -15
           cat > $RUNNER_TEMP/o.plist <<P
           <?xml version="1.0" encoding="UTF-8"?>
