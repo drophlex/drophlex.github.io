@@ -35,9 +35,12 @@
       "tools.listenGo": "Listen", "tools.tap": "Tap tempo", "tools.tapL": "tap with the kick", "tools.reset": "Reset", "tools.pitch": "Pitch", "tools.from": "Record BPM", "tools.to": "Target BPM",
       "tools.wheel": "Camelot wheel", "tools.wheelL": "Tap a key: the bright ones mix with it.",
       "foot.more": "More from the lab", "foot.pro": "Polaris Selector Pro",
-      "crate.scan": "Scan a record", "crate.scanL": "Barcode or cover · the camera does the rest", "crate.or": "or type it",
-      scanH: "Point at the <em>barcode</em> or the <em>cover.</em>", scanHint: "Barcode: it reads by itself. Cover: frame it and press the shutter.",
-      shot: "Photo of the cover", typeIt: "Type it", byHand: "Add by hand", camNo: "No camera here, or it's blocked. Allow the camera in the browser – or type it.",
+      "crate.scan": "Scan a record", "crate.scanL": "Cover or barcode · finds it in a second", "crate.or": "or type it",
+      scanH: "Point at the <em>cover</em> or the <em>barcode.</em>", scanHint: "Both read by themselves. A record from your crate shows up in a second; for one you don't have yet, press the shutter.",
+      live: "LIVE", learning: (n, k) => `Learning your covers ${n}/${k}`, knows: (n) => `Knows ${n} covers`, torch: "Light", inCrate: "In your crate", byCode: "barcode", byCover: "cover",
+      codeHave: "That barcode is already in your crate.", openRec: "Open it", scanNext: "Scan another", notThis: "Not this one", songsN: "tracks", mine: "yours", online: "Online",
+      fix: "Words read on the sleeve – fix them if needed", search: "Search", dgTip: "Tip: link Discogs with your personal token (Import from Discogs) and searches use Discogs too – it knows far more vinyl.",
+      shot: "Search online", typeIt: "Type it", byHand: "Add by hand", camNo: "No camera here, or it's blocked. Allow the camera in the browser – or type it.",
       camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: (c) => `Barcode <b>${c}</b> isn't in the open archive yet.`,
       reading: "Reading the cover…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't read that cover. Try the barcode on the back, or type it.",
       isThis: "Is it one of these? Tap it.", match: "match", notIt: "None of these", onDiscogs: "Look it up on Discogs ↗", retry: "Try again", read: (w) => `Read on the cover: <b>${w}</b>`,
@@ -87,9 +90,12 @@
       "tools.listenGo": "Escuchar", "tools.tap": "Tap tempo", "tools.tapL": "toca con el bombo", "tools.reset": "Reiniciar", "tools.pitch": "Pitch", "tools.from": "BPM del disco", "tools.to": "BPM objetivo",
       "tools.wheel": "Rueda Camelot", "tools.wheelL": "Toca una tonalidad: las que brillan mezclan con ella.",
       "foot.more": "Más del laboratorio", "foot.pro": "Polaris Selector Pro",
-      "crate.scan": "Escanear un disco", "crate.scanL": "Código de barras o portada · la cámara hace el resto", "crate.or": "o escríbelo",
-      scanH: "Apunta al <em>código de barras</em> o a la <em>portada.</em>", scanHint: "Código: lo lee solo. Portada: encuádrala y pulsa el disparador.",
-      shot: "Foto de la portada", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "No hay cámara o está bloqueada. Permite la cámara en el navegador, o escríbelo.",
+      "crate.scan": "Escanear un disco", "crate.scanL": "Portada o código · lo encuentra en un segundo", "crate.or": "o escríbelo",
+      scanH: "Apunta a la <em>portada</em> o al <em>código de barras.</em>", scanHint: "Las dos se leen solas. Un disco de tu colección aparece en un segundo; para uno que aún no tienes, pulsa el disparador.",
+      live: "EN VIVO", learning: (n, k) => `Aprendiendo tus portadas ${n}/${k}`, knows: (n) => `Conoce ${n} portadas`, torch: "Luz", inCrate: "En tu colección", byCode: "código", byCover: "portada",
+      codeHave: "Ese código ya está en tu colección.", openRec: "Abrirlo", scanNext: "Escanear otro", notThis: "No es este", songsN: "canciones", mine: "tuyo", online: "En línea",
+      fix: "Palabras leídas en la portada: corrígelas si hace falta", search: "Buscar", dgTip: "Consejo: vincula Discogs con tu token personal (Importar de Discogs) y las búsquedas usarán también Discogs, que conoce muchos más viniles.",
+      shot: "Buscar en línea", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "No hay cámara o está bloqueada. Permite la cámara en el navegador, o escríbelo.",
       camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: (c) => `El código <b>${c}</b> aún no está en el archivo abierto.`,
       reading: "Leyendo la portada…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude leer esa portada. Prueba el código de barras de atrás, o escríbelo.",
       isThis: "¿Es alguno de estos? Tócalo.", match: "parecido", notIt: "Ninguno", onDiscogs: "Buscarlo en Discogs ↗", retry: "Otra vez", read: (w) => `Leí en la portada: <b>${w}</b>`,
@@ -186,7 +192,13 @@
     p.textContent = isPro ? t("pro") : trialDays() > 0 ? t("trial", trialDays()) : IOS_TRIAL && !st.trialStart ? t("tryFree") : t("free");
   }
   const night = () => document.documentElement.dataset.theme === "night";
-  function setTheme(n) { document.documentElement.dataset.theme = n ? "night" : "day"; $('meta[name="theme-color"]').content = n ? "#0e0e10" : "#f2efe6"; window.dispatchEvent(new Event("themechange")); }
+  function setTheme(n) { document.documentElement.dataset.theme = n ? "night" : "day"; $('meta[name="theme-color"]').content = n ? "#0e0e10" : "#f2efe6"; sysBars(n); window.dispatchEvent(new Event("themechange")); }
+  /* phone app: clock and battery always readable – dark on the day paper, light at night */
+  function sysBars(n) {
+    if (!NATIVE) return; const P = window.Capacitor.Plugins || {}, style = n ? "DARK" : "LIGHT";
+    try { P.StatusBar && P.StatusBar.setStyle({ style }).catch(() => {}); } catch {}
+    try { P.SystemBars && P.SystemBars.setStyle({ style }).catch(() => {}); } catch {}
+  }
   setTheme(st.theme ? st.theme === "night" : matchMedia("(prefers-color-scheme: dark)").matches);
   $("#theme").onclick = () => { st.theme = night() ? "day" : "night"; save(); setTheme(st.theme === "night"); paintWords(); if (location.hash === "#tools") drawWheel(); };
   $("#lang").onclick = () => { st.lang = st.lang === "es" ? "en" : "es"; save(); paintWords(); route(); };
@@ -228,110 +240,242 @@
 
   const canAddRecord = () => { if (full() || st.records.length < FREE.records) return true; upsell(t("limitRec", FREE.records)); return false; };
 
+  // ------------------------------------------------------------ finding records: your crate first (instant), then Discogs + MusicBrainz
+  const V = window.Vision, CDN = "https://cdn.jsdelivr.net/npm/";
+  const loadScript = (src) => new Promise((ok, no) => { if ($(`script[src="${src}"]`)) return ok(); const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const recCode = (r) => (r.barcode ? V.canon(r.barcode) : "");
+  /** records of your own crate that match every word typed (or the barcode) */
+  function localFind(q) {
+    const d = q.replace(/\D/g, ""), code = /^\d{8,14}$/.test(q.replace(/[\s-]/g, "")) ? V.canon(d) : "";
+    if (code) return st.records.filter((r) => recCode(r) === code);
+    const words = fold(q).split(/\s+/).filter(Boolean); if (!words.length) return [];
+    return st.records.filter((r) => { const h = fold([r.artist, r.title, r.label, r.year, (r.tracks || []).map((x) => x.title).join(" ")].join(" ")); return words.every((w) => h.includes(w)); }).slice(0, 6);
+  }
+  const mbArtist = (x) => (x["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join("");
+  const fromMB = (x) => ({ src: "mb", id: x.id, title: x.title || "", artist: mbArtist(x), year: (x.date || "").slice(0, 4), label: ((x["label-info"] || [])[0] || {}).label?.name || "",
+    fmt: (x.media || []).map((m) => m.format).filter(Boolean).join("+"), thumb: `https://coverartarchive.org/release/${x.id}/front-250`, codes: x.barcode ? [V.canon(x.barcode)] : [] });
+  const fromDG = (x) => { const parts = String(x.title || "").split(" - "), artist = parts.length > 1 ? dgName(parts.shift()) : "";
+    return { src: "dg", id: x.id, title: parts.join(" - "), artist, year: x.year ? String(x.year) : "", label: (x.label || [])[0] || "", fmt: (x.format || []).slice(0, 3).join(" · "),
+      thumb: x.thumb || x.cover_image || "", cover: x.cover_image || x.thumb || "", codes: (x.barcode || []).map((b) => V.canon(b)), styles: x.style || [], genres: x.genre || [] }; };
+  const isVinyl = (c) => /vinyl|\blp\b|12"|10"|7"/i.test(c.fmt);
+  const hasToken = () => !!(st.discogs && st.discogs.token);
+  const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => []) : Promise.resolve([]);
+  const tidy = (list) => { const seen = new Set(); return list.filter((c) => { const k = c.src + c.id; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => isVinyl(b) - isVinyl(a)); };
+  /** a barcode online: Discogs (knows most vinyl) and MusicBrainz at the same time, only exact matches */
+  async function codeOnline(code) {
+    const vs = V.variants(code);
+    const [dg, mbr] = await Promise.all([dgSearch(`barcode=${encodeURIComponent(vs[0])}`),
+      mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(vs.map((v) => "barcode:" + v).join(" OR "))}&fmt=json&limit=10`).then((j) => (j.releases || []).map(fromMB)).catch(() => [])]);
+    return tidy([...dg.filter((c) => !c.codes.length || c.codes.includes(code)), ...mbr.filter((c) => c.codes.includes(code))]);
+  }
+  /** words online (typed, or read off a sleeve) */
+  async function textOnline(q, fromCover) {
+    const clean = q.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").replace(/\s+/g, " ").trim();
+    const [dg, mbr] = await Promise.all([dgSearch(`q=${encodeURIComponent(clean)}`),
+      mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(fromCover ? `release:(${clean}) OR artist:(${clean})` : clean)}&fmt=json&limit=10`).then((j) => (j.releases || []).map(fromMB)).catch((e) => { if (e.message === "busy" && !hasToken()) throw e; return []; })]);
+    return tidy([...dg, ...mbr]);
+  }
+  function showCands(list, out, onPick, scores = {}) {
+    out.innerHTML = list.map((c, i) => `<div class="res" data-i="${i}"><img src="${esc(c.thumb)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">
+      <div><b>${esc(c.title)}</b><small>${esc([c.artist, c.year, c.label, c.fmt].filter(Boolean).join(" · "))}</small></div>${scores[c.src + c.id] != null ? `<span class="pct"><b>${scores[c.src + c.id]}%</b>${t("match")}</span>` : ""}</div>`).join("");
+    $$(".res", out).forEach((el) => el.onclick = () => onPick(list[+el.dataset.i]));
+  }
+  function showLocal(list, out) {
+    if (!list.length) return;
+    out.insertAdjacentHTML("afterbegin", `<p class="mono found-h">${t("inCrate")}</p>` + list.map((r) => `<div class="res mine" data-id="${r.id}">${coverHtml(r, "ph cov")}<div><b>${esc(r.title)}</b><small>${esc([r.artist, r.year, r.label].filter(Boolean).join(" · "))}</small></div><span class="pct"><b>✓</b>${t("mine")}</span></div>`).join("") + `<p class="mono found-h">${t("online")}</p>`);
+    $$(".res.mine", out).forEach((el) => el.onclick = () => { const r = st.records.find((x) => x.id === el.dataset.id); if (r) { closeModal(); editRecord(r); } });
+  }
+  /** add a found record to the crate (or open it if it's already there) */
+  async function addCand(c, extra = {}) {
+    const have = st.records.find((r) => (c.src === "mb" ? r.mbid === c.id : r.discogsId === c.id)); if (have) { editRecord(have); return have; }
+    if (!canAddRecord()) return null;
+    if (c.src === "mb") return addFromMB(c.id, extra);
+    const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, labels: [{ name: c.label }], cover_image: c.cover, styles: c.styles, genres: c.genres }, extra);
+    st.records.push(rec); save(); $("#results").innerHTML = ""; $("#q").value = ""; toast(t("added")); renderCrate(); dgFill(); learnCovers(); return rec;
+  }
+
   $("#search").onsubmit = async (e) => {
     e.preventDefault(); const q = $("#q").value.trim(); if (!q) return;
-    const out = $("#results"); out.innerHTML = `<p class="lede">${t("searching")}</p>`;
-    const query = /^\d{8,14}$/.test(q.replace(/\s/g, "")) ? `barcode:${q.replace(/\s/g, "")}` : q;
+    const out = $("#results"), mine = localFind(q), digits = q.replace(/[\s-]/g, "");
+    out.innerHTML = `<p class="lede">${t("searching")}</p>`;
     try {
-      const j = await mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(query)}&fmt=json&limit=8`); const rel = (j.releases || []);
-      if (!rel.length) { out.innerHTML = `<p class="lede">${t("noRes")}</p>`; return; }
-      out.innerHTML = rel.map((x) => `<div class="res" data-id="${x.id}"><img src="https://coverartarchive.org/release/${x.id}/front-250" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">
-        <div><b>${esc(x.title)}</b><small>${esc((x["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join(""))} · ${esc(x.date || "")} · ${esc(((x["label-info"] || [])[0] || {}).label?.name || "")} · ${esc((x.media || []).map((m) => m.format).filter(Boolean).join("+"))}</small></div></div>`).join("");
-      $$(".res", out).forEach((el) => el.onclick = () => addFromMB(el.dataset.id));
-    } catch (e) { out.innerHTML = `<p class="lede">${e.message === "busy" ? t("busy") : t("noRes")}</p>`; }
+      const list = /^\d{8,14}$/.test(digits) ? await codeOnline(V.canon(digits)) : await textOnline(q, false);
+      if (!list.length && !mine.length) { out.innerHTML = `<p class="lede">${t("noRes")}</p>`; return; }
+      showCands(list, out, (c) => addCand(c, /^\d{8,14}$/.test(digits) ? { barcode: digits } : {})); showLocal(mine, out);
+      if (!hasToken()) out.insertAdjacentHTML("beforeend", `<p class="lede tip">${t("dgTip")}</p>`);
+    } catch (e) { out.innerHTML = `<p class="lede">${e.message === "busy" ? t("busy") : t("noRes")}</p>`; showLocal(mine, out); }
   };
-  async function addFromMB(id) {
-    if (!canAddRecord()) return;
+  async function addFromMB(id, extra = {}) {
+    if (!canAddRecord()) return null;
     try {
       const j = await mb(`https://musicbrainz.org/ws/2/release/${id}?inc=recordings+labels+artist-credits+release-groups+genres+tags&fmt=json`);
       const genre = ((j["release-group"] || {}).genres || j.genres || []).sort((a, b) => b.count - a.count).map((g) => g.name).slice(0, 2).join(", ");
       const tracks = [];
       (j.media || []).forEach((m, mi) => (m.tracks || []).forEach((tr) => tracks.push({ pos: tr.number || `${mi + 1}.${tr.position}`, title: tr.title, bpm: 0, key: "", energy: 0 })));
       const rec = { id: uid(), mbid: id, artist: (j["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join(""), title: j.title, label: ((j["label-info"] || [])[0] || {}).label?.name || "",
-        year: (j.date || "").slice(0, 4), genre, cover: `https://coverartarchive.org/release/${id}/front-250`, tracks, added: Date.now() };
-      st.records.push(rec); save(); $("#results").innerHTML = ""; $("#q").value = ""; toast(t("added")); renderCrate(); editRecord(rec);
-    } catch { toast(t("noRes")); }
+        year: (j.date || "").slice(0, 4), genre, cover: `https://coverartarchive.org/release/${id}/front-250`, tracks, added: Date.now(), ...(j.barcode ? { barcode: j.barcode } : {}), ...extra };
+      st.records.push(rec); save(); $("#results").innerHTML = ""; $("#q").value = ""; toast(t("added")); renderCrate(); editRecord(rec); learnCovers(); return rec;
+    } catch { toast(t("noRes")); return null; }
   }
-  // ------------------------------------------------------------ scan: barcode live, cover photo → read + compare
-  const CDN = "https://cdn.jsdelivr.net/npm/";
-  const loadScript = (src) => new Promise((ok, no) => { if ($(`script[src="${src}"]`)) return ok(); const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+
+  // ------------------------------------------------------------ cover memory: a fingerprint of every sleeve in the crate, learned in the background
+  const FPK = "polaris-selector-fp";
+  const fpStore = (() => { try { return JSON.parse(localStorage.getItem(FPK)) || {}; } catch { return {}; } })();
+  const fpSave = () => { try { localStorage.setItem(FPK, JSON.stringify(fpStore)); } catch {} };
+  let fpLib = null;
+  function library() {
+    if (fpLib) return fpLib; const ids = new Set(st.records.map((r) => r.id));
+    return (fpLib = Object.entries(fpStore).filter(([id]) => ids.has(id)).map(([id, e]) => ({ id, f: [e.b, ...(e.l || [])].filter(Boolean).map(V.dec).filter(Boolean) })).filter((e) => e.f.length));
+  }
+  const imgLoad = (src) => new Promise((ok, no) => { const im = new Image(), tm = setTimeout(() => no(new Error("slow")), 12000); im.crossOrigin = "anonymous";
+    im.onload = () => { clearTimeout(tm); ok(im); }; im.onerror = () => { clearTimeout(tm); no(new Error("img")); }; im.src = src; });
+  /** covers from other sites can't always be read pixel by pixel; then a free image relay fetches a small copy */
+  const relay = (u) => `https://wsrv.nl/?url=${encodeURIComponent(u.replace(/^https?:\/\//, ""))}&w=300&h=300&fit=inside&output=jpg&q=82`;
+  async function printOf(url) { if (!url) return null; for (const src of [url, relay(url)]) { try { return V.enc(V.ofImage(await imgLoad(src))); } catch {} } return null; }
+  const needPrint = (r) => { const e = fpStore[r.id]; return r.cover && (!e || e.u !== r.cover || (!e.b && (!e.x || Date.now() - e.x > 3 * 864e5))); };
+  const coverStats = () => { const c = st.records.filter((r) => r.cover); return { n: c.filter((r) => fpStore[r.id] && fpStore[r.id].b && fpStore[r.id].u === r.cover).length, t: c.length }; };
+  let learning = false;
+  async function learnCovers() {
+    if (learning || !navigator.onLine) return; learning = true;
+    try {
+      for (;;) {
+        const todo = st.records.filter(needPrint).slice(0, 4); if (!todo.length) break;
+        await Promise.all(todo.map(async (r) => { const b = await printOf(r.cover), e = fpStore[r.id] || {}; fpStore[r.id] = { ...e, u: r.cover, b: b || "", x: b ? 0 : Date.now() }; }));
+        fpSave(); fpLib = null; dispatchEvent(new Event("covers")); await new Promise((ok) => setTimeout(ok, 80));
+      }
+    } finally { learning = false; }
+  }
+  /** a confirmed real photo of the sleeve teaches the crate how it looks under your lights */
+  function teach(id, f) { if (!f) return; const e = fpStore[id] || { u: "", b: "" }; e.l = [V.enc(f), ...(e.l || [])].slice(0, 3); fpStore[id] = e; fpSave(); fpLib = null; }
+  setTimeout(learnCovers, 4000); addEventListener("online", learnCovers);
+
+  // ------------------------------------------------------------ scan · live: sleeve and barcode at the same time, many times a second
+  const RETAIL = ["ean_13", "ean_8", "upc_a", "upc_e"];
   async function detector() {
     if (detector.d) return detector.d;
-    const want = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39"];
-    try { if ("BarcodeDetector" in window) { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes("ean_13")) return detector.d = new window.BarcodeDetector({ formats: want.filter((x) => f.includes(x)) }); } } catch {}
+    try { if ("BarcodeDetector" in window) { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes("ean_13")) return (detector.d = new window.BarcodeDetector({ formats: RETAIL.filter((x) => f.includes(x)) })); } } catch {}
     await loadScript(CDN + "barcode-detector@3.2.5/dist/iife/ponyfill.js");
-    return detector.d = new window.BarcodeDetectionAPI.BarcodeDetector({ formats: want });
+    return (detector.d = new window.BarcodeDetectionAPI.BarcodeDetector({ formats: RETAIL }));
   }
-  /** a small fingerprint of a picture: 8×8 brightness gradient + 4×4 colour grid */
-  function sig(src, sx = 0, sy = 0, sw, sh) {
-    const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); c.width = 9; c.height = 8;
-    sw ??= src.videoWidth || src.naturalWidth || src.width; sh ??= src.videoHeight || src.naturalHeight || src.height;
-    g.drawImage(src, sx, sy, sw, sh, 0, 0, 9, 8); const d = g.getImageData(0, 0, 9, 8).data, lum = (i) => d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
-    const bits = []; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits.push(lum((y * 9 + x) * 4) > lum((y * 9 + x + 1) * 4) ? 1 : 0);
-    c.width = 4; c.height = 4; g.drawImage(src, sx, sy, sw, sh, 0, 0, 4, 4); const col = [...g.getImageData(0, 0, 4, 4).data].filter((_, i) => i % 4 !== 3);
-    return { bits, col };
-  }
-  const likeness = (a, b) => { let h = 0; a.bits.forEach((v, i) => h += v !== b.bits[i]); let cd = 0; for (let i = 0; i < a.col.length; i += 3) cd += Math.hypot(a.col[i] - b.col[i], a.col[i + 1] - b.col[i + 1], a.col[i + 2] - b.col[i + 2]);
-    return Math.round(100 * (.55 * (1 - h / 64) + .45 * (1 - cd / (a.col.length / 3) / 441))); };
-  const coverSig = (id) => new Promise((ok) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { try { ok(sig(im)); } catch { ok(null); } }; im.onerror = () => ok(null); im.src = `https://coverartarchive.org/release/${id}/front-250`; setTimeout(() => ok(null), 7000); });
-  const relLine = (x) => `${esc((x["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join(""))} · ${esc(x.date || "")} · ${esc(((x["label-info"] || [])[0] || {}).label?.name || "")} · ${esc((x.media || []).map((m) => m.format).filter(Boolean).join("+"))}`;
-  function showRel(rel, out, scores = {}) {
-    out.innerHTML = rel.map((x) => `<div class="res" data-id="${x.id}"><img src="https://coverartarchive.org/release/${x.id}/front-250" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">
-      <div><b>${esc(x.title)}</b><small>${relLine(x)}</small></div>${scores[x.id] != null ? `<span class="pct"><b>${scores[x.id]}%</b>${t("match")}</span>` : ""}</div>`).join("");
-    $$(".res", out).forEach((el) => el.onclick = () => { stopCam(); closeModal(); addFromMB(el.dataset.id); });
-  }
+  /** only retail barcodes with a correct check digit: no more phantom codes read off the artwork */
+  const goodCode = (x) => { if (!RETAIL.includes(x.format)) return null; const c = V.canon(x.rawValue, x.format); return (c.length === 13 || c.length === 8) && V.gs1(c) ? c : null; };
+  let ocrW = null, ocrLog = null;
+  const ocrWorker = () => (ocrW ||= loadScript(CDN + "tesseract.js@7.0.0/dist/tesseract.min.js").then(() => Tesseract.createWorker("eng", 1, { logger: (l) => ocrLog && ocrLog(l) })).catch((e) => { ocrW = null; throw e; }));
   let camStream = null, camLoop = 0;
-  function stopCam() { cancelAnimationFrame(camLoop); clearTimeout(camLoop); if (camStream) camStream.getTracks().forEach((x) => x.stop()); camStream = null; }
+  function stopCam() { clearTimeout(camLoop); if (camStream) camStream.getTracks().forEach((x) => x.stop()); camStream = null; }
   function scanModal() {
-    if (!canAddRecord()) return;
+    if (!st.records.length && !canAddRecord()) return;
     modal(`<div class="scan"><h2>${t("scanH")}</h2><p class="lede">${t("scanHint")}</p>
-      <div class="cam"><video playsinline muted autoplay></video><div class="frame"><i></i><i></i><i></i><i></i><span class="laser"></span></div><div class="camMsg" id="camMsg">${t("camLoad")}</div></div>
+      <div class="cam"><video playsinline muted autoplay></video><svg class="quad" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points=""/></svg>
+        <div class="frame"><i></i><i></i><i></i><i></i><span class="laser"></span></div>
+        <div class="hud mono"><span class="live">● ${t("live")}</span><span id="hudR"></span></div>
+        <button class="torch" id="torch" hidden aria-label="${t("torch")}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 2h10v4l-3 4v12h-4V10L7 6z" fill="currentColor"/></svg></button>
+        <button class="guess" id="guess" hidden></button><div class="camMsg" id="camMsg">${t("camLoad")}</div></div>
       <div class="scanbar"><button class="btn gold big" id="shot"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${t("shot")}</button>
       <button class="btn ghost" id="typeIt">${t("typeIt")}</button><button class="btn ghost" id="handIt">${t("byHand")}</button></div>
       <div id="scanOut" class="scanOut"></div></div>`, async (m) => {
-      const v = $("video", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m);
+      const v = $("video", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m), frameEl = $(".frame", m), poly = $(".quad polygon", m), guessEl = $("#guess", m), hudR = $("#hudR", m);
       $("#typeIt", m).onclick = () => { stopCam(); closeModal(); $("#q").focus(); $("#q").scrollIntoView({ block: "center" }); };
       $("#handIt", m).onclick = () => { stopCam(); closeModal(); $("#manual").click(); };
-      let busy = false;
-      const lookCode = async (code) => {
-        busy = true; stopCam(); cam.classList.add("got"); navigator.vibrate?.(60); msg.innerHTML = t("gotCode", code);
-        try {
-          const j = await mb(`https://musicbrainz.org/ws/2/release/?query=barcode:${code}&fmt=json&limit=6`), rel = (j.releases || []).sort((a, b) => /vinyl/i.test((b.media || []).map((m) => m.format).join(" ")) - /vinyl/i.test((a.media || []).map((m) => m.format).join(" ")));
-          if (rel.length === 1) { closeModal(); addFromMB(rel[0].id); return; }
-          if (rel.length) { msg.innerHTML = t("isThis"); showRel(rel, out); return; }
-          msg.innerHTML = t("noCode", code); fallback(out, code);
-        } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("noRes"); fallback(out, code); }
+      let paused = false, det = null, lastCode = "", lastCodeAt = 0, frame = null, votes = [];
+      const reject = new Set();
+      const hud = () => { if (!hudR.isConnected) return removeEventListener("covers", hud); const s = coverStats(); hudR.textContent = !s.t ? "" : s.n < s.t ? t("learning", s.n, s.t) : t("knows", s.n); };
+      hud(); addEventListener("covers", hud); learnCovers();
+      /** the guide square, in camera pixels */
+      const geo = () => { const vr = v.getBoundingClientRect(), fr = frameEl.getBoundingClientRect(), W = v.videoWidth, H = v.videoHeight, k = Math.max(vr.width / W, vr.height / H);
+        const ox = (vr.width - W * k) / 2, oy = (vr.height - H * k) / 2; return { box: { x: (fr.left - vr.left - ox) / k, y: (fr.top - vr.top - oy) / k, s: Math.min(fr.width, fr.height) / k }, k, ox, oy, vr }; };
+      const drawQuad = (q, g) => { if (!q) { poly.setAttribute("points", ""); cam.classList.remove("lock"); return; } cam.classList.add("lock");
+        poly.setAttribute("points", q.corners.map(([x, y]) => `${((x * g.k + g.ox) / g.vr.width) * 100},${((y * g.k + g.oy) / g.vr.height) * 100}`).join(" ")); };
+      const resume = () => { paused = false; votes = []; out.innerHTML = ""; v.play().catch(() => {}); cam.classList.remove("got", "hold"); cam.style.backgroundImage = ""; msg.textContent = ""; guessEl.hidden = true; clearTimeout(camLoop); camLoop = setTimeout(tick, 60); };
+      const fallback = (q) => { out.insertAdjacentHTML("beforeend", `<div class="fall"><button class="btn gold" data-a="again">${t("retry")}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release">${t("onDiscogs")}</a><button class="btn ghost" data-a="type">${t("typeIt")}</button><button class="btn ghost" data-a="hand">${t("byHand")}</button></div>`);
+        $('[data-a="again"]', out).onclick = resume; $('[data-a="type"]', out).onclick = () => $("#typeIt", m).click(); $('[data-a="hand"]', out).onclick = () => $("#handIt", m).click(); };
+      // it's in the crate
+      const found = (r, how, f) => {
+        paused = true; clearTimeout(camLoop); navigator.vibrate?.([40, 40, 40]); v.pause(); cam.classList.add("hold", "hit"); setTimeout(() => cam.classList.remove("hit"), 600); guessEl.hidden = true;
+        const bpm = (r.tracks || []).map((x) => x.bpm).filter(Boolean), keys = [...new Set((r.tracks || []).map((x) => x.key).filter(Boolean))];
+        msg.innerHTML = how === "code" ? t("codeHave") : t("inCrate");
+        out.innerHTML = `<div class="found">${coverHtml(r)}<div class="fmeta"><span class="eyebrow">${t("inCrate")} · ${how === "code" ? t("byCode") : t("byCover")}</span><b>${esc(r.title)}</b><small>${esc([r.artist, r.year, r.label].filter(Boolean).join(" · "))}</small>
+          <small class="mono">${(r.tracks || []).length} ${t("songsN")}${bpm.length ? ` · ${Math.min(...bpm)}–${Math.max(...bpm)} BPM` : ""}${keys.length ? " · " + esc(keys.slice(0, 4).join(" ")) : ""}</small></div></div>
+          <div class="fall"><button class="btn gold" data-a="open">${t("openRec")}</button><button class="btn" data-a="next">${t("scanNext")}</button>${how === "code" ? "" : `<button class="btn ghost" data-a="no">${t("notThis")}</button>`}</div>`;
+        $('[data-a="open"]', out).onclick = () => { if (f) teach(r.id, f); stopCam(); closeModal(); editRecord(r); };
+        $('[data-a="next"]', out).onclick = () => { if (f) teach(r.id, f); resume(); };
+        const no = $('[data-a="no"]', out); if (no) no.onclick = () => { reject.add(r.id); resume(); };
+        out.scrollIntoView({ behavior: "smooth", block: "nearest" });
       };
-      const fallback = (o, q) => { o.insertAdjacentHTML("beforeend", `<div class="fall"><button class="btn gold" data-a="again">${t("retry")}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release">${t("onDiscogs")}</a><button class="btn ghost" data-a="type">${t("typeIt")}</button><button class="btn ghost" data-a="hand">${t("byHand")}</button></div>`);
-        $('[data-a="again"]', o).onclick = () => { closeModal(); scanModal(); }; $('[data-a="type"]', o).onclick = () => $("#typeIt", m).click(); $('[data-a="hand"]', o).onclick = () => $("#handIt", m).click(); };
+      // a barcode
+      const onCode = async (code) => {
+        paused = true; clearTimeout(camLoop); guessEl.hidden = true;
+        const mine = st.records.find((r) => recCode(r) === code); if (mine) return found(mine, "code");
+        cam.classList.add("got"); navigator.vibrate?.(60); msg.innerHTML = t("gotCode", code);
+        if (!canAddRecord()) { resume(); return; }
+        try {
+          const list = await codeOnline(code);
+          if (list.length === 1) { stopCam(); closeModal(); addCand(list[0], { barcode: code }); return; }
+          if (list.length) { msg.innerHTML = t("isThis"); showCands(list, out, (c) => { stopCam(); closeModal(); addCand(c, { barcode: code }); }); fallback(code); return; }
+          msg.innerHTML = t("noCode", code); fallback(code);
+        } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("noRes"); fallback(code); }
+      };
+      // the live loop
+      const tick = async () => {
+        if (!camStream || paused) return; const t0 = performance.now();
+        if (v.readyState >= 2 && v.videoWidth) {
+          if (det) { try { const c = (await det.detect(v)).map(goodCode).find(Boolean); if (c) { if (c === lastCode && t0 - lastCodeAt < 1600) return onCode(c); lastCode = c; lastCodeAt = t0; } } catch {} }
+          if (paused || !camStream) return;
+          const g = geo(); frame = V.ofFrame(v, g.box); drawQuad(frame.quad, g);
+          const lib = library().filter((e) => !reject.has(e.id));
+          if (lib.length) {
+            const [a, b] = V.rank(frame, lib, 2), s1 = a ? a.score : 0, gap = s1 - (b ? b.score : 0.3), r = a && st.records.find((x) => x.id === a.id);
+            votes.push(r && s1 >= 0.5 ? a.id : null); if (votes.length > 4) votes.shift(); const same = votes.filter((x) => x && x === (a && a.id)).length;
+            if (r && s1 >= 0.5) { guessEl.hidden = false; guessEl.innerHTML = `${coverHtml(r, "gcov")}<span><b>${esc(r.title)}</b><small>${esc(r.artist)}</small></span><em>${Math.round(s1 * 100)}%</em>`; guessEl.onclick = () => found(r, "cover", frame[0]); }
+            else guessEl.hidden = true;
+            const sure = frame.quad ? (s1 >= 0.72 && gap >= 0.1) || (s1 >= 0.6 && gap >= 0.06 && same >= 2) || (s1 >= 0.55 && gap >= 0.05 && same >= 3) : s1 >= 0.7 && gap >= 0.1 && same >= 2;
+            if (r && sure) return found(r, "cover", frame[0]);
+          }
+        }
+        camLoop = setTimeout(tick, Math.max(30, 120 - (performance.now() - t0)));
+      };
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         v.srcObject = camStream; await v.play(); msg.textContent = "";
       } catch { msg.innerHTML = t("camNo"); $("#shot", m).disabled = true; return; }
-      detector().then((d) => { const tick = async () => { if (!camStream || busy) return; try { const r = await d.detect(v); const c = r.find((x) => /^\d{8,14}$/.test(x.rawValue)); if (c) return lookCode(c.rawValue); } catch {} camLoop = setTimeout(tick, 250); }; tick(); }).catch(() => {});
+      const track = camStream.getVideoTracks()[0], caps = (track.getCapabilities && track.getCapabilities()) || {};
+      if ((caps.focusMode || []).includes("continuous")) track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+      if (caps.torch) { const tb = $("#torch", m); tb.hidden = false; let on = false; tb.onclick = () => { on = !on; tb.classList.toggle("on", on); track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {}); }; }
+      tick(); detector().then((d) => { det = d; }).catch(() => {});
+      if (navigator.onLine) setTimeout(() => ocrWorker().catch(() => {}), 1500);
+      // not in the crate: flatten the sleeve, read its words, search online, sort by how alike the covers look
       $("#shot", m).onclick = async () => {
-        if (busy || !camStream) return; busy = true;
-        const W = v.videoWidth, H = v.videoHeight, side = Math.min(W, H) * .82, sx = (W - side) / 2, sy = (H - side) / 2;
-        const c = document.createElement("canvas"); c.width = c.height = 1000; c.getContext("2d").drawImage(v, sx, sy, side, side, 0, 0, 1000, 1000);
-        const photo = sig(c); stopCam(); cam.classList.add("got"); cam.style.backgroundImage = `url(${c.toDataURL("image/jpeg", .7)})`;
-        try { const d = await detector(), r = await d.detect(c), code = r.find((x) => /^\d{8,14}$/.test(x.rawValue)); if (code) return lookCode(code.rawValue); } catch {}
-        msg.innerHTML = t("reading");
+        if (!camStream || !v.videoWidth) return; paused = true; clearTimeout(camLoop); guessEl.hidden = true;
+        const g = geo(), f = frame && frame.length ? frame : V.ofFrame(v, g.box), b = g.box;
+        const pic = f.quad ? V.flatten(v, f.quad.corners, 900) : (() => { const c = document.createElement("canvas"); c.width = c.height = 900; c.getContext("2d").drawImage(v, b.x, b.y, b.s, b.s, 0, 0, 900, 900); return c; })();
+        cam.classList.add("got"); cam.style.backgroundImage = `url(${pic.toDataURL("image/jpeg", 0.75)})`; drawQuad(null);
+        if (!canAddRecord()) { resume(); return; }
+        msg.innerHTML = t("reading"); ocrLog = (l) => l.status === "recognizing text" && (msg.innerHTML = t("readPct", Math.round(l.progress * 100)));
+        let words = "";
         try {
-          await loadScript(CDN + "tesseract.js@7.0.0/dist/tesseract.min.js");
-          const w = await Tesseract.createWorker(["eng", "spa"], 1, { logger: (l) => l.status === "recognizing text" && (msg.innerHTML = t("readPct", Math.round(l.progress * 100))) });
-          const { data } = await w.recognize(c, {}, { blocks: true }); await w.terminate();
-          const words = []; (data.blocks || []).forEach((b) => (b.paragraphs || []).forEach((p) => (p.lines || []).forEach((l) => (l.words || []).forEach((x) => words.push(x)))));
-          const keep = [...new Map(words.filter((x) => x.confidence > 55 && /\p{L}{2,}/u.test(x.text)).map((x) => [x.text.replace(/[^\p{L}\p{N}'&-]/gu, "").toLowerCase(), x])).values()]
-            .filter((x) => x.text.replace(/[^\p{L}\p{N}]/gu, "").length >= 2).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0)).slice(0, 6).map((x) => x.text.replace(/[^\p{L}\p{N}'&-]/gu, ""));
-          if (!keep.length) { msg.innerHTML = t("readNo"); fallback(out, ""); return; }
-          msg.innerHTML = t("read", esc(keep.join(" "))); const q = keep.map((x) => x.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, "")).filter(Boolean).join(" ");
-          const j = await mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`release:(${q}) OR artist:(${q})`)}&fmt=json&limit=10`); let rel = j.releases || [];
-          if (!rel.length) { out.innerHTML = `<p class="lede">${t("noRes")}</p>`; fallback(out, keep.join(" ")); return; }
-          out.innerHTML = `<p class="lede">${t("isThis")}</p><div class="results" id="sr"></div>`; showRel(rel, $("#sr", out));
-          const scores = {}; await Promise.all(rel.map(async (x) => { const g = await coverSig(x.id); if (g) scores[x.id] = likeness(photo, g); }));
-          rel = rel.map((x, i) => ({ x, k: (scores[x.id] ?? 50) + (+x.score || 0) * .25 - i + (/vinyl/i.test((x.media || []).map((m) => m.format).join(" ")) ? 8 : 0) })).sort((a, b) => b.k - a.k).map((o) => o.x);
-          showRel(rel, $("#sr", out), scores); fallback(out, keep.join(" "));
-        } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("readNo"); fallback(out, ""); }
+          const w = await ocrWorker(), { data } = await w.recognize(pic, {}, { blocks: true }), all = [];
+          (data.blocks || []).forEach((bl) => (bl.paragraphs || []).forEach((p) => (p.lines || []).forEach((l) => (l.words || []).forEach((x) => all.push(x)))));
+          words = [...new Map(all.filter((x) => x.confidence > 50 && /\p{L}{2,}/u.test(x.text)).map((x) => [x.text.replace(/[^\p{L}\p{N}'&-]/gu, "").toLowerCase(), x])).values()]
+            .filter((x) => x.text.replace(/[^\p{L}\p{N}]/gu, "").length >= 2).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0)).slice(0, 6).map((x) => x.text.replace(/[^\p{L}\p{N}'&-]/gu, "")).join(" ");
+        } catch {}
+        const run = async (q) => {
+          out.innerHTML = `<form class="fix"><label class="mono">${t("fix")}</label><div><input value="${esc(q)}" autocapitalize="none" spellcheck="false"><button class="btn gold">${t("search")}</button></div></form><div class="results" id="sr"></div>`;
+          $(".fix", out).onsubmit = (e) => { e.preventDefault(); const nq = $(".fix input", out).value.trim(); if (nq) run(nq); };
+          if (!q) { msg.innerHTML = t("readNo"); fallback(""); return; }
+          msg.innerHTML = t("read", esc(q)); const sr = $("#sr", out);
+          try {
+            let list = await textOnline(q, true); const mine = localFind(q);
+            if (!list.length && !mine.length) { sr.innerHTML = `<p class="lede">${t("noRes")}</p>`; fallback(q); return; }
+            const pick = (c) => { stopCam(); closeModal(); addCand(c).then((rec) => rec && teach(rec.id, f[0])); };
+            showCands(list, sr, pick); showLocal(mine, sr); msg.innerHTML = t("isThis");
+            const sc = {}; await Promise.all(list.slice(0, 12).map(async (c) => { const p = V.dec(await printOf(c.thumb)); if (p) sc[c.src + c.id] = Math.round(Math.max(...f.map((x) => V.sim(x, p))) * 100); }));
+            list = list.map((c, i) => ({ c, k: (sc[c.src + c.id] ?? 45) - i * 0.8 + (isVinyl(c) ? 6 : 0) })).sort((a, b) => b.k - a.k).map((o) => o.c);
+            if ($("#sr", out) === sr) { showCands(list, sr, pick, sc); showLocal(mine, sr); }
+            fallback(q);
+          } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("readNo"); fallback(q); }
+        };
+        run(words);
       };
     });
   }
@@ -357,7 +501,7 @@
   function dgAdd(list) {
     const have = new Set(st.records.map((r) => r.discogsId).filter(Boolean)); let fresh = list.filter((r) => !have.has(r.discogsId)); const known = list.length - fresh.length;
     let capped = false; if (!full()) { const room = Math.max(0, FREE.records - st.records.length); if (fresh.length > room) { fresh = fresh.slice(0, room); capped = true; } }
-    st.records.push(...fresh); save(); renderCrate(); dgFill(); return { added: fresh.length, known, capped };
+    st.records.push(...fresh); save(); renderCrate(); dgFill(); learnCovers(); return { added: fresh.length, known, capped };
   }
   let dgRunning = false;
   async function dgFill() {
@@ -375,7 +519,7 @@
         delete r.dgPending; save();
         await new Promise((ok) => setTimeout(ok, st.discogs && st.discogs.token ? 1100 : 2600));
       }
-      renderCrate();
+      renderCrate(); learnCovers();
     } finally { dgRunning = false; }
   }
   function csvRows(text) {
