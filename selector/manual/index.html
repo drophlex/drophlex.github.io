@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Polaris Selector · Manual</title>
+<script>try{var q=new URLSearchParams(location.search).get("lang");document.documentElement.lang=q||((navigator.language||"").toLowerCase().indexOf("es")===0?"es":"en")}catch(e){}</script>
+<style>
+/* Source of the Polaris Selector manual PDFs (EN/ES): print at A5, one sheet per page.
+   Identity: PSL/001 Selector season – paper-warm, signal-warm, ink, cyan bright; Archivo 62% + Space Mono + Noto Sans JP */
+@font-face{font-family:'Archivo';src:url(../../assets/archivo-var.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:'Mono';src:url(../../assets/SpaceMono-Regular.ttf);font-weight:400}
+@font-face{font-family:'Mono';src:url(../../assets/SpaceMono-Bold.ttf);font-weight:700}
+@font-face{font-family:'JP';src:url(../../assets/NotoJP-Bold-sub.ttf);font-weight:700}
+:root{--paper:#f2efe6;--ink:#0b0b0d;--hot:#ff4d1a;--hott:#b8270f;--cy:#1ae0ff;--mute:#55534d}
+@page{size:A5;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#888}
+body{font:10.5pt/1.5 'Archivo',sans-serif;color:var(--ink)}
+html[lang=en] [data-l=es],html[lang=es] [data-l=en]{display:none!important}
+.pg{width:148mm;height:210mm;margin:10mm auto;background:var(--paper);position:relative;overflow:hidden;padding:14mm 13mm 16mm;break-after:page}
+@media print{html,body{background:var(--paper)}.pg{margin:0}}
+.stripe{position:absolute;left:0;right:0;top:0;height:3.2mm;background:linear-gradient(90deg,var(--hot) 0 26%,var(--ink) 26% 27.5%,var(--cy) 27.5% 44%,var(--ink) 44% 45.5%,var(--hot) 45.5%)}
+.top{display:flex;justify-content:space-between;align-items:center;font:700 7pt 'Mono';letter-spacing:.16em;text-transform:uppercase;border-bottom:1.5px solid var(--ink);padding-bottom:2.5mm;margin-bottom:6mm}
+.top .jp{font-family:'JP';color:var(--hott);letter-spacing:.05em;font-size:8pt}
+.foot{position:absolute;left:13mm;right:13mm;bottom:8mm;display:flex;justify-content:space-between;font:700 6.5pt 'Mono';letter-spacing:.16em;text-transform:uppercase;border-top:1.5px solid var(--ink);padding-top:2mm}
+/* cover */
+.cover{background:var(--hot);padding:0}
+.cover .plate{position:absolute;left:13mm;top:16mm;width:122mm}
+.cover .plate svg{display:block;width:100%}
+.cover .t{position:absolute;left:13mm;right:13mm;bottom:14mm;color:var(--ink)}
+.cover h1{margin:0;font:900 44pt/.84 'Archivo';font-stretch:62%;text-transform:uppercase}
+.cover h1 em{font-style:normal;color:#f2efe6}
+.cover .sub{font:700 8pt 'Mono';letter-spacing:.18em;text-transform:uppercase;margin-top:4mm;display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:2.5mm}
+.lede{font-size:11.5pt;line-height:1.45;margin:0 0 6mm}
+.sec{margin:0 0 6.5mm}
+.sec h2{display:flex;align-items:flex-end;gap:3mm;margin:0 0 2.5mm;font:900 19pt/.9 'Archivo';font-stretch:62%;text-transform:uppercase;border-bottom:1.5px solid var(--ink);padding-bottom:1.8mm}
+.sec h2 .n{font-size:26pt;line-height:.75;color:var(--hot)}
+.sec h2 .jp{margin-left:auto;font:700 8.5pt 'JP';color:var(--hott)}
+.sec p{margin:0 0 2.2mm}
+.sec ul{margin:0;padding:0;list-style:none}
+.sec li{position:relative;padding-left:4.5mm;margin:0 0 2mm}
+.sec li:before{content:"";position:absolute;left:0;top:1.9mm;width:2mm;height:2mm;background:var(--hot)}
+b{font-weight:800}
+.key{font:700 8pt 'Mono';letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:.2mm 1.4mm;white-space:nowrap}
+.tip{border:2px solid var(--ink);box-shadow:2mm 2mm 0 var(--ink);padding:3mm 4mm;margin:4mm 2mm 0 0;font-size:9.5pt;background:#fff8}
+.tip .h{font:700 7pt 'Mono';letter-spacing:.16em;text-transform:uppercase;color:var(--hott);display:block;margin-bottom:1mm}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);margin:3mm 0 4mm}
+.flow div{padding:2.5mm;border-right:1.5px solid var(--ink);font-size:8.6pt;line-height:1.35}.flow div:last-child{border-right:0}
+.flow b{display:block;font:900 12pt/1 'Archivo';font-stretch:62%;text-transform:uppercase;margin-bottom:1mm}
+.flow i{font:700 6.5pt 'Mono';font-style:normal;letter-spacing:.14em;color:var(--hott);display:block;margin-bottom:1mm}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:2mm}
+.plans div{border:2px solid var(--ink);padding:3mm}
+.plans .pro{background:var(--hot)}
+.plans b{display:block;font:900 15pt/1 'Archivo';font-stretch:62%;text-transform:uppercase;margin-bottom:1.5mm}
+.plans ul{font-size:8.8pt}
+.plans .pro li:before{background:var(--ink)}
+.back{display:grid;align-content:center;justify-items:start}
+.back .big{font:900 34pt/.86 'Archivo';font-stretch:62%;text-transform:uppercase;margin:0 0 5mm}
+.back .big em{font-style:normal;color:var(--hot)}
+.bc{display:block;width:52mm;height:10mm;background:repeating-linear-gradient(90deg,var(--ink) 0 .9mm,transparent .9mm 1.5mm,var(--ink) 1.5mm 1.8mm,transparent 1.8mm 2.7mm,var(--ink) 2.7mm 3.9mm,transparent 3.9mm 4.5mm);margin:5mm 0 2mm}
+.co{font:400 8pt/1.5 'Mono';letter-spacing:.08em}
+</style>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="pg cover">
+ <div class="plate"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="34" fill="#f2efe6"/><rect x="300" width="18" height="34" fill="#0b0b0d"/><rect x="318" width="150" height="34" fill="#1ae0ff"/><rect x="468" width="18" height="34" fill="#0b0b0d"/><rect x="200" y="180" width="168" height="664" fill="#0b0b0d"/><circle cx="560" cy="412" r="232" fill="#0b0b0d"/><g fill="none" stroke="#ff4d1a" stroke-opacity=".42" stroke-width="3"><circle cx="560" cy="412" r="118"/><circle cx="560" cy="412" r="142"/><circle cx="560" cy="412" r="166"/><circle cx="560" cy="412" r="190"/><circle cx="560" cy="412" r="214"/></g><circle cx="560" cy="412" r="98" fill="#f2efe6"/><path d="M560 292 L580 392 L680 412 L580 432 L560 532 L540 432 L440 412 L540 392 Z" fill="#1ae0ff"/><circle cx="560" cy="412" r="16" fill="#ff4d1a"/><circle cx="560" cy="412" r="7" fill="#0b0b0d"/><text x="884" y="200" font-family="JP" font-weight="700" font-size="64" fill="#f2efe6" writing-mode="tb" letter-spacing="6">セレクター</text><text x="470" y="760" font-family="Mono" font-weight="700" font-size="30" letter-spacing="6" fill="#0b0b0d">PSL·SEL—01</text></svg></div>
+ <div class="t">
+  <h1>Polaris<br><em>Selector</em></h1>
+  <div class="sub"><span data-l="en">The vinyl DJ's oracle</span><span data-l="es">El oráculo del DJ de vinil</span><span data-l="en">Manual · v3.4</span><span data-l="es">Manual · v3.4</span></div>
+ </div>
+</section>
+
+<!-- 2 · crate -->
+<section class="pg">
+ <div class="stripe"></div>
+ <div class="top"><span>Polaris Selector</span><span class="jp">セレクター</span><span>PSL·SEL—01</span></div>
+ <p class="lede"><span data-l="en">Polaris Selector catalogues your records, reads their tempo and key, and builds the set for the room you're playing. Every screen tells you what to do; this is the short version, for when you want to know why.</span><span data-l="es">Polaris Selector cataloga tus discos, lee su tempo y su tono, y arma el set para el lugar donde tocas. Cada pantalla te dice qué hacer; esta es la versión corta, para cuando quieras saber por qué.</span></p>
+ <div class="sec">
+  <h2><span class="n">01</span><span data-l="en">Bring your crate</span><span data-l="es">Trae tu colección</span><span class="jp">クレート</span></h2>
+  <ul>
+   <li data-l="en"><b>From Discogs:</b> <span class="key">Import from Discogs</span>, type your username. Covers, label and year arrive at once; tracklists load in the background. Private collection: add your personal token (discogs.com › Settings › Developers). You can also upload the CSV you exported.</li>
+   <li data-l="es"><b>Desde Discogs:</b> <span class="key">Importar de Discogs</span>, escribe tu usuario. Portadas, sello y año llegan al instante; las canciones se cargan en segundo plano. Si tu colección es privada, agrega tu token personal (discogs.com › Settings › Developers). También puedes subir el CSV que exportaste.</li>
+   <li data-l="en"><b>Type it:</b> artist, album or barcode. Records you already own appear first, marked <i>yours</i>.</li>
+   <li data-l="es"><b>Escríbelo:</b> artista, disco o código de barras. Los discos que ya tienes salen primero, marcados como <i>tuyo</i>.</li>
+   <li data-l="en"><b>By hand:</b> <span class="key">Add by hand</span> for test pressings, white labels and edits.</li>
+   <li data-l="es"><b>A mano:</b> <span class="key">Agregar a mano</span> para pruebas de prensado, white labels y edits.</li>
+  </ul>
+ </div>
+ <div class="tip"><span class="h" data-l="en">Link Discogs with your token</span><span class="h" data-l="es">Vincula Discogs con tu token</span><span data-l="en">With it, every search and scan also asks Discogs, which knows far more vinyl than any other archive.</span><span data-l="es">Así cada búsqueda y escaneo también consulta Discogs, que conoce muchos más viniles que cualquier otro archivo.</span></div>
+ <div class="foot"><span>Polaris Selector · v3.4</span><span>02</span></div>
+</section>
+
+<!-- 3 · scan -->
+<section class="pg">
+ <div class="stripe"></div>
+ <div class="top"><span>Polaris Selector</span><span class="jp">スキャン</span><span>PSL·SEL—02</span></div>
+ <div class="sec">
+  <h2><span class="n">02</span><span data-l="en">Scan a record</span><span data-l="es">Escanea un disco</span><span class="jp">スキャン</span></h2>
+  <p data-l="en">Tap <span class="key">Scan a record</span> and point the phone at the cover or the barcode. There is no shutter to press: the camera reads both, several times a second.</p>
+  <p data-l="es">Toca <span class="key">Escanear un disco</span> y apunta el teléfono a la portada o al código de barras. No hay que disparar: la cámara lee las dos cosas varias veces por segundo.</p>
+  <div class="flow">
+   <div><i data-l="en">COVER</i><i data-l="es">PORTADA</i><b data-l="en">In your crate</b><b data-l="es">En tu colección</b><span data-l="en">A cyan outline locks onto the sleeve. In about a second the record appears. Tap <i>Open it</i>.</span><span data-l="es">Un contorno cian se fija en la funda. En un segundo aparece el disco. Toca <i>Abrirlo</i>.</span></div>
+   <div><i data-l="en">BARCODE</i><i data-l="es">CÓDIGO</i><b data-l="en">Back of the sleeve</b><b data-l="es">Atrás de la funda</b><span data-l="en">Read twice and checked, then looked up in your crate, Discogs and MusicBrainz.</span><span data-l="es">Se lee dos veces y se verifica; luego se busca en tu colección, Discogs y MusicBrainz.</span></div>
+   <div><i data-l="en">NEW RECORD</i><i data-l="es">DISCO NUEVO</i><b data-l="en">Search online</b><b data-l="es">Buscar en línea</b><span data-l="en">Reads the words on the sleeve; fix them if needed. The closest covers come first.</span><span data-l="es">Lee las palabras de la portada; corrígelas si hace falta. Las portadas más parecidas salen primero.</span></div>
+  </div>
+  <ul>
+   <li data-l="en"><b>Live guess:</b> while you aim, the best match shows at the bottom with its %. Tap it if it's right.</li>
+   <li data-l="es"><b>Sugerencia en vivo:</b> mientras apuntas, abajo aparece el más parecido con su %. Tócalo si es ese.</li>
+   <li data-l="en"><b>It learns:</b> after importing, Selector studies your covers (<i>Learning your covers 120/400</i>). Each record you confirm teaches it how the sleeve looks under your lights.</li>
+   <li data-l="es"><b>Aprende:</b> después de importar, Selector estudia tus portadas (<i>Aprendiendo tus portadas 120/400</i>). Cada disco que confirmas le enseña cómo se ve la funda con tu luz.</li>
+   <li data-l="en"><b>Wrong one?</b> <span class="key">Not this one</span> and keep aiming.</li>
+   <li data-l="es"><b>¿No es?</b> <span class="key">No es este</span> y sigue apuntando.</li>
+  </ul>
+ </div>
+ <div class="tip"><span class="h" data-l="en">For an instant read</span><span class="h" data-l="es">Para que lo lea al instante</span><span data-l="en">Fill the corners with the sleeve, on a contrasting surface, without glare. In a dark booth, turn on the light button.</span><span data-l="es">Llena las esquinas con la funda, sobre una superficie que contraste y sin reflejos. En una cabina oscura, enciende el botón de luz.</span></div>
+ <div class="foot"><span>Polaris Selector · v3.4</span><span>03</span></div>
+</section>
+
+<!-- 4 · listen + oracle -->
+<section class="pg">
+ <div class="stripe"></div>
+ <div class="top"><span>Polaris Selector</span><span class="jp">オラクル</span><span>PSL·SEL—03</span></div>
+ <div class="sec">
+  <h2><span class="n">03</span><span data-l="en">Tempo, key, energy</span><span data-l="es">Tempo, tono, energía</span><span class="jp">テンポ</span></h2>
+  <ul>
+   <li data-l="en">Open a record and press the ear next to a track, or go to <span class="key">Tools › Listen</span>. Hold the phone near the speaker for 20 seconds while the needle plays: Polaris writes the BPM, the key (Camelot) and the energy.</li>
+   <li data-l="es">Abre un disco y presiona el oído junto a una canción, o ve a <span class="key">Herramientas › Escuchar</span>. Acerca el teléfono a la bocina 20 segundos mientras corre la aguja: Polaris escribe el BPM, el tono (Camelot) y la energía.</li>
+   <li data-l="en">Or type them, or use <b>Tap tempo</b> with the kick. Mark the tracks that always work with the flame: the oracle favours them.</li>
+   <li data-l="es">También puedes escribirlos o usar <b>Tap tempo</b> con el bombo. Marca con la flama las que siempre funcionan: el oráculo las prefiere.</li>
+  </ul>
+ </div>
+ <div class="sec">
+  <h2><span class="n">04</span><span data-l="en">Ask the oracle</span><span data-l="es">Consulta al oráculo</span><span class="jp">オラクル</span></h2>
+  <ul>
+   <li data-l="en">Pick the room (restaurant, café, gym, club, bar, ambient), the feeling, how many records and your pitch range.</li>
+   <li data-l="es">Elige el lugar (restaurante, cafetería, gimnasio, club, bar, ambient), el ambiente, cuántos discos y tu rango de pitch.</li>
+   <li data-l="en"><span class="key">Consult the oracle</span> gives the order, the pitch for each record and a mix score for every transition. Swap any slot: it offers the best alternatives.</li>
+   <li data-l="es"><span class="key">Consultar al oráculo</span> te da el orden, el pitch de cada disco y un puntaje de mezcla en cada transición. Cambia cualquier lugar: te ofrece las mejores alternativas.</li>
+  </ul>
+ </div>
+ <div class="sec">
+  <h2><span class="n">05</span><span data-l="en">Booth &amp; journal</span><span data-l="es">Cabina y bitácora</span><span class="jp">ブース</span></h2>
+  <ul>
+   <li data-l="en">The <b>Booth</b> shows the record on the platter, BPM with pitch, key, energy and what comes next, big enough for a dark room. Press <i>Next</i> as you mix.</li>
+   <li data-l="es">La <b>Cabina</b> muestra el disco en el plato, BPM con pitch, tono, energía y lo que sigue, grande para leerse en la oscuridad. Presiona <i>Siguiente</i> al mezclar.</li>
+   <li data-l="en">Save the set and rate it after the gig in the <b>Journal</b>: what worked rises in future sets.</li>
+   <li data-l="es">Guarda el set y califícalo después de tocar en la <b>Bitácora</b>: lo que funcionó sube en los sets futuros.</li>
+  </ul>
+ </div>
+ <div class="foot"><span>Polaris Selector · v3.4</span><span>04</span></div>
+</section>
+
+<!-- 5 · settings + plans -->
+<section class="pg">
+ <div class="stripe"></div>
+ <div class="top"><span>Polaris Selector</span><span class="jp">プロ</span><span>PSL·SEL—04</span></div>
+ <div class="sec">
+  <h2><span class="n">06</span><span data-l="en">Look, language, backup</span><span data-l="es">Vista, idioma, respaldo</span><span class="jp">設定</span></h2>
+  <ul>
+   <li data-l="en">Selector opens in the light theme; the moon button switches to night. <span class="key">ES / EN</span> switches the language.</li>
+   <li data-l="es">Selector abre en tema claro; el botón de luna cambia a modo noche. <span class="key">ES / EN</span> cambia el idioma.</li>
+   <li data-l="en"><span class="key">Back up</span> saves your crate to a file; <span class="key">Restore</span> brings it back on any device. Your crate lives on your device: no account, no tracking.</li>
+   <li data-l="es"><span class="key">Respaldar</span> guarda tu colección en un archivo; <span class="key">Restaurar</span> la trae de vuelta en cualquier equipo. Tu colección vive en tu equipo: sin cuenta, sin rastreo.</li>
+  </ul>
+ </div>
+ <div class="sec">
+  <h2><span class="n">07</span><span data-l="en">Free and Pro</span><span data-l="es">Gratis y Pro</span><span class="jp">プロ</span></h2>
+  <p data-l="en">30 days with everything unlocked, no charge. Then you choose.</p>
+  <p data-l="es">30 días con todo desbloqueado, sin costo. Después tú eliges.</p>
+  <div class="plans">
+   <div><b data-l="en">Free</b><b data-l="es">Gratis</b><ul><li data-l="en">40 records</li><li data-l="es">40 discos</li><li data-l="en">Sets of 6 · 3 saved</li><li data-l="es">Sets de 6 · 3 guardados</li><li data-l="en">5 listens a month</li><li data-l="es">5 escuchas al mes</li></ul></div>
+   <div class="pro"><b>Pro</b><ul><li data-l="en">Your whole crate</li><li data-l="es">Toda tu colección</li><li data-l="en">Sets of up to 40, unlimited listening</li><li data-l="es">Sets de hasta 40, escuchas sin límite</li><li data-l="en">Booth, journal, every update</li><li data-l="es">Cabina, bitácora, todas las actualizaciones</li></ul></div>
+  </div>
+  <p style="margin-top:3mm;font-size:9pt" data-l="en">One payment, never a subscription. In the iPhone and Android apps Pro is bought in the store, at the price it shows; <span class="key">Restore purchases</span> brings it back on a new phone. On the web, your key arrives on screen: paste it with your e-mail in <i>Pro › I have a key</i>.</p>
+  <p style="margin-top:3mm;font-size:9pt" data-l="es">Un solo pago, nunca suscripción. En las apps de iPhone y Android, Pro se compra en la tienda al precio que muestra; <span class="key">Restaurar compras</span> lo recupera en un teléfono nuevo. En la web, tu clave aparece en pantalla: pégala con tu correo en <i>Pro › Ya tengo una clave</i>.</p>
+ </div>
+ <div class="foot"><span>Polaris Selector · v3.4</span><span>05</span></div>
+</section>
+
+<!-- 6 · back -->
+<section class="pg back">
+ <div class="stripe"></div>
+ <p class="big"><span data-l="en">Play the room,<br><em>not the list.</em></span><span data-l="es">Toca para el lugar,<br><em>no para la lista.</em></span></p>
+ <p style="max-width:100mm"><span data-l="en">Questions, ideas or a record it can't find: write to us. Polaris Selector is made by hand in Mérida, Yucatán.</span><span data-l="es">Dudas, ideas o un disco que no encuentra: escríbenos. Polaris Selector se hace a mano en Mérida, Yucatán.</span></p>
+ <p class="co">hola@polarissoundlab.com<br>polarissoundlab.com/selector<br>@polaris.sound.lab</p>
+ <i class="bc"></i>
+ <p class="co">PSL·SEL—01 · v3.4 · 12.2026<br>20.9674° N  89.5926° W · MÉRIDA, YUC. MX</p>
+ <div class="foot"><span>Polaris Sound Lab</span><span>06</span></div>
+</section>
+</body>
+</html>

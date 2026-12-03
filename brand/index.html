@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brand book · Polaris Sound Lab</title>
+<meta name="description" content="How Polaris Sound Lab looks, sounds and reads: origin mark, seasonal marks, catalogue codes, colour, type and components. For designers, studios and printers.">
+<meta name="theme-color" content="#ecebe5">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("psl-theme")||"day";var q=new URLSearchParams(location.search).get("lang"),s=JSON.parse(localStorage.getItem("psl-lang")||"null");document.documentElement.lang=q||s||((navigator.language||"").toLowerCase().indexOf("es")===0?"es":"en")}catch(e){}</script>
+<style>
+/* VOICE work: a printed lab spec sheet for designers
+   IDEA the brand's own catalogue: every page is a numbered sheet PSL·BRD—NN
+   PICTURE the origin mark large, then swatches, specimens and live components at true size
+   COLOUR paper #ecebe5, ink #0d0d0f, signal #ff3b22, cyan #00a9e0
+   TYPE Archivo (62%–125% widths) + Space Mono + Noto Sans JP
+   LAYOUT sheet header row, then two columns (rule text | specimen) that stack on phones */
+@font-face{font-family:'Archivo';src:url(../assets/archivo-var.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'Mono';src:url(../assets/SpaceMono-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:'Mono';src:url(../assets/SpaceMono-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:'JP';src:url(../assets/NotoJP-Bold-sub.ttf);font-weight:700;font-display:swap}
+:root{--paper:#ecebe5;--paper2:#e2e0d8;--ink:#0d0d0f;--mute:#55534d;--grey:#8a8880;--red:#ff3b22;--redt:#b8270f;--cy:#00a9e0;--cyt:#006d91;--line:1.5px solid var(--ink)}
+:root[data-theme=night]{--paper:#131315;--paper2:#1c1c1f;--ink:#ecebe5;--mute:#b4b0a5;--grey:#7f7c74;--redt:#ff5a3d;--cyt:#1ae0ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Archivo',system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top,0px)}
+body:before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--paper);z-index:30}
+a{color:inherit}
+.mono{font-family:'Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.jp{font-family:'JP';letter-spacing:.08em}
+html[lang=en] [data-l=es],html[lang=es] [data-l=en]{display:none!important}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;align-items:stretch;height:62px;background:var(--paper);border-bottom:var(--line)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 22px;text-decoration:none;font-weight:900;font-stretch:125%;font-size:20px;letter-spacing:-.01em;white-space:nowrap;flex:1;overflow:hidden}
+.brand img{width:34px;height:34px}
+.brand small{font:700 11px 'Mono';letter-spacing:.14em;color:var(--mute)}
+header nav{display:flex}
+header nav a,header button{display:grid;place-items:center;padding:0 16px;border:0;border-left:var(--line);background:var(--paper);color:var(--ink);font:700 12px 'Mono';letter-spacing:.1em;text-decoration:none;cursor:pointer}
+header nav a:hover,header button:hover{background:var(--red);color:#ecebe5}
+.moon,.sun{width:18px;height:18px}.sun{display:none}:root[data-theme=night] .sun{display:block}:root[data-theme=night] .moon{display:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(22px,env(safe-area-inset-left,0px))}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 420px;border-bottom:var(--line)}
+.hero .t{padding:54px 40px 40px 0;border-right:var(--line)}
+.hero h1{font-weight:900;font-stretch:125%;font-size:clamp(46px,7vw,104px);line-height:.88;letter-spacing:-.02em;margin:0;text-transform:uppercase}
+.hero h1 .sl{display:inline-block;width:.9em;height:.48em;margin-left:.12em;vertical-align:.22em;background:linear-gradient(115deg,transparent 0 18%,var(--red) 18% 46%,transparent 46% 54%,var(--red) 54% 82%,transparent 82%)}
+.hero .lede{font-size:19px;max-width:640px;margin:26px 0 0}
+.hero .meta{display:flex;gap:26px;flex-wrap:wrap;align-items:center;margin-top:30px}
+.bc{display:block;height:42px;width:200px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 5px,var(--ink) 5px 6px,transparent 6px 9px,var(--ink) 9px 13px,transparent 13px 15px)}
+.coords{font:400 13px/1.45 'Mono';letter-spacing:.08em}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:13px 20px;font-weight:700;font-stretch:90%;font-size:17px;text-transform:uppercase;text-decoration:none;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+.btn.p{background:var(--red);border-color:var(--red);color:#ecebe5}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.hero .mark{display:grid;place-items:center;padding:30px;background:var(--paper)}
+.hero .mark img{width:100%;max-width:340px}
+:root[data-theme=night] .plate{background:#ecebe5}
+.sheet{border-bottom:var(--line);padding:0 0 54px;break-inside:auto}
+.sh{display:flex;align-items:flex-end;gap:18px;padding:40px 0 18px;border-bottom:var(--line);margin-bottom:30px}
+.sh .n{font-weight:900;font-stretch:62%;font-size:80px;line-height:.75;color:var(--red)}
+.sh h2{margin:0;font-weight:900;font-stretch:110%;font-size:clamp(32px,4.4vw,60px);line-height:.9;text-transform:uppercase;letter-spacing:-.01em}
+.sh .m{margin-left:auto;text-align:right;font:400 12px/1.6 'Mono';letter-spacing:.12em;text-transform:uppercase}
+.sh .m .jp{display:block;font-size:20px;color:var(--redt);letter-spacing:0;text-transform:none}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
+.rules{margin:0;padding:0;list-style:none}
+.rules li{position:relative;padding:0 0 12px 22px}
+.rules li:before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;background:var(--red)}
+.rules b{font-weight:800}
+p{margin:0 0 14px;max-width:68ch}
+code,.k{font:700 13px 'Mono';letter-spacing:.06em}
+.plate{border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);background:var(--paper);padding:34px;display:grid;place-items:center}
+.plate img{max-width:100%}
+.cap{font:700 11px 'Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:12px}
+.anchors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:var(--line);margin-top:24px}
+.anchors div{padding:18px;border-right:var(--line)}.anchors div:last-child{border-right:0}
+.anchors svg{width:64px;height:64px;display:block;margin-bottom:10px}
+.anchors b{display:block;font-weight:900;font-stretch:62%;font-size:24px;text-transform:uppercase;line-height:1}
+.season{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.season .s{border:3px solid var(--ink);background:var(--paper)}
+.season .s img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-bottom:3px solid var(--ink)}
+.season .s div{padding:12px 14px}
+.season .s b{display:block;font-weight:900;font-stretch:62%;font-size:28px;text-transform:uppercase;line-height:1}
+.season .next{border:3px dashed var(--grey);display:grid;place-items:center;aspect-ratio:1;text-align:center;color:var(--mute);padding:20px}
+.season .next b{font-weight:900;font-stretch:62%;font-size:42px;color:var(--ink);display:block}
+.tbl{overflow-x:auto;border:var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:700 11px 'Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--mute);background:var(--paper2)}
+td.jp{font-size:18px;color:var(--redt);white-space:nowrap}td.k{white-space:nowrap}
+.cat{margin-top:26px;border:var(--line);padding:24px 26px}
+.cat .num{font-weight:900;font-stretch:62%;font-size:64px;line-height:.9}.cat .num em{font-style:normal;color:var(--red)}
+.cat .row{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.sw{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr;grid-auto-rows:minmax(170px,auto);border:var(--line)}
+.sw>div{padding:16px;display:flex;flex-direction:column;justify-content:space-between;border-right:var(--line)}.sw>div:last-child{border-right:0}
+.sw b{font-weight:900;font-stretch:62%;font-size:30px;text-transform:uppercase;line-height:1}
+.sw span{font:700 12px/1.5 'Mono';letter-spacing:.08em}
+.sw2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:var(--line);border-top:0}
+.sw2>div{padding:12px;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;border-right:var(--line);font:700 11px/1.45 'Mono';letter-spacing:.06em}.sw2>div:last-child{border-right:0}
+.sw2 b{font:900 18px/1 'Archivo';font-stretch:62%;text-transform:uppercase;letter-spacing:0;margin-bottom:4px}
+.spec{border:var(--line);margin-bottom:-1.5px;padding:20px 22px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center}
+.spec .lab{font:700 11px/1.5 'Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.spec .lab b{display:block;color:var(--ink);font-size:12px}
+.w125{font-weight:900;font-stretch:125%;font-size:clamp(34px,5vw,64px);line-height:.9;text-transform:uppercase;letter-spacing:-.01em}
+.w62{font-weight:900;font-stretch:62%;font-size:clamp(44px,6vw,84px);line-height:.86;text-transform:uppercase}
+.w62 em{font-style:normal;color:var(--red)}
+.body{font-size:17px}
+.mon{font:400 15px 'Mono';letter-spacing:.12em;text-transform:uppercase}
+.jps{font:700 40px 'JP';color:var(--redt)}
+.forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.forms>div{border:var(--line);padding:16px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between}
+.forms .demo{flex:1;display:grid;place-items:center;margin-bottom:12px}
+.stripe{height:14px;width:100%;background:linear-gradient(90deg,var(--red) 0 26%,var(--ink) 26% 28%,var(--cy) 28% 46%,var(--ink) 46% 48%,var(--red) 48%)}
+.lines i{display:block;width:100%;background:var(--ink);margin:10px 0}
+.reg{width:90px;height:90px;background:radial-gradient(circle,var(--grey) 1.2px,transparent 1.6px) 0 0/18px 18px;position:relative}
+.comp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.comp>div{border:var(--line);padding:22px}
+.csh{display:flex;align-items:flex-end;gap:14px;border-bottom:var(--line);padding-bottom:12px}
+.csh .n{font-weight:900;font-stretch:62%;font-size:56px;line-height:.75;color:var(--red)}
+.csh b{font-weight:900;font-stretch:110%;font-size:32px;line-height:.9}
+.csh .m{margin-left:auto;text-align:right;font:400 10px/1.5 'Mono';letter-spacing:.12em}
+.csh .m .jp{display:block;font-size:15px;color:var(--redt);letter-spacing:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tag{font:700 11px 'Mono';letter-spacing:.06em;text-transform:uppercase;padding:3px 9px}
+.tag.f{background:var(--red);color:#0d0d0f}.tag.o{border:var(--line)}
+.pp{display:flex;gap:22px;align-items:center}
+.pp img{width:150px;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.voice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:var(--line)}
+.voice>div{padding:20px 22px}.voice>div+div{border-left:var(--line)}
+.voice h3{margin:0 0 12px;font:700 12px 'Mono';letter-spacing:.14em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+.voice h3:before{content:"";width:10px;height:10px;background:var(--red)}
+.voice .no h3:before{background:var(--ink)}
+.voice q{display:block;font-size:19px;font-weight:700;margin:0 0 10px;quotes:none}
+.voice .no q{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mute);font-weight:400}
+.donts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:var(--line)}
+.donts div{padding:18px 20px;border-right:var(--line);border-bottom:var(--line)}
+.donts div:nth-child(3n){border-right:0}.donts div:nth-last-child(-n+3){border-bottom:0}
+.donts b{display:flex;gap:10px;align-items:center;font-weight:900;font-stretch:62%;font-size:24px;text-transform:uppercase;line-height:1;margin-bottom:6px}
+.donts b:before{content:"×";font:700 22px/1 'Mono';color:var(--red)}
+footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 0 40px;font:700 11px 'Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+footer a{color:var(--ink)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero .t{border-right:0;padding-right:0;border-bottom:var(--line)}.two,.comp{grid-template-columns:1fr}.forms{grid-template-columns:1fr 1fr}.sw{grid-template-columns:1fr 1fr}.sw>div:nth-child(2){border-right:0}.sw>div:nth-child(-n+2){border-bottom:var(--line)}.sw2{grid-template-columns:repeat(3,minmax(0,1fr))}.sw2>div:nth-child(3){border-right:0}.sw2>div:nth-child(-n+3){border-bottom:var(--line)}.season{grid-template-columns:1fr 1fr}.donts{grid-template-columns:1fr 1fr}.donts div{border-right:var(--line)!important;border-bottom:var(--line)!important}.donts div:nth-child(2n){border-right:0!important}}
+@media(max-width:600px){.brand small,header nav{display:none}.sh{flex-wrap:wrap}.sh .n{font-size:56px}.sh .m{display:none}.spec{grid-template-columns:1fr}.anchors{grid-template-columns:1fr}.anchors div{border-right:0;border-bottom:var(--line)}.anchors div:last-child{border-bottom:0}.forms{grid-template-columns:1fr}.voice{grid-template-columns:1fr}.voice>div+div{border-left:0;border-top:var(--line)}.donts{grid-template-columns:1fr}.donts div{border-right:0!important}.season{grid-template-columns:1fr}.pp{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@page{size:A4 landscape;margin:10mm}
+@media print{header,.dl,.noprint{display:none!important}body{padding:0;overflow:visible}.wrap{max-width:none;padding:0 18px}.hero{grid-template-columns:minmax(0,1fr) 460px;min-height:960px;align-items:center;border-bottom:0}.hero .mark img{max-width:420px}.plate img{max-height:430px;width:auto!important}.season .s img{max-height:none}.hero .t{border-right:0}.sheet{break-before:page;border-bottom:0;padding-bottom:0}.sh{padding-top:0}.plate,.btn:hover,.pp img{box-shadow:none}.btn:hover{transform:none}.spec,.sw,.sw2,.tbl,.cat,.comp>div,.forms>div,.season .s,.anchors,.voice,.donts,.plate{break-inside:avoid}.season .s img{max-height:60mm}}
+</style>
+</head>
+<body>
+<header>
+ <a class="brand" href="../"><img src="../assets/favicon.svg" alt="">POLARIS SOUND LAB <small>PSL·BRD—01</small></a>
+ <nav><a href="#origin">00</a><a href="#seasons">01</a><a href="#codes">02</a><a href="#colour">03</a><a href="#type">04</a><a href="#form">05</a><a href="#parts">06</a><a href="#voice">07</a></nav>
+ <button id="night" aria-label="Night mode"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2.2"/></svg></button>
+ <button id="lang">ES</button>
+</header>
+
+<div class="wrap">
+<section class="hero">
+ <div class="t">
+  <div class="mono" style="font-size:12px;margin-bottom:22px">PSL·BRD—01 // v1.0 // 12.2026</div>
+  <h1><span data-l="en">Brand<br>book<span class="sl"></span></span><span data-l="es">Libro de<br>marca<span class="sl"></span></span></h1>
+  <p class="lede"><span data-l="en">How Polaris Sound Lab looks, sounds and reads. For the designers, studios, printers and collaborators who make things with the lab.</span><span data-l="es">Cómo se ve, cómo suena y cómo se lee Polaris Sound Lab. Para diseñadores, estudios, imprentas y colaboradores que crean con el laboratorio.</span></p>
+  <div class="meta"><i class="bc"></i><span class="coords">20.9674° N<br>89.5926° W</span><span class="coords">MÉRIDA, YUC.<br>MX</span></div>
+  <div class="dl"><a class="btn p" href="Polaris-Sound-Lab-Brand-Book-EN.pdf" download>PDF · English ↓</a><a class="btn" href="Polaris-Sound-Lab-Libro-de-Marca-ES.pdf" download>PDF · Español ↓</a></div>
+ </div>
+ <div class="mark"><img src="psl-000-origin.svg" alt="Polaris Sound Lab"></div>
+</section>
+
+<section class="sheet" id="origin">
+ <div class="sh"><span class="n">00</span><h2><span data-l="en">Origin mark</span><span data-l="es">Marca de origen</span></h2><div class="m"><span class="jp">オリジン</span>PSL / 000</div></div>
+ <div class="two">
+  <div>
+   <p><span data-l="en">The grooved record, the red <b>PSL</b> seal and the word POLARIS SOUND LAB with its star. This is the lab's permanent mark: the one every season comes back to.</span><span data-l="es">El disco de surcos, el sello rojo <b>PSL</b> y la palabra POLARIS SOUND LAB con su estrella. Es la marca permanente del laboratorio: a la que siempre se vuelve.</span></p>
+   <ul class="rules">
+    <li data-l="en"><b>Always PSL/000</b> on the website's front page, legal and tax papers, the trademark file, invoices, contracts, e-mail signatures and official profiles.</li>
+    <li data-l="es"><b>Siempre PSL/000</b> en la portada del sitio, papeles legales y fiscales, el registro de marca, facturas, contratos, firmas de correo y perfiles oficiales.</li>
+    <li data-l="en"><b>Clear space:</b> the diameter of the PSL seal on every side.</li>
+    <li data-l="es"><b>Aire:</b> el diámetro del sello PSL por cada lado.</li>
+    <li data-l="en"><b>Smallest size:</b> 120 px wide on screen, 30 mm in print. Below that, use the PSL seal alone.</li>
+    <li data-l="es"><b>Tamaño mínimo:</b> 120 px de ancho en pantalla, 30 mm impreso. Más chico, solo el sello PSL.</li>
+    <li data-l="en"><b>Ground:</b> paper or white. On dark grounds, set it on a paper plate.</li>
+    <li data-l="es"><b>Fondo:</b> papel o blanco. Sobre fondos oscuros, sobre una placa de papel.</li>
+    <li data-l="en">Never redraw, recolour, stretch or rotate it.</li>
+    <li data-l="es">Nunca redibujarla, cambiarle color, deformarla ni girarla.</li>
+   </ul>
+  </div>
+  <div><div class="plate"><img src="psl-000-origin.svg" alt="PSL/000" style="width:min(420px,100%)"></div><div class="cap">PSL/000 · <span data-l="en">origin</span><span data-l="es">origen</span> · #232325 + #ef3340</div></div>
+ </div>
+</section>
+
+<section class="sheet" id="seasons">
+ <div class="sh"><span class="n">01</span><h2><span data-l="en">Seasonal marks</span><span data-l="es">Marcas de temporada</span></h2><div class="m"><span class="jp">シーズン</span>PSL / 001 →</div></div>
+ <div class="two">
+  <div>
+   <p><span data-l="en">Every so often the lab wears a new mark, inspired by something that caught its eye. Each one is numbered in order, PSL/001, PSL/002… and a number is never reused. When a season ends, the identity returns to PSL/000 before the next one is shown.</span><span data-l="es">Cada cierto tiempo el laboratorio estrena una marca nueva, inspirada en algo que le gustó. Cada una se numera en orden, PSL/001, PSL/002… y ningún número se repite. Al terminar una temporada, la identidad regresa a PSL/000 antes de presentar la siguiente.</span></p>
+   <p><span data-l="en">A seasonal mark lives on app icons, social media, the site's footer, packaging and launch pieces. It never replaces PSL/000 on the front page.</span><span data-l="es">Una marca de temporada vive en íconos de apps, redes sociales, el pie del sitio, empaques y piezas de lanzamiento. Nunca reemplaza a PSL/000 en la portada.</span></p>
+  </div>
+  <div class="season">
+   <div class="s"><img src="psl-001-selector.png" alt="PSL/001"><div><b>PSL/001 · Selector</b><span class="cap" data-l="en">12.2026 · first season</span><span class="cap" data-l="es">12.2026 · primera temporada</span></div></div>
+   <div class="next"><div><b>PSL/002</b><span class="mono" style="font-size:11px" data-l="en">next season</span><span class="mono" style="font-size:11px" data-l="es">siguiente temporada</span></div></div>
+   <div class="next"><div><b>PSL/000</b><span class="mono" style="font-size:11px" data-l="en">always back home</span><span class="mono" style="font-size:11px" data-l="es">siempre de vuelta</span></div></div>
+  </div>
+ </div>
+ <div class="anchors">
+  <div><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="var(--ink)"/><g fill="none" stroke="var(--red)" stroke-opacity=".6" stroke-width="1.2"><circle cx="32" cy="32" r="16"/><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="28"/></g><circle cx="32" cy="32" r="10" fill="var(--paper)"/></svg><b><span data-l="en">A record</span><span data-l="es">Un disco</span></b><span data-l="en">A disc, or its grooves.</span><span data-l="es">Un disco, o sus surcos.</span></div>
+  <div><svg viewBox="0 0 64 64"><path d="M32 4 L36.5 27.5 L60 32 L36.5 36.5 L32 60 L27.5 36.5 L4 32 L27.5 27.5 Z" fill="var(--cy)"/><circle cx="32" cy="32" r="3.5" fill="var(--red)"/></svg><b><span data-l="en">The north star</span><span data-l="es">La estrella polar</span></b><span data-l="en">Four points, always.</span><span data-l="es">Cuatro puntas, siempre.</span></div>
+  <div><svg viewBox="0 0 64 64"><text x="2" y="30" font-family="Archivo" font-weight="900" font-size="22" fill="var(--ink)">PSL</text><text x="2" y="54" font-family="Archivo" font-weight="900" font-size="22" fill="var(--red)">/001</text></svg><b><span data-l="en">Its code</span><span data-l="es">Su código</span></b><span data-l="en">PSL plus its number.</span><span data-l="es">PSL más su número.</span></div>
+ </div>
+ <p class="cap" style="margin-top:12px" data-l="en">Shape, lettering and ground may change. These three stay, so every season reads as Polaris.</p>
+ <p class="cap" style="margin-top:12px" data-l="es">La forma, la letra y el fondo pueden cambiar. Estas tres anclas se quedan, para que cada temporada se lea como Polaris.</p>
+</section>
+
+<section class="sheet" id="codes">
+ <div class="sh"><span class="n">02</span><h2><span data-l="en">Catalogue codes</span><span data-l="es">Códigos de catálogo</span></h2><div class="m"><span class="jp">カタログ</span>PSL·XXX—NN</div></div>
+ <div class="two">
+  <div>
+   <p><span data-l="en">Everything the lab makes is a numbered piece. Each product has a code in mono and its word in katakana, set next to the Latin name, never instead of it.</span><span data-l="es">Todo lo que hace el laboratorio es una pieza numerada. Cada producto lleva un código en mono y su palabra en katakana, junto al nombre latino, nunca en su lugar.</span></p>
+   <ul class="rules">
+    <li data-l="en">Code: <code>PSL·</code> + three letters + <code>—</code> + the piece or section number.</li>
+    <li data-l="es">Código: <code>PSL·</code> + tres letras + <code>—</code> + número de pieza o sección.</li>
+    <li data-l="en">The lab's coordinates sign its pieces: <code>20.9674° N 89.5926° W</code>.</li>
+    <li data-l="es">Las coordenadas del laboratorio firman sus piezas: <code>20.9674° N 89.5926° W</code>.</li>
+    <li data-l="en">Barcodes are catalogue ornament: one per block, in ink.</li>
+    <li data-l="es">Los códigos de barras son ornamento de catálogo: uno por bloque, en tinta.</li>
+   </ul>
+   <div class="cat"><div class="num">PSL / <em>001</em></div><div class="row"><i class="bc"></i><span class="coords">20.9674° N<br>89.5926° W</span></div></div>
+  </div>
+  <div class="tbl"><table>
+   <thead><tr><th data-l="en">Product</th><th data-l="es">Producto</th><th data-l="en">Code</th><th data-l="es">Código</th><th>カナ</th></tr></thead>
+   <tbody>
+    <tr><td>Polaris Selector</td><td class="k">PSL·SEL—01</td><td class="jp">セレクター</td></tr>
+    <tr><td>Polaris Acústica</td><td class="k">PSL·ACU—01</td><td class="jp">アクスティカ</td></tr>
+    <tr><td>ÓRBITA</td><td class="k">PSL·ORB—01</td><td class="jp">オルビタ</td></tr>
+    <tr><td>ANDRÓMEDA</td><td class="k">PSL·AND—01</td><td class="jp">アンドロメダ</td></tr>
+    <tr><td>PULSAR</td><td class="k">PSL·PUL—01</td><td class="jp">パルサー</td></tr>
+    <tr><td>DFD ACID ENGINE</td><td class="k">PSL·DFD—01</td><td class="jp">アシッド</td></tr>
+    <tr><td>OMEGA</td><td class="k">PSL·OMG—01</td><td class="jp">オメガ</td></tr>
+    <tr><td>CONSTELLATION</td><td class="k">PSL·CNS—01</td><td class="jp">コンステレーション</td></tr>
+    <tr><td>CÉNIT · Radio PSL</td><td class="k">PSL·CEN—01</td><td class="jp">ラジオ</td></tr>
+    <tr><td data-l="en">This brand book</td><td data-l="es">Este libro de marca</td><td class="k">PSL·BRD—01</td><td class="jp">ブランド</td></tr>
+   </tbody></table></div>
+ </div>
+</section>
+
+<section class="sheet" id="colour">
+ <div class="sh"><span class="n">03</span><h2><span data-l="en">Colour</span><span data-l="es">Color</span></h2><div class="m"><span class="jp">カラー</span><span data-l="en">light by default</span><span data-l="es">claro por defecto</span></div></div>
+ <div class="sw">
+  <div style="background:#ff3b22;color:#0d0d0f"><b><span data-l="en">Signal</span><span data-l="es">Señal</span></b><span>#FF3B22<br>RGB 255 59 34</span></div>
+  <div style="background:#0d0d0f;color:#ecebe5"><b><span data-l="en">Ink</span><span data-l="es">Tinta</span></b><span>#0D0D0F<br>RGB 13 13 15</span></div>
+  <div style="background:#ecebe5;color:#0d0d0f"><b><span data-l="en">Paper</span><span data-l="es">Papel</span></b><span>#ECEBE5<br>RGB 236 235 229</span></div>
+  <div style="background:#00a9e0;color:#0d0d0f"><b>Cyan</b><span>#00A9E0<br>RGB 0 169 224</span></div>
+ </div>
+ <div class="sw2">
+  <div style="background:#ff4d1a;color:#0d0d0f"><b><span data-l="en">Signal warm</span><span data-l="es">Señal cálido</span></b>#FF4D1A</div>
+  <div style="background:#f2efe6;color:#0d0d0f"><b><span data-l="en">Paper warm</span><span data-l="es">Papel cálido</span></b>#F2EFE6</div>
+  <div style="background:#1ae0ff;color:#0d0d0f"><b><span data-l="en">Cyan bright</span><span data-l="es">Cian brillante</span></b>#1AE0FF</div>
+  <div style="background:#ef3340;color:#0d0d0f"><b><span data-l="en">Logo red</span><span data-l="es">Rojo logo</span></b>#EF3340</div>
+  <div style="background:#55534d;color:#ecebe5"><b><span data-l="en">Muted</span><span data-l="es">Gris texto</span></b>#55534D</div>
+  <div style="background:#131315;color:#ecebe5"><b><span data-l="en">Night</span><span data-l="es">Noche</span></b>#131315</div>
+ </div>
+ <div class="two" style="margin-top:30px">
+  <ul class="rules">
+   <li data-l="en"><b>Light by default</b> on every page and app; night mode is always one tap away.</li>
+   <li data-l="es"><b>Claro por defecto</b> en toda página y app; el modo noche siempre a un toque.</li>
+   <li data-l="en"><b>One red per screen.</b> Signal for the site; Signal warm for products (Selector).</li>
+   <li data-l="es"><b>Un solo rojo por pantalla.</b> Señal para el sitio; Señal cálido para productos (Selector).</li>
+   <li data-l="en"><b>Cyan is scarce:</b> orbits, the north star, a scan line, one segment of the stripe.</li>
+   <li data-l="es"><b>El cian es escaso:</b> órbitas, la estrella polar, la línea de escaneo, un segmento de la franja.</li>
+   <li data-l="en"><b>Logo red</b> lives only inside PSL/000.</li>
+   <li data-l="es"><b>Rojo logo</b> vive solo dentro de PSL/000.</li>
+  </ul>
+  <div class="tbl"><table>
+   <thead><tr><th data-l="en">Pair</th><th data-l="es">Combinación</th><th data-l="en">Contrast</th><th data-l="es">Contraste</th><th data-l="en">Use</th><th data-l="es">Uso</th></tr></thead>
+   <tbody>
+    <tr><td><span data-l="en">Ink on paper</span><span data-l="es">Tinta sobre papel</span></td><td class="k">16.3 : 1</td><td><span data-l="en">All text</span><span data-l="es">Todo texto</span></td></tr>
+    <tr><td><span data-l="en">Ink on signal</span><span data-l="es">Tinta sobre señal</span></td><td class="k">5.5 : 1</td><td><span data-l="en">Small text, tags</span><span data-l="es">Texto chico, etiquetas</span></td></tr>
+    <tr><td><span data-l="en">Paper on signal</span><span data-l="es">Papel sobre señal</span></td><td class="k">3.0 : 1</td><td><span data-l="en">Buttons 17 px bold and up</span><span data-l="es">Botones de 17 px negrita o más</span></td></tr>
+    <tr><td><span data-l="en">Red text</span><span data-l="es">Texto rojo</span> #B8270F</td><td class="k">5.3 : 1</td><td><span data-l="en">Small red text on paper</span><span data-l="es">Texto rojo chico sobre papel</span></td></tr>
+    <tr><td><span data-l="en">Cyan text</span><span data-l="es">Texto cian</span> #006D91</td><td class="k">4.6 : 1</td><td><span data-l="en">Cyan text on paper</span><span data-l="es">Texto cian sobre papel</span></td></tr>
+   </tbody></table></div>
+ </div>
+</section>
+
+<section class="sheet" id="type">
+ <div class="sh"><span class="n">04</span><h2><span data-l="en">Type</span><span data-l="es">Tipografía</span></h2><div class="m"><span class="jp">タイポ</span>ARCHIVO · SPACE MONO · NOTO JP</div></div>
+ <div class="spec"><div class="lab"><b>Archivo 900 · 125%</b><span data-l="en">Site headlines, capitals</span><span data-l="es">Titulares del sitio, mayúsculas</span></div><div class="w125">Sound in orbit</div></div>
+ <div class="spec"><div class="lab"><b>Archivo 900 · 62%</b><span data-l="en">App headlines, big numbers</span><span data-l="es">Titulares de apps, números grandes</span></div><div class="w62"><span data-l="en">Every record, <em>read like a star chart.</em></span><span data-l="es">Cada disco, <em>leído como un mapa de estrellas.</em></span></div></div>
+ <div class="spec"><div class="lab"><b>Archivo 400 · 16–17 px</b><span data-l="en">Body, up to 70 characters a line</span><span data-l="es">Texto, hasta 70 caracteres por línea</span></div><div class="body"><span data-l="en">It never repeats: planets orbit and each one plays a note when it crosses the zenith.</span><span data-l="es">Nunca se repite: los planetas orbitan y cada uno toca una nota al cruzar el cénit.</span></div></div>
+ <div class="spec"><div class="lab"><b>Space Mono 400/700</b><span data-l="en">Labels, codes, data</span><span data-l="es">Etiquetas, códigos, datos</span></div><div class="mon">Studio // Production // Vinyl · Drift 035</div></div>
+ <div class="spec"><div class="lab"><b>Noto Sans JP 700</b><span data-l="en">Katakana only, with the Latin name</span><span data-l="es">Solo katakana, con el nombre latino</span></div><div class="jps">ポラリス・サウンド・ラボ</div></div>
+</section>
+
+<section class="sheet" id="form">
+ <div class="sh"><span class="n">05</span><h2><span data-l="en">Grid &amp; form</span><span data-l="es">Retícula y forma</span></h2><div class="m"><span class="jp">グリッド</span>0 PX RADIUS</div></div>
+ <div class="forms">
+  <div><div class="demo"><div style="width:110px;height:80px;border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);background:var(--red)"></div></div><b class="mono" style="font-size:11px"><span data-l="en">Square, printed shadow</span><span data-l="es">Cuadrado, sombra impresa</span></b><span class="cap" data-l="en">No rounding. Hard offset shadow, never blurred.</span><span class="cap" data-l="es">Sin redondeo. Sombra dura desplazada, nunca difusa.</span></div>
+  <div><div class="demo lines" style="width:100%"><i style="height:1.5px"></i><i style="height:2px"></i><i style="height:3px"></i></div><b class="mono" style="font-size:11px">1.5 / 2 / 3 PX</b><span class="cap" data-l="en">Hairlines draw the site's grid; 3 px frames app headers, plates and dialogs.</span><span class="cap" data-l="es">Filetes de 1.5 px dibujan la retícula del sitio; 3 px enmarcan cabeceras, placas y ventanas.</span></div>
+  <div><div class="demo" style="width:100%"><div class="stripe"></div></div><b class="mono" style="font-size:11px"><span data-l="en">Identity stripe</span><span data-l="es">Franja de identidad</span></b><span class="cap" data-l="en">Signal with one cyan segment between ink rules. Tops headers and dialogs.</span><span class="cap" data-l="es">Señal con un segmento cian entre filetes de tinta. Corona cabeceras y ventanas.</span></div>
+  <div><div class="demo"><div class="reg"></div></div><b class="mono" style="font-size:11px"><span data-l="en">Registration marks</span><span data-l="es">Marcas de registro</span></b><span class="cap" data-l="en">Crosses at the corners, a dotted grid behind. Grey, never text.</span><span class="cap" data-l="es">Cruces en las esquinas, retícula punteada al fondo. En gris, nunca texto.</span></div>
+ </div>
+ <ul class="rules" style="margin-top:26px">
+  <li data-l="en"><b>Spacing:</b> 4 · 8 · 14 · 22 · 34 · 54 px. Side margins 54 px on desktop, 22 px on phones.</li>
+  <li data-l="es"><b>Espaciado:</b> 4 · 8 · 14 · 22 · 34 · 54 px. Márgenes laterales de 54 px en escritorio, 22 px en teléfono.</li>
+  <li data-l="en"><b>Motion:</b> one meaningful movement per screen (the orbit, the turning star, the platter), short and quiet, off with reduced motion.</li>
+  <li data-l="es"><b>Movimiento:</b> uno con sentido por pantalla (la órbita, la estrella que gira, el plato), corto y discreto, apagado con movimiento reducido.</li>
+  <li data-l="en"><b>Icons:</b> the lab's own geometric SVGs, 2.2 px stroke, square ends. No emoji.</li>
+  <li data-l="es"><b>Íconos:</b> SVG geométricos propios, trazo de 2.2 px, puntas rectas. Sin emoji.</li>
+ </ul>
+</section>
+
+<section class="sheet" id="parts">
+ <div class="sh"><span class="n">06</span><h2><span data-l="en">Components</span><span data-l="es">Componentes</span></h2><div class="m"><span class="jp">パーツ</span>PSL·UI</div></div>
+ <div class="comp">
+  <div><div class="cap" style="margin:0 0 14px"><span data-l="en">Section head</span><span data-l="es">Cabecera de sección</span></div><div class="csh"><span class="n">02</span><b>AUDIO</b><div class="m"><span class="jp">オーディオ</span>MIX // MASTER<br>PSL·AUD—02</div></div></div>
+  <div><div class="cap" style="margin:0 0 14px"><span data-l="en">Buttons</span><span data-l="es">Botones</span></div><div style="display:flex;gap:10px;flex-wrap:wrap"><span class="btn p">▶ Start audio</span><span class="btn"><span data-l="en">Import</span><span data-l="es">Importar</span></span></div></div>
+  <div><div class="cap" style="margin:0 0 14px"><span data-l="en">Tags</span><span data-l="es">Etiquetas</span></div><div class="tags" style="margin:0"><span class="tag f">Vinyl</span><span class="tag f">Ambient</span><span class="tag o">8A · 122 BPM</span><span class="tag o">PSL·ORB—01</span></div></div>
+  <div><div class="cap" style="margin:0 0 14px"><span data-l="en">Product plate</span><span data-l="es">Placa de producto</span></div><div class="pp"><img src="psl-001-selector.png" alt=""><span class="cap" style="margin:0" data-l="en">The season's mark turned into a live sheet: the real count of records, presets or sessions in place of "33".</span><span class="cap" style="margin:0" data-l="es">La marca de temporada convertida en ficha viva: la cifra real de discos, presets o sesiones en lugar del "33".</span></div></div>
+ </div>
+</section>
+
+<section class="sheet" id="voice">
+ <div class="sh"><span class="n">07</span><h2><span data-l="en">Voice &amp; don'ts</span><span data-l="es">Voz y qué no hacer</span></h2><div class="m"><span class="jp">ボイス</span>EN / ES</div></div>
+ <p><span data-l="en">English by default with Spanish always available. Short, concrete, lab-like sentences. Labels read like a spec sheet.</span><span data-l="es">Inglés por defecto con español siempre disponible. Frases cortas, concretas, de laboratorio. Las etiquetas se leen como ficha técnica.</span></p>
+ <div class="voice">
+  <div><h3><span data-l="en">Like this</span><span data-l="es">Así</span></h3><q>It never repeats.</q><q>Lo encuentra en un segundo.</q><q>STUDIO // PRODUCTION // VINYL</q></div>
+  <div class="no"><h3><span data-l="en">Not like this</span><span data-l="es">Así no</span></h3><q>The ultimate revolutionary audio experience!</q><q>¡Descubre la magia del sonido como nunca antes! 🚀</q></div>
+ </div>
+ <div class="donts" style="margin-top:30px">
+  <div><b><span data-l="en">Redraw PSL/000</span><span data-l="es">Redibujar PSL/000</span></b><span data-l="en">Use the original files only.</span><span data-l="es">Solo los archivos originales.</span></div>
+  <div><b><span data-l="en">Round corners</span><span data-l="es">Esquinas redondas</span></b><span data-l="en">Only discs are round.</span><span data-l="es">Solo los discos son redondos.</span></div>
+  <div><b><span data-l="en">Soft shadows</span><span data-l="es">Sombras suaves</span></b><span data-l="en">Shadows are hard and offset.</span><span data-l="es">Las sombras son duras y desplazadas.</span></div>
+  <div><b><span data-l="en">Two reds</span><span data-l="es">Dos rojos</span></b><span data-l="en">One red per screen.</span><span data-l="es">Un rojo por pantalla.</span></div>
+  <div><b><span data-l="en">Katakana alone</span><span data-l="es">Katakana sola</span></b><span data-l="en">Always beside the Latin name, reading checked.</span><span data-l="es">Siempre junto al nombre latino, con la lectura revisada.</span></div>
+  <div><b><span data-l="en">Copy other studios</span><span data-l="es">Copiar a otros estudios</span></b><span data-l="en">Borrow the system, never someone's piece.</span><span data-l="es">Se toma el sistema, nunca la pieza de alguien.</span></div>
+ </div>
+</section>
+
+<footer><span>PSL·BRD—01 · v1.0 · 12.2026 · Polaris Sound Lab · Mérida, Yucatán, MX</span><span><span data-l="en">Brand requests</span><span data-l="es">Solicitudes de marca</span>: <a href="mailto:hola@polarissoundlab.com">hola@polarissoundlab.com</a></span></footer>
+</div>
+<script>
+(function(){var d=document.documentElement,b=document.getElementById("lang");
+function set(l){d.lang=l;b.textContent=l==="es"?"EN":"ES";try{localStorage.setItem("psl-lang",JSON.stringify(l))}catch(e){}}
+set(d.lang==="es"?"es":"en");b.onclick=function(){set(d.lang==="es"?"en":"es")};
+document.getElementById("night").onclick=function(){var n=d.dataset.theme!=="night";d.dataset.theme=n?"night":"day";try{localStorage.setItem("psl-theme",n?"night":"day")}catch(e){}};})();
+</script>
+</body>
+</html>
