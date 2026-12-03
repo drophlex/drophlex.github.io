@@ -2,7 +2,7 @@
   "appId": "mx.polarissoundlab.selector",
   "appName": "Polaris Selector",
   "webDir": "www",
-  "backgroundColor": "#0e0e10",
+  "backgroundColor": "#f2efe6",
   "android": {
     "allowMixedContent": false
   },
@@ -13,17 +13,17 @@
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 900,
-      "backgroundColor": "#0b0b0d",
+      "backgroundColor": "#f2efe6",
       "showSpinner": false,
       "androidScaleType": "CENTER_CROP"
     },
     "StatusBar": {
       "overlaysWebView": true,
-      "style": "DEFAULT"
+      "style": "LIGHT"
     },
     "SystemBars": {
       "insetsHandling": "css",
-      "style": "DEFAULT"
+      "style": "LIGHT"
     }
   }
 }

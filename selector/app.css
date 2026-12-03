@@ -335,3 +335,18 @@ html{transition:background .25s}
 @media(max-width:600px){.scan h2{font-size:30px;margin-bottom:6px}.scan .lede{font-size:13px;margin:0 0 10px}.scanbar .btn.big{flex-basis:100%}.mbox:has(.scan){padding:20px 16px}}
 .torch[hidden],.guess[hidden]{display:none}
 @media(max-width:480px){.brand{gap:8px;padding-right:6px;min-width:0}.brand svg{width:36px;height:36px}.brand b{font-size:22px}.brand i{letter-spacing:.22em}.brand em{display:none}.plan{padding:0 9px;font-size:9.5px;letter-spacing:.03em;max-width:96px;line-height:1.2}.lang{padding:0 11px}}
+
+/* identity: the icon, alive */
+.hero{position:relative}
+.ident{position:absolute;right:0;top:64px;width:min(30vw,330px);box-shadow:10px 10px 0 var(--ink);border:3px solid var(--ink)}
+.ident svg{display:block;width:100%;height:auto}.ident .wide{display:none}
+.hero h1,.hero .lede{max-width:min(15ch,calc(100% - min(30vw,330px) - 40px))}.hero .lede{max-width:min(620px,calc(100% - min(30vw,330px) - 40px))}
+@media(max-width:860px){.ident{position:static;width:auto;margin:14px 0 22px;box-shadow:6px 6px 0 var(--ink)}.ident .sq{display:none}.ident .wide{display:block}.hero h1,.hero .lede{max-width:none}.hero h1{max-width:15ch}}
+.star{transform-origin:560px 412px;transform-box:view-box}.star.spin{animation:spin 6s linear infinite}
+@media(prefers-reduced-motion:reduce){.star.spin{animation:none}}
+.emark{width:190px;margin:0 auto 24px;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}.emark svg{display:block;width:100%}
+.sh .code{font:700 10px var(--mono);letter-spacing:.18em;color:var(--mute)}@media(max-width:600px){.sh .code{display:none}}
+.fmark{width:34px;height:34px;flex:none;border:2px solid var(--ink)}.fmark svg{display:block;width:100%;height:100%}.fcode{color:var(--ink);letter-spacing:.18em}
+.mbox{border-top:3px solid var(--ink);padding-top:42px;background:var(--paper) linear-gradient(90deg,var(--hot) 0 26%,var(--ink) 26% 27.4%,var(--cy) 27.4% 41%,var(--ink) 41% 42.4%,var(--hot) 42.4%) 0 0/100% 14px no-repeat}
+.mbox-old{background:linear-gradient(90deg,var(--hot) 0 26%,var(--ink) 26% 27.4%,var(--cy) 27.4% 41%,var(--ink) 41% 42.4%,var(--hot) 42.4%)}
+.platter .lab{background:#f2efe6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 8 L56 44 L92 50 L56 56 L50 92 L44 56 L8 50 L44 44 Z' fill='%231ae0ff'/%3E%3Ccircle cx='50' cy='50' r='7' fill='%23ff4d1a'/%3E%3Ccircle cx='50' cy='50' r='3' fill='%230b0b0d'/%3E%3C/svg%3E") center/78% no-repeat}

@@ -13,8 +13,8 @@
 <meta property="og:description" content="The vinyl DJ's oracle. 30 days free.">
 <meta property="og:image" content="https://polarissoundlab.com/selector/og.png">
 <link rel="preload" href="../assets/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=3.4.0">
-<script>try{const s=JSON.parse(localStorage.getItem("polaris-selector-v3")||"{}");document.documentElement.dataset.theme=s.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")}catch{}</script>
+<link rel="stylesheet" href="app.css?v=3.4.1">
+<script>try{const s=JSON.parse(localStorage.getItem("polaris-selector-v3")||"{}");document.documentElement.dataset.theme=s.theme||"day"}catch{}</script>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -42,6 +42,7 @@
   <section class="view" id="v-crate">
     <div class="hero">
       <div class="sh"><span class="n">01</span><span class="eyebrow" data-i="crate.eye">Your crate</span><span class="jp">クレート</span><i class="bc" aria-hidden="true"></i></div>
+      <div class="ident" id="ident" aria-hidden="true"></div>
       <h1 data-i="crate.h">Every record you own, <em>read like a star chart.</em></h1>
       <p class="lede" data-i="crate.lede">Search by artist, album or barcode. Then let the needle play and Polaris reads the tempo and the key by ear.</p>
       <div class="addrow"><button class="scanBtn" id="scanBtn"><span class="scanIco"><svg viewBox="0 0 48 48" width="44" height="44"><path d="M4 14V4h10M34 4h10v10M44 34v10H34M14 44H4V34" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 14v20M17 14v20M21 14v20M27 14v20M30 14v20M36 14v20" stroke="currentColor" stroke-width="2.5"/></svg></span><span><b data-i="crate.scan">Scan a record</b><small data-i="crate.scanL">Barcode or cover · the camera does the rest</small></span><span class="arr">→</span></button></div>
@@ -64,7 +65,7 @@
     </div>
     <div id="crateGrid" class="grid"></div>
     <div id="crateEmpty" class="empty">
-      <div class="disc"></div>
+      <div class="emark" id="emark" aria-hidden="true"></div>
       <p data-i="crate.empty">Your crate is empty. Find your first record above – or try the demo crate.</p>
       <button class="btn gold" id="demoBtn" data-i="crate.demo">Load the demo crate</button>
       <button class="btn" id="discogsBtn2" data-i="dg.btn">Import from Discogs</button>
@@ -137,6 +138,7 @@
   </section>
 
   <footer>
+    <span class="fmark" id="fmark" aria-hidden="true"></span><span class="fcode">PSL·SEL—01</span>
     <i class="bc" aria-hidden="true"></i>
     <span>Polaris Sound Lab · Mérida, Yucatán</span>
     <a href="https://polarissoundlab.com/" data-i="foot.more">More from the lab</a>
@@ -148,8 +150,8 @@
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="x" id="mclose" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="engine.js?v=3.4.0"></script>
-<script src="vision.js?v=3.4.0"></script>
-<script src="app.js?v=3.4.0"></script>
+<script src="engine.js?v=3.4.1"></script>
+<script src="vision.js?v=3.4.1"></script>
+<script src="app.js?v=3.4.1"></script>
 </body>
 </html>

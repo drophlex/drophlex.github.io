@@ -23,7 +23,7 @@
   const W = {
     en: {
       "nav.crate": "Crate", "nav.oracle": "Oracle", "nav.booth": "Booth", "nav.journal": "Journal", "nav.tools": "Tools",
-      "crate.eye": "Your crate", "crate.h": "Every record you own, <em>read like a star chart.</em>",
+      "crate.eye": "Your crate", recsL: "RECORDS", "crate.h": "Every record you own, <em>read like a star chart.</em>",
       "crate.lede": "Scan the barcode or the cover and the tracks load by themselves. Then let the needle play: Polaris reads the tempo and the key by ear.",
       "crate.ph": "Artist, album, or barcode…", "crate.find": "Find", "crate.manual": "Add by hand", "crate.filter": "Filter: artist, title, genre, 8A, 120…",
       "crate.export": "Back up", "crate.import": "Restore", "crate.empty": "Your crate is empty. Find your first record above – or try the demo crate.", "crate.demo": "Load the demo crate",
@@ -78,7 +78,7 @@
     },
     es: {
       "nav.crate": "Discos", "nav.oracle": "Oráculo", "nav.booth": "Cabina", "nav.journal": "Bitácora", "nav.tools": "Herramientas",
-      "crate.eye": "Tu colección", "crate.h": "Cada disco que tienes, <em>leído como un mapa de estrellas.</em>",
+      "crate.eye": "Tu colección", recsL: "DISCOS", "crate.h": "Cada disco que tienes, <em>leído como un mapa de estrellas.</em>",
       "crate.lede": "Escanea el código de barras o la portada y las canciones se cargan solas. Luego deja correr la aguja: Polaris lee el tempo y el tono de oído.",
       "crate.ph": "Artista, disco o código de barras…", "crate.find": "Buscar", "crate.manual": "Agregar a mano", "crate.filter": "Filtra: artista, título, género, 8A, 120…",
       "crate.export": "Respaldar", "crate.import": "Restaurar", "crate.empty": "Tu colección está vacía. Busca tu primer disco arriba, o prueba la colección demo.", "crate.demo": "Cargar la colección demo",
@@ -199,7 +199,7 @@
     try { P.StatusBar && P.StatusBar.setStyle({ style }).catch(() => {}); } catch {}
     try { P.SystemBars && P.SystemBars.setStyle({ style }).catch(() => {}); } catch {}
   }
-  setTheme(st.theme ? st.theme === "night" : matchMedia("(prefers-color-scheme: dark)").matches);
+  setTheme(st.theme === "night"); // light by default; the moon button switches
   $("#theme").onclick = () => { st.theme = night() ? "day" : "night"; save(); setTheme(st.theme === "night"); paintWords(); if (location.hash === "#tools") drawWheel(); };
   $("#lang").onclick = () => { st.lang = st.lang === "es" ? "en" : "es"; save(); paintWords(); route(); };
   $("#plan").onclick = $("#footPro").onclick = (e) => { e.preventDefault(); proModal(); };
@@ -219,6 +219,27 @@
   $("#mclose").onclick = closeModal; $("#modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
+
+  // ------------------------------------------------------------ identity: the icon, alive (P + record + north star, codes, katakana)
+  const IC = { o: "#ff4d1a", k: "#0b0b0d", c: "#f2efe6", y: "#1ae0ff" };
+  const bars = (x0, x1, y, h, fill) => { let x = x0, n = 3, out = ""; const w = [4, 4, 6, 8, 10, 14], gp = [4, 6, 8]; while (x < x1) { n = (n * 1103515245 + 12345) & 0x7fffffff; const bw = w[n % 6]; if (n % 100 < 62) out += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${fill}"/>`; x += bw + gp[(n >> 8) % 3]; } return out; };
+  /** the P with the record for a bowl; spin = the star turns */
+  const markSvg = (spin) => `<rect x="200" y="180" width="168" height="664" fill="${IC.k}"/><circle cx="560" cy="412" r="232" fill="${IC.k}"/>${[118, 130, 142, 154, 166, 178, 190, 202, 214, 226].map((r) => `<circle cx="560" cy="412" r="${r}" fill="none" stroke="${IC.o}" stroke-opacity=".42" stroke-width="3"/>`).join("")}<circle cx="560" cy="412" r="98" fill="${IC.c}"/><g class="${spin ? "star spin" : "star"}"><path d="M560 292 L580 392 L680 412 L580 432 L560 532 L540 432 L440 412 L540 392 Z" fill="${IC.y}"/></g><circle cx="560" cy="412" r="16" fill="${IC.o}"/><circle cx="560" cy="412" r="7" fill="${IC.k}"/>`;
+  const stripe = (w) => `<rect width="${w}" height="34" fill="${IC.c}"/><rect x="${w * 0.29}" width="18" height="34" fill="${IC.k}"/><rect x="${w * 0.29 + 18}" width="150" height="34" fill="${IC.y}"/><rect x="${w * 0.29 + 168}" width="18" height="34" fill="${IC.k}"/>`;
+  function paintIdent() {
+    const n = String(st.records.length).padStart(3, "0"), lab = t("recsL"), T = `font-family:'Archivo';font-weight:900;font-stretch:62%`, M = `font-family:'Space Mono';font-weight:700`, J = `font-family:'Noto Sans JP';font-weight:700`;
+    const sq = `<svg class="sq" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="${IC.o}"/>${stripe(1024)}${markSvg(false)}${bars(470, 812, 716, 92, IC.k)}
+      <text x="470" y="842" style="${M}" font-size="22" letter-spacing="4" fill="${IC.k}">PSL·SEL—01</text><text x="884" y="200" style="${J}" font-size="64" fill="${IC.c}" writing-mode="tb" letter-spacing="6">セレクター</text>
+      <text x="200" y="905" style="${M}" font-size="26" letter-spacing="9" fill="${IC.k}">POLARIS / SELECTOR</text><text x="934" y="912" text-anchor="end" style="${T}" font-size="${n.length > 3 ? 64 : 80}" fill="${IC.c}">${n}</text><text x="934" y="950" text-anchor="end" style="${M}" font-size="20" letter-spacing="5" fill="${IC.k}">${lab}</text></svg>`;
+    const wide = `<svg class="wide" viewBox="0 0 1024 300"><rect width="1024" height="300" fill="${IC.o}"/>${stripe(1024)}<g transform="translate(-30 -14) scale(.37)">${markSvg(false)}</g>
+      ${bars(310, 610, 150, 70, IC.k)}<text x="310" y="250" style="${M}" font-size="20" letter-spacing="4" fill="${IC.k}">PSL·SEL—01 / POLARIS</text><text x="668" y="66" style="${J}" font-size="38" fill="${IC.c}" writing-mode="tb" letter-spacing="2">セレクター</text>
+      <text x="990" y="225" text-anchor="end" style="${T}" font-size="140" fill="${IC.c}">${n}</text><text x="990" y="262" text-anchor="end" style="${M}" font-size="20" letter-spacing="5" fill="${IC.k}">${lab}</text></svg>`;
+    const id = $("#ident"); if (id) id.innerHTML = sq + wide;
+    const em = $("#emark"); if (em && !em.firstChild) em.innerHTML = `<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="${IC.o}"/>${stripe(1024)}<g transform="translate(512 512) scale(1.08) translate(-472 -512)">${markSvg(true)}</g></svg>`;
+    const fm = $("#fmark"); if (fm && !fm.firstChild) fm.innerHTML = `<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="${IC.o}"/>${stripe(1024)}<g transform="translate(512 512) scale(1.08) translate(-472 -512)">${markSvg(false)}</g></svg>`;
+  }
+  // section heads carry their catalogue code, like the sleeve
+  $$(".sh").forEach((h) => { const n = $(".n", h); if (n && !$(".code", h)) $(".jp", h)?.insertAdjacentHTML("afterend", `<span class="code">PSL·SEL—${n.textContent.trim()}</span>`); });
   // ------------------------------------------------------------ crate
   const coverHtml = (r, cls = "cover") => `<div class="${cls}">${r.cover ? `<img src="${esc(r.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${r.cover ? "" : `<div class="lbl">${esc(r.title || "")}</div>`}</div>`;
   const recTags = (r) => {
@@ -227,6 +248,7 @@
     return `${bpms.length ? `<span class="tag b">${Math.round(Math.min(...bpms))}${Math.max(...bpms) - Math.min(...bpms) > 1 ? "–" + Math.round(Math.max(...bpms)) : ""}</span>` : ""}${keys.map((k) => `<span class="tag k">${k}</span>`).join("")}${(r.tracks || []).some((x) => x.fire) ? `<span class="tag f">✦</span>` : ""}`;
   };
   function renderCrate() {
+    paintIdent();
     const f = ($("#filter").value || "").toLowerCase(), sort = $("#sort").value;
     let list = st.records.filter((r) => !f || [r.artist, r.title, r.label, r.genre, ...(r.tracks || []).flatMap((x) => [x.title, x.key, x.bpm && Math.round(x.bpm)])].join(" ").toLowerCase().includes(f));
     list = list.sort(sort === "artist" ? (a, b) => (a.artist || "").localeCompare(b.artist || "") : sort === "bpm" ? (a, b) => avgBpm(a) - avgBpm(b) : (a, b) => (b.added || 0) - (a.added || 0));

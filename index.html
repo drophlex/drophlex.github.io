@@ -309,7 +309,7 @@ html[data-theme=night] img,html[data-theme=night] video,html[data-theme=night] i
 html[data-theme=night] .nightBtn .sun{display:block}html[data-theme=night] .nightBtn .moon{display:none}
 @media (max-width:1100px) and (min-width:821px){.nightBtn{margin-left:8px}}
 </style>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("psl-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("psl-theme")||"day"}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#servicios">Saltar al contenido</a>
