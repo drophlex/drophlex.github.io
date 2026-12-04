@@ -1,0 +1,18 @@
+{
+  "_nota": "Contenido editorial de Greko Vidente. Nada se publica hasta que «aprobado» sea true y Greko haya revisado el texto o el audio. No escribir citas, consejos ni recomendaciones atribuidas a él sin su aprobación.",
+  "cartaSemana": {
+    "aprobado": false,
+    "semana": "",
+    "carta": null,
+    "titulo": "",
+    "texto": "",
+    "audio": "",
+    "transcripcion": ""
+  },
+  "bienvenida": {
+    "aprobado": false,
+    "audio": "",
+    "subtitulos": "",
+    "transcripcion": ""
+  }
+}

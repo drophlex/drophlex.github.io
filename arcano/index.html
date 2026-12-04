@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0705">
+<title>Arcano Cero · Tarot con Greko Vidente</title>
+<meta name="description" content="Tu carta del día, consultas de tarot que responden a tu pregunta y un diario para volver a tus cartas. Presentado por Greko Vidente, con ambientes sonoros de DFD.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/arcano.css">
+</head>
+<body class="cos">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="s-b" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3v34"/><path d="M20 11q-8-1-10-8M20 11q8-1 10-8M20 20q-9-1-11-9M20 20q9-1 11-9M20 29q-7 0-9-6M20 29q7 0 9-6"/></g></symbol>
+ <symbol id="s-c" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h28q0 15-14 17Q6 23 6 8z"/><path d="M20 25v9M12 35h16"/><path d="M9 14h22"/></g></symbol>
+ <symbol id="s-e" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 2l4 6v21h-8V8z"/><path d="M10 29h20"/><path d="M20 29v8"/><path d="M17 37h6"/></g></symbol>
+ <symbol id="s-o" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16"/><path d="M20 6l8.2 25.2L6.8 15.6h26.4L11.8 31.2z"/></g></symbol>
+</defs></svg>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+  <header class="top"><span class="brand" role="button" tabindex="-1"><b>ARCANO</b><i class="tsep"> // </i><i class="csep"> ✦ </i>CERO</span><span id="topr"></span></header>
+  <div id="view" aria-live="polite"></div>
+</main>
+<div class="player" id="player" role="region" aria-label="Reproductor de ambientes"></div>
+<nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+<div class="sheet" id="sheet"></div>
+<noscript><p style="padding:20px">Arcano Cero necesita JavaScript.</p></noscript>
+<script src="js/metrics.js"></script>
+<script src="bridge.js"></script>
+<script src="js/ambientes.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/core.js"></script>
+<script src="js/proto.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
