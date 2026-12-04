@@ -256,7 +256,7 @@ function readingHTML2(R){
   h+=`<div id="clbox"></div><div class="card center"><h3>¿Te quedó una duda?</h3><p>Saca una carta extra que aclare la respuesta.</p><button class="btn alt" id="clar" type="button">Sacar carta de aclaración</button></div>`;
   h+=`<div id="savebox"></div>`;
   h+=`<div class="acts"><button class="btn" id="again" type="button">Otra tirada, misma pregunta</button><button class="btn alt" id="pic" type="button">Compartir</button><button class="btn alt" id="copy" type="button">Copiar lectura</button><button class="btn alt" id="newq" type="button">Nueva consulta</button></div><p class="fine" id="cpmsg" role="status"></p>`;
-  h+=`<div class="card"><div class="gk-hero">${gkAv(56)}<div><h3 style="margin:0">¿Quieres una lectura personal?</h3><p>Greko Vidente puede mirar tu caso contigo, por videollamada o mensajes.</p></div></div><div class="row" style="margin-top:10px"><a class="btn wa" href="#/consulta-greko">${WA_ICO}<span>Consulta con Greko</span></a></div></div>`;
+  h+=`<div class="card"><div class="gk-hero">${gkAv(56)}<div><h3 style="margin:0">¿Quieres una lectura personal?</h3><p>Pide una cita con Greko Vidente por videollamada o mensajes. Él te informa costo y disponibilidad.</p></div></div><div class="row" style="margin-top:10px"><a class="btn wa" href="#/consulta-greko">${WA_ICO}<span>Pedir cita con Greko</span></a></div></div>`;
   if(!plusActive()&&(ld("arc_cnt")||0)>=1)h+=`<button type="button" class="plusban" id="plusban"><b>✦ Arcano Cero Plus</b><span>Tiradas profundas, seguimiento guiado, cierre semanal y los siete ambientes completos.</span></button>`;
   return h}
 function showReading(R,fresh){
@@ -402,7 +402,7 @@ function cierreSemanal(el){
 /* ================= EXPLORAR ================= */
 function explorarView(){
   setNav("explorar");
-  const T=[["ambientes","Ambientes de DFD","Siete paisajes sonoros con temporizador"],["greko","Greko Vidente","La voz detrás de Arcano Cero"],["consulta-greko","Consulta con Greko","Videollamada o mensajes, directo con él"],["biblioteca","Las 78 cartas","Significados derechos e invertidos"],["horoscopo","Horóscopo semanal","Una carta para tu signo cada lunes"],["mazo","Mazo en desarrollo","La Luna, La Estrella, La Torre y el reverso"],["plus","Arcano Cero Plus","Tiradas profundas y seguimiento"],["ajustes","Ajustes","Tema, avisos, privacidad y créditos"]];
+  const T=[["ambientes","Ambientes de DFD","Siete paisajes sonoros con temporizador"],["greko","Greko Vidente","La voz detrás de Arcano Cero"],["consulta-greko","Cita con Greko","Videollamada o mensajes, directo con él"],["biblioteca","Las 78 cartas","Significados derechos e invertidos"],["horoscopo","Horóscopo semanal","Una carta para tu signo cada lunes"],["mazo","Mazo en desarrollo","La Luna, La Estrella, La Torre y el reverso"],["plus","Arcano Cero Plus","Tiradas profundas y seguimiento"],["ajustes","Ajustes","Tema, avisos, privacidad y créditos"]];
   view.innerHTML=`<h1 class="center">Explorar</h1>${webPrep()}<div class="grid2">${T.map(([k,t,d])=>`<button type="button" class="de" data-x="${k}" style="padding:16px"><span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>
   ${NATIVE?"":`<p class="center" style="margin-top:20px"><a class="btn alt" href="../frecuencias/">Guía de frecuencias con fuentes</a></p>`}`;
   view.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>go(b.dataset.x));
@@ -475,89 +475,34 @@ function horoView(){
 function grekoView(){
   setNav("explorar");const G=GREKO||{},bv=G.bienvenida||{};
   view.innerHTML=`<p><button class="lnk" id="bk" type="button">← Explorar</button></p>
-  <figure class="gk-portrait"><img src="img/greko-retrato.jpg" alt="Greko Vidente" width="640" height="800" decoding="async"><figcaption><span class="kick">La figura de Arcano Cero</span><h2>Greko Vidente</h2><p>Arcano Cero es un ritual de tarot en español presentado por Greko Vidente.</p><div class="row"><a class="btn wa" href="#/consulta-greko">${WA_ICO}<span>Agendar con Greko</span></a>${extLink(GREKO_FB,"Facebook")}</div></figcaption></figure>
+  <figure class="gk-portrait"><img src="img/greko-retrato.jpg" alt="Greko Vidente" width="640" height="800" decoding="async"><figcaption><span class="kick">La figura de Arcano Cero</span><h2>Greko Vidente</h2><p>Arcano Cero es un ritual de tarot en español presentado por Greko Vidente.</p><div class="row"><a class="btn wa" href="#/consulta-greko">${WA_ICO}<span>Pedir cita con Greko</span></a>${extLink(GREKO_FB,"Facebook")}</div></figcaption></figure>
   ${bv.aprobado&&bv.audio?`<div class="card"><h3>Bienvenida de Greko Vidente</h3><audio controls preload="none" src="${esc(bv.audio)}" style="width:100%">${bv.subtitulos?`<track kind="captions" srclang="es" label="Español" src="${esc(bv.subtitulos)}" default>`:""}</audio>${bv.transcripcion?`<details><summary>Leer la transcripción</summary><div class="transcript">${esc(bv.transcripcion)}</div></details>`:""}</div>`:""}
   ${grekoWeekHTML(G.cartaSemana).replace(/<div class="row"><button class="btn alt sm" type="button" id="gkm">[^<]*<\/button><\/div>/,"")}
-  <div class="card gk-lp"><img class="gk-photo" src="img/greko-cartas.jpg" alt="Greko Vidente con su tarot" width="540" height="675" loading="lazy" decoding="async"><div><h3>Consulta personal</h3><p>Por videollamada o por mensajes, directo con Greko Vidente. Escríbele por WhatsApp y acuerden día, hora y precio.</p><div class="row"><button class="btn wa" id="gkbuy" type="button">${WA_ICO}<span>Agendar mi consulta</span></button>${LAST?`<button class="btn alt" id="gkcopy" type="button">Copiar mi última lectura</button>`:""}</div><p class="fine" id="gkmsg" role="status"></p></div></div>${makerLine()}`;
+  <div class="card gk-lp"><img class="gk-photo" src="img/greko-cartas.jpg" alt="Greko Vidente con su tarot" width="540" height="675" loading="lazy" decoding="async"><div><h3>Consulta personal</h3><p>Pide una cita con Greko Vidente por WhatsApp: él te informa el costo y su disponibilidad, por videollamada o por mensajes.</p><div class="row"><button class="btn wa" id="gkbuy" type="button">${WA_ICO}<span>Pedir mi cita</span></button>${LAST?`<button class="btn alt" id="gkcopy" type="button">Copiar mi última lectura</button>`:""}</div><p class="fine" id="gkmsg" role="status"></p></div></div>${makerLine()}`;
   $("#bk").onclick=()=>go("explorar");
   const gb=$("#gkbuy");if(gb)gb.onclick=()=>go("consulta-greko");
   const c=$("#gkcopy");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(plainText(LAST));$("#gkmsg").textContent="Lectura copiada: pégala en tu WhatsApp a Greko."}catch(e){$("#gkmsg").textContent="No se pudo copiar automáticamente."}};
 }
-/* ---------- PENDIENTE: apartar la consulta con pago anticipado (PayPal, solo web). Desactivado: hoy Greko fija el precio por WhatsApp. ---------- */
-const GK_RESERVA=false;
-const GK_PAY="https://paypal.me/ramongomezramirez/";      // se agrega el monto: 199MXN
-const GK_MAIL="hola@polarissoundlab.com";
-const GK_PLANS=[
-  {id:"escrita",t:"Una pregunta",p:199,d:"Greko Vidente lee tu tirada y te responde por escrito.",e:"Respuesta escrita · hasta 48 h"},
-  {id:"voz",t:"Lectura en voz",p:299,d:"Tu pregunta con una nota de voz de Greko Vidente explicando cada carta.",e:"Nota de voz + resumen escrito · hasta 48 h",top:true},
-  {id:"profunda",t:"Lectura profunda",p:499,d:"Hasta tres preguntas sobre un mismo tema, con tirada completa y seguimiento a los 7 días.",e:"Voz + escrito + seguimiento · hasta 72 h"}
-];
-function gkCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return "AC-"+s}
-function consultaPagoView(){
-  setNav("explorar");
-  if(NATIVE||!GK_RESERVA){location.hash="#/consulta-greko";return}
-  const pf=ld("arc_gkform")||{},sel=pf.plan||"voz";
-  view.innerHTML=`<p><button class="lnk" id="bk" type="button">← Greko Vidente</button></p>
-  <div class="card gk-sale"><div class="gk-hero">${gkAv()}<div><span class="kick">Consulta personal</span><h2>Greko Vidente mira tu caso</h2><p>Una lectura hecha por él, no por la app: tu pregunta, tus cartas y su voz.</p></div></div></div>
-  <div class="gk-plans" role="radiogroup" aria-label="Elige tu consulta">${GK_PLANS.map(p=>`<button type="button" role="radio" class="gk-plan${p.id===sel?" act":""}" data-p="${p.id}" aria-checked="${p.id===sel}">${p.top?'<i class="gk-badge">La más pedida</i>':""}<b>${p.t}</b><span class="gk-price">$${p.p}<small> MXN</small></span><span class="gk-d">${p.d}</span><small class="gk-e">${p.e}</small></button>`).join("")}</div>
-  <form class="card" id="gkf" novalidate>
-   <label class="fld"><span>Tu pregunta para Greko</span><textarea id="gq" maxlength="600" required placeholder="Ej. ¿Qué necesito saber de mi relación este mes?">${esc(pf.q||"")}</textarea><small>Una pregunta clara da una lectura más precisa.</small></label>
-   <label class="fld"><span>Contexto (opcional)</span><textarea id="gc" maxlength="800" placeholder="Lo que Greko debería saber">${esc(pf.c||"")}</textarea></label>
-   <div class="row2"><label class="fld"><span>Tu nombre</span><input id="gn" maxlength="40" value="${esc(pf.n||"")}" placeholder="Como quieres que te llame"></label>
-   <label class="fld"><span>Correo para tu respuesta</span><input id="ge" type="email" maxlength="80" value="${esc(pf.e||"")}" placeholder="tu@correo.com" required></label></div>
-   ${LAST?`<label class="chk"><input type="checkbox" id="gl" checked> Incluir mi última lectura de Arcano Cero</label>`:""}
-   <label class="chk"><input type="checkbox" id="ga" required> Soy mayor de 18 años y entiendo que el tarot es orientación y entretenimiento, no sustituye ayuda médica, legal ni financiera.</label>
-   <p class="fine" id="gerr" role="alert"></p>
-   <button class="btn" id="gpay" type="submit">Pagar y reservar mi lectura</button>
-   <p class="fine center">Pago seguro con PayPal (tarjeta o saldo). Si Greko no puede responder tu caso, te devolvemos el 100%.</p>
-  </form>
-  <div class="card" id="gstep" hidden></div>`;
-  $("#bk").onclick=()=>go("greko");
-  let plan=sel;
-  view.querySelectorAll(".gk-plan").forEach(b=>b.onclick=()=>{plan=b.dataset.p;view.querySelectorAll(".gk-plan").forEach(x=>{const on=x===b;x.classList.toggle("act",on);x.setAttribute("aria-checked",on)})});
-  $("#gkf").onsubmit=e=>{
-    e.preventDefault();
-    const q=$("#gq").value.trim(),c=$("#gc").value.trim(),n=$("#gn").value.trim(),em=$("#ge").value.trim(),er=$("#gerr");
-    if(q.length<8){er.textContent="Escribe tu pregunta para Greko.";$("#gq").focus();return}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent="Revisa tu correo: ahí llegará tu respuesta.";$("#ge").focus();return}
-    if(!$("#ga").checked){er.textContent="Confirma la casilla para continuar.";return}
-    er.textContent="";sv("arc_gkform",{plan,q,c,n,e:em});
-    const P=GK_PLANS.find(x=>x.id===plan),code=gkCode(),inc=$("#gl")&&$("#gl").checked&&LAST;
-    const body=`Folio: ${code}\nConsulta: ${P.t} ($${P.p} MXN)\nNombre: ${n||"—"}\nCorreo: ${em}\n\nPregunta:\n${q}\n\nContexto:\n${c||"—"}${inc?"\n\nÚltima lectura en Arcano Cero:\n"+plainText(LAST):""}\n\nYa pagué por PayPal con la nota ${code}.`;
-    const mail=`mailto:${GK_MAIL}?subject=${encodeURIComponent("Consulta con Greko Vidente · "+code)}&body=${encodeURIComponent(body)}`;
-    MET.track("consulta_greko_pago",{plan});
-    window.open(GK_PAY+P.p+"MXN","_blank","noopener");
-    $("#gkf").hidden=true;const s=$("#gstep");s.hidden=false;
-    s.innerHTML=`<span class="kick">Paso 2 de 2 · Folio ${code}</span><h3>Envía tu consulta a Greko</h3>
-     <ol class="gk-steps"><li>Se abrió PayPal en otra pestaña: paga <b>$${P.p} MXN</b> y escribe <b>${code}</b> en la nota.</li><li>Vuelve aquí y toca <b>Enviar por WhatsApp</b> (o por correo). Tu mensaje ya va escrito con todo.</li><li>Greko Vidente te responde por WhatsApp o a <b>${esc(em)}</b>. Respuesta en ${esc((P.e.split("·").pop()||"").trim())}.</li></ol>
-     <div class="row">${waBtn("Enviar por WhatsApp",body,"btn wa")}<a class="btn alt" id="gsend" href="${esc(mail)}">Enviar por correo</a><a class="btn alt" href="${esc(GK_PAY+P.p+"MXN")}" target="_blank" rel="noopener noreferrer">Abrir PayPal otra vez</a></div>
-     <p class="fine">¿No se abrió tu correo? Copia el texto y mándalo a ${GK_MAIL}.</p><button class="lnk" id="gcp" type="button">Copiar mi consulta</button> <span class="fine" id="gcpm" role="status"></span>`;
-    $("#gsend").onclick=()=>MET.track("consulta_greko_enviada",{plan});
-    $("#gcp").onclick=async()=>{try{await navigator.clipboard.writeText(body);$("#gcpm").textContent="Copiada."}catch(x){$("#gcpm").textContent="No se pudo copiar."}};
-    s.scrollIntoView({behavior:"smooth"});
-  };
-}
-
 /* ---------- Consulta con Greko Vidente: contacto directo por WhatsApp para acordar videollamada o mensajes ---------- */
 function consultaGrekoView(){
   setNav("explorar");
   const pf=ld("arc_gkform")||{};let modo=pf.m||"video";
   view.innerHTML=`<p><button class="lnk" id="bk" type="button">← Greko Vidente</button></p>
-  <figure class="gk-portrait gk-portrait-s"><img src="img/greko-cartas.jpg" alt="Greko Vidente con su tarot" width="540" height="675" decoding="async"><figcaption><span class="kick">Consulta personal</span><h2>Tu momento con Greko</h2><p>Una consulta directa con él, a tu ritmo. Escríbele por WhatsApp y acuerden juntos el día, la hora y la forma.</p></figcaption></figure>
+  <figure class="gk-portrait gk-portrait-s"><img src="img/greko-cartas.jpg" alt="Greko Vidente con su tarot" width="540" height="675" decoding="async"><figcaption><span class="kick">Consulta personal</span><h2>Pide tu cita con Greko</h2><p>Una consulta directa con él. Escríbele por WhatsApp: Greko te informa el costo y su disponibilidad.</p></figcaption></figure>
   <div class="gk-ways">
    <div class="card gk-way"><b>Videollamada</b><p>Frente a frente: Greko abre las cartas contigo y responde en el momento.</p></div>
    <div class="card gk-way"><b>Mensajes</b><p>Por escrito, a tu tiempo, sin salir de WhatsApp.</p></div>
-   <div class="card gk-way"><b>Precio y horario</b><p>Greko te los da directamente al conversar, según tu caso.</p></div>
+   <div class="card gk-way"><b>Costo y disponibilidad</b><p>Greko te los informa personalmente cuando pides tu cita.</p></div>
   </div>
   <form class="card" id="gkf" novalidate>
-   <h3 style="margin-top:0">Prepara tu mensaje</h3>
+   <h3 style="margin-top:0">Prepara tu mensaje para Greko</h3>
    <div class="seg" role="radiogroup" aria-label="Cómo prefieres tu consulta">${[["video","Videollamada"],["texto","Mensajes"]].map(([k,t])=>`<button type="button" role="radio" class="seg-b${k===modo?" act":""}" data-m="${k}" aria-checked="${k===modo}">${t}</button>`).join("")}</div>
    <label class="fld"><span>Tu nombre</span><input id="gn" maxlength="40" value="${esc(pf.n||"")}" placeholder="Como quieres que te llame"></label>
    <label class="fld"><span>¿Sobre qué quieres consultar? (opcional)</span><textarea id="gq" maxlength="400" placeholder="Ej. Mi relación, un cambio de trabajo…">${esc(pf.q||"")}</textarea><small>Basta con una idea; los detalles se los cuentas a él.</small></label>
    ${LAST?`<label class="chk"><input type="checkbox" id="gl"> Compartir mi última lectura de Arcano Cero</label>`:""}
    <label class="chk"><input type="checkbox" id="ga"> Soy mayor de 18 años y entiendo que el tarot es orientación, no sustituye ayuda médica, legal ni financiera.</label>
    <p class="fine" id="gerr" role="alert"></p>
-   <a class="btn wa gk-go" id="gwa" href="#" target="_blank" rel="noopener noreferrer">${WA_ICO}<span>Escribir a Greko por WhatsApp</span></a>
+   <a class="btn wa gk-go" id="gwa" href="#" target="_blank" rel="noopener noreferrer">${WA_ICO}<span>Pedir mi cita por WhatsApp</span></a>
    <p class="fine center">Se abre WhatsApp con tu mensaje listo. Nada se envía hasta que tú lo mandes.</p>
   </form>`;
   $("#bk").onclick=()=>go("greko");
@@ -567,7 +512,7 @@ function consultaGrekoView(){
     if(!$("#ga").checked){e.preventDefault();er.textContent="Confirma la casilla para continuar.";return}
     er.textContent="";sv("arc_gkform",{m:modo,n,q});
     const inc=$("#gl")&&$("#gl").checked&&LAST;
-    const msg=`Hola Greko, ${n?"soy "+n+" y ":""}vengo de Arcano Cero. Me gustaría una consulta contigo por ${modo==="video"?"videollamada":"mensajes"}.${q?"\n\nQuiero consultar sobre: "+q:""}${inc?"\n\nMi última lectura en Arcano Cero:\n"+plainText(LAST):""}\n\n¿Qué días tienes disponibles y cuál sería el precio?`;
+    const msg=`Hola Greko, ${n?"soy "+n+" y ":""}vengo de Arcano Cero. Me gustaría pedir una cita contigo por ${modo==="video"?"videollamada":"mensajes"}.${q?"\n\nQuiero consultar sobre: "+q:""}${inc?"\n\nMi última lectura en Arcano Cero:\n"+plainText(LAST):""}\n\n¿Qué disponibilidad tienes y cuál es el costo?`;
     e.currentTarget.href=waLink(msg);MET.track("consulta_greko_whatsapp",{modo});
   };
 }
