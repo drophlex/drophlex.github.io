@@ -65,7 +65,9 @@ try:
     sha1 = x.fingerprint(hashes.SHA1()).hex().upper()
     p12 = os.path.join(TMP, "ci.p12")
     open(p12, "wb").write(pkcs12.serialize_key_and_certificates(
-        b"ci", key, x, None, serialization.BestAvailableEncryption(b"ci")))
+        b"ci", key, x, None, serialization.PrivateFormat.PKCS12.encryption_builder()
+        .kdf_rounds(2048).key_cert_algorithm(pkcs12.PBES.PBESv1SHA1And3KeyTripleDESCBC)
+        .hmac_hash(hashes.SHA1()).build(b"ci")))
 
     run("security", "create-keychain", "-p", "ci", keychain)
     run("security", "set-keychain-settings", "-lut", "3600", keychain)
