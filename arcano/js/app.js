@@ -1,7 +1,7 @@
 /* Arcano Cero v6 · interfaz: Hoy, Consultar, Diario y Explorar.
    Usa el núcleo (core.js), el instrumento de DFD (audio.js), el prototipo del mazo (proto.js) y la medición (metrics.js). */
 "use strict";
-const VERSION="6.3.0";
+const VERSION="6.4.0";
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const CFG={
   web:"https://polarissoundlab.com/arcano/",         // dirección pública de la web (guía de frecuencias)
@@ -548,23 +548,24 @@ function settingsView(){
 /* ================= PLUS ================= */
 async function plusScreen(){
   setNav("explorar");const has=!!(window.ArcanoIAP&&window.ArcanoIAP.offerings);
-  view.innerHTML=`<p><button class="lnk" id="bk" type="button">← Volver</button></p><p class="orn center" aria-hidden="true">✦ ✦ ✦</p><h1 class="center">Arcano Cero Plus</h1><p class="sub center">Para quien vuelve a sus cartas.</p>
+  view.innerHTML=`<p><button class="lnk" id="bk" type="button">← Volver</button></p><p class="orn center" aria-hidden="true">✦ ✦ ✦</p><h1 class="center">Arcano Cero Plus</h1><p class="sub center">La versión completa, para quien vuelve a sus cartas.</p>
   <div class="card"><table class="cmp"><thead><tr><th></th><th>Gratis</th><th>Plus</th></tr></thead><tbody>${[["Carta del día y tiradas de 3 a 7 cartas","✓","✓"],["Primera consulta completa, con cualquier tirada","✓","✓"],["Cruz Celta, Árbol de la Vida, 12 Casas y Tu Año","—","✓"],["Diario y notas propias","✓","✓"],["Seguimiento guiado a los 3, 7 y 30 días","—","✓"],["Cierre semanal","—","✓"],["Ambientes de DFD completos","2","7"],["Horóscopo semanal completo","Amor","✓"],["Anuncios","Ninguno durante la beta","Nunca"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="y">${r[2]}</td></tr>`).join("")}</tbody></table></div>
   <div id="pbuy">${plusActive()?`<div class="card center"><h3>Ya eres Plus</h3><p>Gracias por apoyar Arcano Cero.</p></div>`:""}</div>
   <p class="fine center" id="pmsg" role="status"></p>
-  <p class="fine center">La suscripción se renueva sola hasta que la canceles en la tienda. <button class="lnk" id="prest" type="button">Restaurar compras</button>${has?` · <button class="lnk" id="pman" type="button">Gestionar suscripción</button>`:""}</p>`;
+  <p class="fine center">Mensual y anual se renuevan solas hasta que las canceles en la tienda; el pago de por vida es único. <button class="lnk" id="prest" type="button">Restaurar compras</button>${has?` · <button class="lnk" id="pman" type="button">Gestionar suscripción</button>`:""}</p>`;
   $("#bk").onclick=()=>history.length>1?history.back():go("hoy");
   const m=$("#pmsg"),box=$("#pbuy");
   if(!plusActive()){
     if(has){box.innerHTML=`<div class="card center"><p class="fine">Cargando precios de la tienda…</p></div>`;
       try{const o=await ArcanoIAP.offerings();
-        box.innerHTML=o&&o.length?`<div class="plans" role="radiogroup" aria-label="Plan">${o.map((p,i)=>`<button type="button" role="radio" class="plan${i?"":" act"}" data-p="${esc(p.id)}" aria-checked="${!i}">${p.trial?`<em>${esc(p.trial)}</em>`:""}<b>${esc(p.title)}</b><span>${esc(p.price)}</span><small>${esc(p.note||"")}</small></button>`).join("")}</div><button class="btn" id="pgo" type="button">${o[0].trial?"Empezar la prueba gratis":"Hacerme Plus"}</button>`:`<div class="card center"><p>Los planes todavía no están disponibles en la tienda.</p></div>`;
-        let sel=o&&o[0]&&o[0].id;box.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{sel=b.dataset.p;box.querySelectorAll(".plan").forEach(x=>{x.classList.toggle("act",x===b);x.setAttribute("aria-checked",x===b)});const p=o.find(x=>x.id===sel);$("#pgo").textContent=p&&p.trial?"Empezar la prueba gratis":"Hacerme Plus"});
+        const lbl=p=>p&&p.trial?"Empezar mis "+p.trial:p&&p.kind==="vida"?"Comprar de por vida":"Liberar la versión completa";
+        box.innerHTML=o&&o.length?`<div class="plans" role="radiogroup" aria-label="Plan">${o.map((p,i)=>`<button type="button" role="radio" class="plan${p.top?" best":""}${i?"":" act"}" data-p="${esc(p.id)}" aria-checked="${!i}">${p.top?`<i class="plan-badge">La más elegida</i>`:""}${p.trial?`<em>${esc(p.trial)}</em>`:""}<b>${esc(p.title)}</b><span>${esc(p.price)}</span>${p.save?`<strong class="plan-save">${esc(p.save)}</strong>`:""}<small>${esc(p.note||"")}</small></button>`).join("")}</div><button class="btn" id="pgo" type="button">${lbl(o[0])}</button>`:`<div class="card center"><p>Los planes todavía no están disponibles en la tienda.</p></div>`;
+        let sel=o&&o[0]&&o[0].id;box.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{sel=b.dataset.p;box.querySelectorAll(".plan").forEach(x=>{x.classList.toggle("act",x===b);x.setAttribute("aria-checked",x===b)});const p=o.find(x=>x.id===sel);$("#pgo").textContent=lbl(p)});
         const g=$("#pgo");if(g)g.onclick=async()=>{g.disabled=true;m.textContent="Abriendo la tienda…";try{const r=await ArcanoIAP.buy(sel);if(r&&r.plus){paintTop();plusScreen()}else m.textContent=r&&r.cancelled?"Compra cancelada. No se cobró nada.":"La compra no se completó."}catch(e){m.textContent="No se pudo completar la compra."}g.disabled=false};
       }catch(e){box.innerHTML=`<div class="card center"><p>No se pudieron cargar los precios. Revisa tu conexión e inténtalo de nuevo.</p></div>`}}
     else{box.innerHTML=`<div class="card center"><p>Plus se activa dentro de la app para iPhone y Android, con el precio de tu país y la prueba gratis cuando aplique.</p>${CFG.demo?`<button class="btn alt" id="pdemo" type="button">Simular Plus (solo revisión)</button>`:""}</div>`;const d=$("#pdemo");if(d)d.onclick=()=>{try{localStorage.setItem("arc_plus","1")}catch(e){}paintTop();plusScreen()}}
   }
-  $("#prest").onclick=async()=>{if(!(window.ArcanoIAP&&ArcanoIAP.restore)){m.textContent="Restaurar compras funciona en la app instalada.";return}try{const r=await ArcanoIAP.restore();if(r==="plus"){paintTop();plusScreen()}else m.textContent="No se encontró una suscripción activa."}catch(e){m.textContent="No se pudo restaurar."}};
+  $("#prest").onclick=async()=>{if(!(window.ArcanoIAP&&ArcanoIAP.restore)){m.textContent="Restaurar compras funciona en la app instalada.";return}try{const r=await ArcanoIAP.restore();if(r==="plus"){paintTop();plusScreen()}else m.textContent="No se encontró una compra activa."}catch(e){m.textContent="No se pudo restaurar."}};
   const pm=$("#pman");if(pm)pm.onclick=async()=>{try{const u=await ArcanoIAP.manageURL();if(u)window.open(u,"_blank");else m.textContent="Gestiona tu suscripción desde la tienda de tu teléfono."}catch(e){m.textContent="Gestiona tu suscripción desde la tienda de tu teléfono."}};
 }
 

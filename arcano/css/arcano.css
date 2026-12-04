@@ -196,3 +196,9 @@ a.btn{text-decoration:none}.gk-portrait .row{gap:10px}
 .maker a:hover .mk-a,.maker a:focus-visible .mk-a{opacity:0;transform:translateY(-6px)}
 .maker a:hover .mk-b,.maker a:focus-visible .mk-b{opacity:1;transform:none}
 @media(max-width:480px){.maker a{letter-spacing:.1em;font-size:10px}}
+/* versión completa: anual destacada arriba, mensual y de por vida debajo */
+.plans .plan.best{grid-column:1/-1;padding-top:24px}
+.plan-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:3px 12px;border-radius:99px;background:var(--g);color:var(--bg);font-weight:700;white-space:nowrap}
+.plan.best em{position:static;transform:none;background:none;color:var(--g);padding:0;font-size:12px}
+.plan-save{font-size:12px;letter-spacing:.08em;color:var(--bg);background:rgba(var(--rgb),.85);padding:2px 8px;border-radius:99px}
+.plan.best b{font-size:22px}

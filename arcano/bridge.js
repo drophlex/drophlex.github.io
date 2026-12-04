@@ -48,23 +48,27 @@
     offerings: async function () {
       await ready; if (!configured) throw new Error("RevenueCat sin configurar");
       var off = await P.Purchases.getOfferings(), cur = off && off.current; if (!cur) return [];
-      var pk = [cur.annual, cur.monthly].filter(Boolean), elig = {};
+      var pk = [cur.annual, cur.monthly, cur.lifetime].filter(Boolean), elig = {};
       try {
-        var ids = pk.map(function (p) { return p.product.identifier; });
+        var ids = pk.filter(function (p) { return p.packageType !== "LIFETIME"; }).map(function (p) { return p.product.identifier; });
         var r = await P.Purchases.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: ids });
         Object.keys(r || {}).forEach(function (k) { elig[k] = r[k] && r[k].status === 1; }); // 1 = ELIGIBLE
       } catch (x) {}
+      var mo = cur.monthly && cur.monthly.product && cur.monthly.product.price;
       return pk.map(function (p) {
         var pr = p.product; cache[p.identifier] = p;
+        if (p.packageType === "LIFETIME") return { id: p.identifier, kind: "vida", title: "De por vida", price: pr.priceString, trial: "", note: "Un solo pago. Tuyo para siempre, sin renovaciones." };
+        var an = p.packageType === "ANNUAL";
         var tr = (ios ? elig[pr.identifier] : true) ? trialLabel(pr.introPrice || (pr.defaultOption && pr.defaultOption.freePhase && { price: 0, periodUnit: "DAY", periodNumberOfUnits: Math.round((pr.defaultOption.freePhase.billingPeriod.value || 0)) })) : "";
-        return { id: p.identifier, title: p.packageType === "ANNUAL" ? "Anual" : "Mensual", price: pr.priceString + " " + periodLabel(pr.subscriptionPeriod), trial: tr, note: tr ? "Luego " + pr.priceString + " " + periodLabel(pr.subscriptionPeriod) + ". Cancela antes y no pagas." : "Cancela cuando quieras desde la tienda." };
+        var save = an && mo && pr.price ? Math.round((1 - pr.price / (mo * 12)) * 100) : 0;
+        return { id: p.identifier, kind: an ? "anual" : "mensual", top: an, save: save > 0 ? "Ahorra " + save + "%" : "", title: an ? "Anual" : "Mensual", price: pr.priceString + " " + periodLabel(pr.subscriptionPeriod), trial: tr, note: tr ? "Luego " + pr.priceString + " " + periodLabel(pr.subscriptionPeriod) + ". Cancela antes y no pagas." : "Cancela cuando quieras desde la tienda." };
       });
     },
     buy: async function (pkgId) {
       await ready; var p = cache[pkgId]; if (!p) throw new Error("Paquete no encontrado");
       try {
         var r = await P.Purchases.purchasePackage({ aPackage: p }), e = apply(r.customerInfo);
-        if (e) M.track(e.periodType === "TRIAL" ? "prueba_iniciada" : "compra_confirmada", { plan: p.packageType === "ANNUAL" ? "anual" : "mensual", sandbox: !!e.isSandbox });
+        if (e) M.track(e.periodType === "TRIAL" ? "prueba_iniciada" : "compra_confirmada", { plan: p.packageType === "ANNUAL" ? "anual" : p.packageType === "LIFETIME" ? "vida" : "mensual", sandbox: !!e.isSandbox });
         return { plus: !!e };
       } catch (x) { if (x && (x.userCancelled || x.code === "1" || x.code === 1)) return { cancelled: true }; throw x; }
     },
