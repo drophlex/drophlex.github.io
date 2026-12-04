@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     env:
       HAS_ASC: ${{ secrets.ASC_KEY_P8 != '' }}
     steps:
@@ -34,11 +34,14 @@ jobs:
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           set -eo pipefail
-          mkdir -p ~/.appstoreconnect/private_keys; K=~/.appstoreconnect/private_keys/AuthKey_$KID.p8; printf '%s\n' "$P8" > $K
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || xcode-select -p)" || true; xcodebuild -version | head -1
+          KID=$(printf '%s' "$KID" | tr -d '[:space:]'); ISS=$(printf '%s' "$ISS" | tr -d '[:space:]')
+          mkdir -p ~/.appstoreconnect/private_keys; K="$HOME/.appstoreconnect/private_keys/AuthKey_$KID.p8"; printf '%s\n' "$P8" > "$K"
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $KID -authenticationKeyIssuerID $ISS"
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
             -archivePath $RUNNER_TEMP/App.xcarchive archive DEVELOPMENT_TEAM=$TEAM CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH | tail -15
+          for fw in $RUNNER_TEMP/App.xcarchive/Products/Applications/*.app/Frameworks/*.framework; do [ -d "$fw" ] && codesign -f -s - "$fw"; done
           cat > $RUNNER_TEMP/o.plist <<P
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
