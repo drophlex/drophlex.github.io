@@ -84,8 +84,13 @@ try:
     subprocess.run(["security", "import", wwdr, "-k", keychain], check=False)
 
     # 2. App Store profile for this bundle id
-    bid = call("GET", f"/bundleIds?filter[identifier]={bundle}&limit=20")["data"]
-    bid = [b for b in bid if b["attributes"]["identifier"] == bundle][0]["id"]
+    bid = [b for b in call("GET", f"/bundleIds?filter[identifier]={bundle}&limit=20")["data"]
+           if b["attributes"]["identifier"] == bundle]
+    if not bid:  # first build of a new app: register its bundle id
+        bid = [call("POST", "/bundleIds", {"data": {"type": "bundleIds", "attributes": {
+            "identifier": bundle, "name": os.environ.get("APP_NAME", bundle).replace(".", " "), "platform": "IOS"}}})["data"]]
+        print("registered bundle id", bundle)
+    bid = bid[0]["id"]
     prof = call("POST", "/profiles", {"data": {"type": "profiles", "attributes": {
         "name": f"Polaris CI {bundle} {int(time.time())}", "profileType": "IOS_APP_STORE"},
         "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bid}},

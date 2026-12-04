@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Arcano Cero</string>
+    <string name="title_activity_main">Arcano Cero</string>
+    <string name="package_name">mx.arcanocero.app</string>
+    <string name="custom_url_scheme">mx.arcanocero.app</string>
+</resources>

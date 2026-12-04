@@ -1,0 +1,14 @@
+{
+  "appId": "mx.arcanocero.app",
+  "appName": "Arcano Cero",
+  "webDir": "www",
+  "backgroundColor": "#0b0806",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": true },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "backgroundColor": "#0b0806", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK" },
+    "SystemBars": { "insetsHandling": "css", "style": "DARK" },
+    "LocalNotifications": { "iconColor": "#f2c14e" }
+  }
+}

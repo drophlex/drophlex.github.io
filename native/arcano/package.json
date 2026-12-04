@@ -1,0 +1,28 @@
+{
+  "name": "arcano-cero-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arcano Cero for Android and iPhone",
+  "scripts": {
+    "www": "node tools/www.mjs",
+    "sync": "npm run www && npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor-community/in-app-review": "^8.0.0",
+    "@capacitor/android": "8.3.7",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "8.3.7",
+    "@capacitor/ios": "8.3.7",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4",
+    "@fontsource/cinzel": "^5.0.0",
+    "@fontsource/lora": "^5.0.0",
+    "@fontsource/share-tech-mono": "^5.0.0",
+    "@revenuecat/purchases-capacitor": "*"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "*",
+    "@capacitor/cli": "8.3.7"
+  }
+}
