@@ -41,11 +41,5 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
             -archivePath $RUNNER_TEMP/App.xcarchive archive DEVELOPMENT_TEAM=$TEAM CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH | tail -15
-          for fw in $RUNNER_TEMP/App.xcarchive/Products/Applications/*.app/Frameworks/*.framework; do [ -d "$fw" ] && codesign -f -s - "$fw"; done
-          cat > $RUNNER_TEMP/o.plist <<P
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string>
-          <key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string></dict></plist>
-          P
-          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/o.plist -exportPath $RUNNER_TEMP/out $AUTH | tail -15
+          pip3 install -q --break-system-packages pyjwt cryptography 2>/dev/null || pip3 install -q pyjwt cryptography
+          python3 $GITHUB_WORKSPACE/.github/ios-sign-upload.py $RUNNER_TEMP/App.xcarchive mx.polarissoundlab.selector
