@@ -34,7 +34,7 @@ jobs:
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           set -eo pipefail
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || xcode-select -p)" || true; xcodebuild -version | head -1
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || xcode-select -p)" || true; xcodebuild -version | sed -n 1p
           KID=$(printf '%s' "$KID" | tr -d '[:space:]'); ISS=$(printf '%s' "$ISS" | tr -d '[:space:]')
           mkdir -p ~/.appstoreconnect/private_keys; K="$HOME/.appstoreconnect/private_keys/AuthKey_$KID.p8"; printf '%s\n' "$P8" > "$K"
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $KID -authenticationKeyIssuerID $ISS"
