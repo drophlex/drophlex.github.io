@@ -11,7 +11,7 @@ android {
         applicationId "mx.polarissoundlab.selector"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3040
+        versionCode 3040 + ((System.getenv("BUILD_NUMBER") ?: "0") as Integer)
         versionName "3.4.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
