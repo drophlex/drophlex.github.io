@@ -77,7 +77,7 @@ jobs:
         working-directory: native/selector/android
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-        run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease
+        run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleRelease   # the .aab for Google Play, the .apk to install by hand
       - name: Check the signature
         if: env.HAS_KEY == 'true'
         working-directory: native/selector/android
@@ -86,3 +86,7 @@ jobs:
         with:
           name: polaris-selector-aab-${{ github.run_number }}
           path: native/selector/android/app/build/outputs/bundle/release/app-release.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: polaris-selector-apk-${{ github.run_number }}
+          path: native/selector/android/app/build/outputs/apk/release/app-release.apk
