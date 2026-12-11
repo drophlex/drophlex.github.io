@@ -40,6 +40,7 @@ h3{font:700 13px 'Mono';letter-spacing:.16em;text-transform:uppercase;margin:22p
 .app .top b{display:block;font:900 34px/.9 'Archivo';font-stretch:62%;text-transform:uppercase}
 .app .top small{font:700 11px 'Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .app ul{margin:0;padding:16px 18px 6px 18px;list-style:none}.app li{padding-left:18px;position:relative;margin:6px 0}.app li:before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;background:var(--hot)}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin:18px 0 40px}.vids figure{margin:0;border:3px solid var(--ink);background:var(--ink)}.vids video{display:block;width:100%;aspect-ratio:9/16;background:var(--ink)}.vids figcaption{background:var(--paper);border-top:3px solid var(--ink);padding:10px 12px;font:700 12px 'Mono';letter-spacing:.08em;text-transform:uppercase}.vids figcaption a{color:var(--hot)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 18px}
 .btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);padding:10px 14px;font:800 13px 'Archivo';font-stretch:85%;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--paper);color:var(--ink)}
 .btn.hot{background:var(--hot);color:#fff;border-color:var(--hot)}.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
@@ -85,6 +86,13 @@ footer{border-top:3px solid var(--ink);margin-top:60px;padding:16px 22px;font:70
       </ul>
       <div class="btns"><a class="btn hot" href="https://drophlex.github.io/polaris-acustica/"><span data-l="en">Open in the browser</span><span data-l="es">Abrir en el navegador</span> →</a><a class="btn" href="https://apps.apple.com/app/id6842079676" target="_blank" rel="noopener"> App Store ↗</a><span class="btn">Google Play <span class="soon" data-l="en">soon</span><span class="soon" data-l="es">pronto</span></span></div>
     </div>
+  </div>
+
+  <div class="sh" id="watch"><span class="n">00</span><span class="mono" data-l="en">Watch</span><span class="mono" data-l="es">Míralas</span><span class="jp">ビデオ</span><i class="bc"></i></div>
+  <h2 data-l="en">60 seconds <em>each.</em></h2><h2 data-l="es">60 segundos <em>cada una.</em></h2>
+  <div class="vids">
+    <figure><video src="../promo/Polaris-Selector-Promo.mp4" poster="../promo/selector-poster.jpg" controls playsinline preload="none"></video><figcaption>Polaris Selector · <a href="../promo/Polaris-Selector-Promo.mp4" download><span data-l="en">Download</span><span data-l="es">Descargar</span> ↓</a></figcaption></figure>
+    <figure><video src="../promo/Polaris-Acustica-Promo.mp4" poster="../promo/acustica-poster.jpg" controls playsinline preload="none"></video><figcaption>Polaris Acústica · <a href="../promo/Polaris-Acustica-Promo.mp4" download><span data-l="en">Download</span><span data-l="es">Descargar</span> ↓</a></figcaption></figure>
   </div>
 
   <div class="sh" id="support"><span class="n">01</span><span class="mono" data-l="en">Support</span><span class="mono" data-l="es">Soporte</span><span class="jp">サポート</span><i class="bc"></i></div>

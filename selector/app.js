@@ -184,7 +184,7 @@
     $$("[data-i]").forEach((e) => { const v = t(e.dataset.i); if (typeof v === "string") e.innerHTML = v; });
     $$("[data-ip]").forEach((e) => e.placeholder = t(e.dataset.ip));
     $("#lang").textContent = st.lang === "es" ? "EN" : "ES";
-    $("#theme").title = $("#theme").ariaLabel = t(night() ? "day" : "night"); $("#manualLink").href = st.lang === "es" ? "https://polarissoundlab.com/selector/manual/Polaris-Selector-Manual-ES.pdf" : "https://polarissoundlab.com/selector/manual/Polaris-Selector-Manual-EN.pdf";
+    if (window.Capacitor && $("#storeLink")) $("#storeLink").remove(); $("#theme").title = $("#theme").ariaLabel = t(night() ? "day" : "night"); $("#manualLink").href = st.lang === "es" ? "https://polarissoundlab.com/selector/manual/Polaris-Selector-Manual-ES.pdf" : "https://polarissoundlab.com/selector/manual/Polaris-Selector-Manual-EN.pdf";
     paintPlan();
   }
   function paintPlan() {
@@ -276,7 +276,7 @@
   }
   const mbArtist = (x) => (x["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join("");
   const fromMB = (x) => ({ src: "mb", id: x.id, title: x.title || "", artist: mbArtist(x), year: (x.date || "").slice(0, 4), label: ((x["label-info"] || [])[0] || {}).label?.name || "",
-    fmt: (x.media || []).map((m) => m.format).filter(Boolean).join("+"), thumb: `https://coverartarchive.org/release/${x.id}/front-250`, codes: x.barcode ? [V.canon(x.barcode)] : [] });
+    fmt: (x.media || []).map((m) => m.format).filter(Boolean).join("+"), mbScore: x.score, official: x.status === "Official", album: ((x["release-group"] || {})["primary-type"] || "") === "Album" && !((x["release-group"] || {})["secondary-types"] || []).length, rg: (x["release-group"] || {}).id, thumb: `https://coverartarchive.org/release/${x.id}/front-250`, codes: x.barcode ? [V.canon(x.barcode)] : [] });
   const fromDG = (x) => { const parts = String(x.title || "").split(" - "), artist = parts.length > 1 ? dgName(parts.shift()) : "";
     return { src: "dg", id: x.id, title: parts.join(" - "), artist, year: x.year ? String(x.year) : "", label: (x.label || [])[0] || "", fmt: (x.format || []).slice(0, 3).join(" · "),
       thumb: x.thumb || x.cover_image || "", cover: x.cover_image || x.thumb || "", codes: (x.barcode || []).map((b) => V.canon(b)), styles: x.style || [], genres: x.genre || [] }; };
@@ -291,12 +291,35 @@
       mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(vs.map((v) => "barcode:" + v).join(" OR "))}&fmt=json&limit=10`).then((j) => (j.releases || []).map(fromMB)).catch(() => [])]);
     return tidy([...dg.filter((c) => !c.codes.length || c.codes.includes(code)), ...mbr.filter((c) => c.codes.includes(code))]);
   }
-  /** words online (typed, or read off a sleeve) */
+  /** words online (typed, or read off a sleeve). MusicBrainz is asked for albums (release groups): one row per album, and how many
+      pressings each album has tells the original apart from the tributes, medleys and one-off uploads that share its words */
+  const JUNK = /tribute|karaoke|medley|lullaby|soundfont|8[- ]?bit|in the style|made famous|instrumental versions?|cover versions?|piano versions?|string quartet|re-?imagined|but it'?s|but with|\bas played by|homenaje|for kids|bossa nova versions?|proof of concept/i;
+  const fromRG = (g) => { const rel = (g.releases || []).find((r) => r.status === "Official") || (g.releases || [])[0] || {};
+    return { src: "mb", id: rel.id, rg: g.id, title: g.title || "", artist: mbArtist(g), year: (g["first-release-date"] || "").slice(0, 4), label: "",
+      fmt: [g["primary-type"], ...(g["secondary-types"] || [])].filter(Boolean).join(" · "), mbScore: g.score, pressings: (g.releases || []).length,
+      album: g["primary-type"] === "Album" && !(g["secondary-types"] || []).length, official: rel.status === "Official",
+      thumb: `https://coverartarchive.org/release-group/${g.id}/front-250`, codes: [] }; };
+  function rankCands(list, q) {
+    const qw = fold(q).split(/\s+/).filter((w) => w.length > 1);
+    const score = (c) => {
+      const a = fold(c.artist), ti = fold(c.title), hit = qw.filter((w) => a.includes(w) || ti.includes(w)).length;
+      const rest = qw.filter((w) => !a.includes(w)), tw = ti.split(/[^a-z0-9]+/).filter(Boolean);
+      let s = (c.mbScore || 60) / 10 + hit * 6 + (qw.length && hit === qw.length ? 10 : 0) + Math.log2(1 + (c.pressings || 1)) * 5;
+      if (rest.length && rest.length < qw.length) { const inT = rest.filter((w) => ti.includes(w)).length; s += inT === rest.length ? 24 : inT ? 6 : -14; }
+      if (tw.length && tw.every((w) => qw.includes(w) || w.length < 3)) s += 8;
+      if (isVinyl(c)) s += 8; if (c.official) s += 4; if (c.album) s += 6;
+      if (JUNK.test(c.title + " " + c.artist)) s -= 30; if (c.src === "dg") s += 6;
+      return s; };
+    const seen = new Map();
+    list.filter((c) => c.id).forEach((c) => { c._s = score(c); const k = c.rg || c.src + c.id; const o = seen.get(k); if (!o || c._s > o._s) seen.set(k, c); });
+    return [...seen.values()].sort((x, y) => y._s - x._s).slice(0, 12);
+  }
   async function textOnline(q, fromCover) {
     const clean = q.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").replace(/\s+/g, " ").trim();
+    const query = fromCover ? `releasegroup:(${clean}) OR artist:(${clean})` : `(artist:(${clean}) AND releasegroup:(${clean})) OR (${clean})`;
     const [dg, mbr] = await Promise.all([dgSearch(`q=${encodeURIComponent(clean)}`),
-      mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(fromCover ? `release:(${clean}) OR artist:(${clean})` : clean)}&fmt=json&limit=10`).then((j) => (j.releases || []).map(fromMB)).catch((e) => { if (e.message === "busy" && !hasToken()) throw e; return []; })]);
-    return tidy([...dg, ...mbr]);
+      mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=50`).then((j) => (j["release-groups"] || []).map(fromRG)).catch((e) => { if (e.message === "busy" && !hasToken()) throw e; return []; })]);
+    return rankCands([...dg, ...mbr], clean);
   }
   function showCands(list, out, onPick, scores = {}) {
     out.innerHTML = list.map((c, i) => `<div class="res" data-i="${i}"><img src="${esc(c.thumb)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">
