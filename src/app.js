@@ -15,8 +15,8 @@ const GH = 'https://github.com/drophlex/', W = 'https://drophlex.github.io/';
 // App stores: set live:true the day each store publishes the app, and the badge becomes a link.
 const AS = 'https://apps.apple.com/app/id', GP = 'https://play.google.com/store/apps/details?id=';
 const STORES = {
-  selector: { ios: AS + '6842079640', play: GP + 'mx.polarissoundlab.selector', live: { ios: false, play: false } },
-  acustica: { ios: AS + '6842079676', play: GP + 'mx.polarissoundlab.acustica', live: { ios: false, play: false } },
+  selector: { ios: AS + '6842079640', play: GP + 'mx.polarissoundlab.selector', live: { ios: true, play: false } },
+  acustica: { ios: AS + '6842079676', play: GP + 'mx.polarissoundlab.acustica', live: { ios: true, play: false } },
 };
 const BADGE = {
   ios: () => 'https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg',
