@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Polaris Selector";
+"NSCameraUsageDescription" = "Polaris Selector usa la cámara para leer el código de barras o la portada de tus discos.";
+"NSMicrophoneUsageDescription" = "Polaris Selector escucha el disco para leer su tempo, tono y energía. No se graba ni se envía nada.";

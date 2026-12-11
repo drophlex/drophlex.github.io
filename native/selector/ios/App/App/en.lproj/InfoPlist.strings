@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Polaris Selector";
+"NSCameraUsageDescription" = "Polaris Selector uses the camera to read the barcode or the cover of your records.";
+"NSMicrophoneUsageDescription" = "Polaris Selector listens to the record playing to read its tempo, key and energy. Nothing is recorded or sent.";
