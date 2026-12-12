@@ -281,13 +281,13 @@
     return { src: "dg", id: x.id, title: parts.join(" - "), artist, year: x.year ? String(x.year) : "", label: (x.label || [])[0] || "", fmt: (x.format || []).slice(0, 3).join(" · "),
       thumb: x.thumb || x.cover_image || "", cover: x.cover_image || x.thumb || "", codes: (x.barcode || []).map((b) => V.canon(b)), styles: x.style || [], genres: x.genre || [] }; };
   const isVinyl = (c) => /vinyl|\blp\b|12"|10"|7"/i.test(c.fmt);
-  const hasToken = () => !!(st.discogs && st.discogs.token);
+  const hasToken = () => !!dgAuth();
   const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => []) : Promise.resolve([]);
   const tidy = (list) => { const seen = new Set(); return list.filter((c) => { const k = c.src + c.id; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => isVinyl(b) - isVinyl(a)); };
   /** a barcode online: Discogs (knows most vinyl) and MusicBrainz at the same time, only exact matches */
   async function codeOnline(code) {
     const vs = V.variants(code);
-    const [dg, mbr] = await Promise.all([dgSearch(`barcode=${encodeURIComponent(vs[0])}`),
+    const [dg, mbr] = await Promise.all([dgSearch(`barcode=${encodeURIComponent(vs[0])}`).then((l) => l.length || !vs[1] ? l : dgSearch(`barcode=${encodeURIComponent(vs[1])}`)),
       mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(vs.map((v) => "barcode:" + v).join(" OR "))}&fmt=json&limit=10`).then((j) => (j.releases || []).map(fromMB)).catch(() => [])]);
     return tidy([...dg.filter((c) => !c.codes.length || c.codes.includes(code)), ...mbr.filter((c) => c.codes.includes(code))]);
   }
@@ -320,6 +320,21 @@
     const [dg, mbr] = await Promise.all([dgSearch(`q=${encodeURIComponent(clean)}`),
       mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=50`).then((j) => (j["release-groups"] || []).map(fromRG)).catch((e) => { if (e.message === "busy" && !hasToken()) throw e; return []; })]);
     return rankCands([...dg, ...mbr], clean);
+  }
+  /** catalogue-number candidates read off a centre label or a spine */
+  function catNos(text) {
+    const found = new Set();
+    String(text || "").toUpperCase().replace(/[|•·]/g, " ").split(/\n/).forEach((line) => {
+      for (const m of line.matchAll(/\b([A-Z]{1,6})[\s.-]?(\d{2,6}(?:[\s.-]?[A-Z0-9]{1,3})?)\b/g)) {
+        const c = (m[1] + " " + m[2]).replace(/\s+/g, " ").trim(); if (/^(SIDE|LADO|RPM|STEREO|MONO|TIME|A|B) /.test(c)) continue; found.add(c); }
+    });
+    return [...found].slice(0, 3);
+  }
+  /** Discogs knows the catalogue number of almost every pressing: an exact catno hit beats any guess from words */
+  async function catOnline(cats) {
+    if (!cats.length || !hasToken()) return [];
+    const lists = await Promise.all(cats.map((c) => dgSearch(`catno=${encodeURIComponent(c)}`).then((l) => l.length ? l : dgSearch(`catno=${encodeURIComponent(c.replace(/\s/g, ""))}`))));
+    return lists.flat().slice(0, 8).map((c) => ({ ...c, _cat: true }));
   }
   function showCands(list, out, onPick, scores = {}) {
     out.innerHTML = list.map((c, i) => `<div class="res" data-i="${i}"><img src="${esc(c.thumb)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">
@@ -487,8 +502,7 @@
       const track = camStream.getVideoTracks()[0], caps = (track.getCapabilities && track.getCapabilities()) || {};
       if ((caps.focusMode || []).includes("continuous")) track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
       if (caps.torch) { const tb = $("#torch", m); tb.hidden = false; let on = false; tb.onclick = () => { on = !on; tb.classList.toggle("on", on); track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {}); }; }
-      tick(); detector().then((d) => { det = d; }).catch(() => {});
-      if (navigator.onLine) setTimeout(() => ocrWorker().catch(() => {}), 1500);
+      tick(); detector().then((d) => { det = d; }).catch(() => {}).finally(() => { if (navigator.onLine) setTimeout(() => camStream && ocrWorker().catch(() => {}), 2500); });
       // not in the crate: flatten the sleeve, read its words, search online, sort by how alike the covers look
       $("#shot", m).onclick = async () => {
         if (!camStream || !v.videoWidth) return; paused = true; clearTimeout(camLoop); guessEl.hidden = true;
@@ -497,25 +511,29 @@
         cam.classList.add("got"); cam.style.backgroundImage = `url(${pic.toDataURL("image/jpeg", 0.75)})`; drawQuad(null);
         if (!canAddRecord()) { resume(); return; }
         msg.innerHTML = t("reading"); ocrLog = (l) => l.status === "recognizing text" && (msg.innerHTML = t("readPct", Math.round(l.progress * 100)));
-        let words = "";
+        let words = "", lastOcr = "";
         try {
-          const w = await ocrWorker(), { data } = await w.recognize(pic, {}, { blocks: true }), all = [];
+          const w = await ocrWorker(), { data } = await w.recognize(pic, {}, { blocks: true }), all = []; lastOcr = data.text || "";
           (data.blocks || []).forEach((bl) => (bl.paragraphs || []).forEach((p) => (p.lines || []).forEach((l) => (l.words || []).forEach((x) => all.push(x)))));
           words = [...new Map(all.filter((x) => x.confidence > 50 && /\p{L}{2,}/u.test(x.text)).map((x) => [x.text.replace(/[^\p{L}\p{N}'&-]/gu, "").toLowerCase(), x])).values()]
             .filter((x) => x.text.replace(/[^\p{L}\p{N}]/gu, "").length >= 2).sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0)).slice(0, 6).map((x) => x.text.replace(/[^\p{L}\p{N}'&-]/gu, "")).join(" ");
         } catch {}
+        // catalogue numbers (what Discogs users type first): letters + digits like "SMLP 1234", "ST-2108", "6.23456"
+        let cats = [];
+        try { cats = catNos(lastOcr); } catch {}
         const run = async (q) => {
           out.innerHTML = `<form class="fix"><label class="mono">${t("fix")}</label><div><input value="${esc(q)}" autocapitalize="none" spellcheck="false"><button class="btn gold">${t("search")}</button></div></form><div class="results" id="sr"></div>`;
           $(".fix", out).onsubmit = (e) => { e.preventDefault(); const nq = $(".fix input", out).value.trim(); if (nq) run(nq); };
           if (!q) { msg.innerHTML = t("readNo"); fallback(""); return; }
           msg.innerHTML = t("read", esc(q)); const sr = $("#sr", out);
           try {
-            let list = await textOnline(q, true); const mine = localFind(q);
+            const [byCat, byText] = await Promise.all([catOnline(cats), textOnline(q, true)]);
+            let list = tidy([...byCat, ...byText]); const mine = localFind(q);
             if (!list.length && !mine.length) { sr.innerHTML = `<p class="lede">${t("noRes")}</p>`; fallback(q); return; }
             const pick = (c) => { stopCam(); closeModal(); addCand(c).then((rec) => rec && teach(rec.id, f[0])); };
             showCands(list, sr, pick); showLocal(mine, sr); msg.innerHTML = t("isThis");
             const sc = {}; await Promise.all(list.slice(0, 12).map(async (c) => { const p = V.dec(await printOf(c.thumb)); if (p) sc[c.src + c.id] = Math.round(Math.max(...f.map((x) => V.sim(x, p))) * 100); }));
-            list = list.map((c, i) => ({ c, k: (sc[c.src + c.id] ?? 45) - i * 0.8 + (isVinyl(c) ? 6 : 0) })).sort((a, b) => b.k - a.k).map((o) => o.c);
+            list = list.map((c, i) => ({ c, k: (sc[c.src + c.id] ?? 45) - i * 0.8 + (isVinyl(c) ? 6 : 0) + (c._cat ? 18 : 0) })).sort((a, b) => b.k - a.k).map((o) => o.c);
             if ($("#sr", out) === sr) { showCands(list, sr, pick, sc); showLocal(mine, sr); }
             fallback(q);
           } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("readNo"); fallback(q); }
@@ -527,7 +545,12 @@
   $("#scanBtn").onclick = scanModal;
   // ------------------------------------------------------------ Discogs: link a collection, import it, fill tracklists in the background
   const DG = "https://api.discogs.com", dgName = (a) => String(a || "").replace(/\s\(\d+\)$/, "").replace(/\*$/, "");
-  const dgQ = (url) => { const tk = st.discogs && st.discogs.token; return url + (tk ? (url.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(tk) : ""); };
+  // Polaris Selector's own Discogs app key: every customer gets the Discogs engine (search, barcodes, catalogue numbers,
+  // public collections) with no account and no setup. A personal token, if someone adds one, is used instead (private collections).
+  const DG_APP = { key: "__DG_KEY__", secret: "__DG_SECRET__" };
+  const dgAuth = () => { const tk = st.discogs && st.discogs.token; if (tk) return "token=" + encodeURIComponent(tk);
+    return DG_APP.key.startsWith("__") ? "" : `key=${encodeURIComponent(DG_APP.key)}&secret=${encodeURIComponent(DG_APP.secret)}`; };
+  const dgQ = (url) => { const a = dgAuth(); return url + (a ? (url.includes("?") ? "&" : "?") + a : ""); };
   async function dgGet(url) {
     for (let i = 0; i < 4; i++) {
       const r = await fetch(dgQ(url), { headers: { Accept: "application/vnd.discogs.v2.discogs+json" } }).catch(() => null);
@@ -562,7 +585,7 @@
           if (!r.cover && j.images && j.images[0]) r.cover = j.images[0].uri150 || j.images[0].uri || ""; const bc = (j.identifiers || []).find((x) => x.type === "Barcode"); if (bc) r.barcode = bc.value.replace(/\D/g, "");
         } catch (e) { if (e.message === "net" || e.message === "busy") { setTimeout(() => { dgRunning = false; dgFill(); }, 60000); return; } }
         delete r.dgPending; save();
-        await new Promise((ok) => setTimeout(ok, st.discogs && st.discogs.token ? 1100 : 2600));
+        await new Promise((ok) => setTimeout(ok, hasToken() ? 1100 : 2600));
       }
       renderCrate(); learnCovers();
     } finally { dgRunning = false; }
