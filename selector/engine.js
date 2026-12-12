@@ -77,12 +77,32 @@
 
   // ---------------------------------------------------------------- transitions and sets
   const trackKey = (t) => t.rid + ":" + t.ti;
+  /** a typical tempo and energy for a genre or style, for records that have not been listened to yet
+      (a Discogs import brings styles but no tempo). Most specific styles first. */
+  const GENRE_EST = [
+    [/drum ?(and|&|n) ?bass|jungle/, 174, 8], [/hardcore|hard techno|gabber/, 150, 9], [/dubstep/, 140, 7], [/trance|psy/, 136, 8],
+    [/uk garage|speed garage|\bgarage\b/, 132, 6], [/breakbeat|\bbreaks\b/, 130, 7], [/techno/, 130, 7], [/acid/, 128, 7], [/electro\b/, 128, 7],
+    [/tech house|progressive house/, 126, 7], [/deep house/, 121, 5], [/house/, 124, 6], [/nu[- ]?disco/, 118, 6], [/italo/, 120, 6],
+    [/disco/, 118, 6], [/hi nrg|hi-nrg/, 128, 7], [/synth[- ]?pop|new wave/, 124, 6], [/boogie/, 112, 6], [/afrobeat|afro/, 110, 6],
+    [/funk/, 104, 6], [/dancehall/, 95, 6], [/hip[- ]?hop|rap|boom bap/, 92, 5], [/r&b|rnb|neo soul/, 95, 4], [/soul/, 98, 4],
+    [/salsa|cumbia|latin|merengue/, 100, 6], [/bossa|samba|mpb/, 120, 3], [/reggae|rocksteady|ska/, 80, 4], [/\bdub\b/, 75, 3],
+    [/trip hop|downtempo|chill/, 95, 3], [/lounge|exotica/, 105, 3], [/ambient|drone/, 90, 2], [/jazz/, 110, 3], [/rock/, 120, 6],
+    [/pop/, 118, 5], [/electronic|dance/, 122, 5]];
+  E.estimate = (genre) => { const g = String(genre || "").toLowerCase(); for (const [re, bpm, energy] of GENRE_EST) if (re.test(g)) return { bpm, energy }; return { bpm: 120, energy: 5 }; };
   E.flatten = (records) => {
     const out = [];
-    for (const r of records || []) (r.tracks || []).forEach((t, ti) => {
-      if (t.skip) return;
-      out.push({ ...t, rid: r.id, ti, artist: r.artist, record: r.title, cover: r.cover || "", genre: (t.genre || r.genre || "").toLowerCase() });
-    });
+    for (const r of records || []) {
+      const base = { rid: r.id, artist: r.artist, record: r.title, cover: r.cover || "" }, rg = (r.genre || "").toLowerCase();
+      const tracks = (r.tracks || []).filter((t) => !t.skip);
+      // a record whose tracklist has not arrived yet still counts, as one entry with an estimate
+      if (!tracks.length) { if (!(r.tracks || []).length) out.push({ ...base, ti: 0, title: "", pos: "", genre: rg, ...E.estimate(rg), est: true }); continue; }
+      (r.tracks || []).forEach((t, ti) => {
+        if (t.skip) return;
+        const g = (t.genre || r.genre || "").toLowerCase(), x = { ...t, ...base, ti, genre: g };
+        if (!(t.bpm || t.key || t.energy)) Object.assign(x, E.estimate(g), { est: true });
+        out.push(x);
+      });
+    }
     return out;
   };
   /** how good a → b is, 0..100, with the pitch to use for b */

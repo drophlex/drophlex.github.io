@@ -61,7 +61,7 @@
       added: "Added to your crate", busy: "The music archive is busy right now. Try again in a minute, or add it by hand.", saved: "Saved", deleted: "Deleted", noRes: "Nothing found. Try fewer words, or add it by hand.", searching: "Searching the archives…",
       edit: "Edit record", artist: "Artist", title: "Title", label: "Label", year: "Year", genre: "Genre", notes: "Notes", tracks: "Tracks", addTrack: "+ Track",
       save: "Save", del: "Delete", cancel: "Cancel", side: "Side", track: "Track", bpm: "BPM", key: "Key", energy: "Energy", listenT: "Listen to this track", fireT: "Fires the room",
-      discogs: "Find on Discogs", needData: "Give some tracks a tempo, a key or an energy first – or use Listen.",
+      discogs: "Find on Discogs", needData: "Add some records to your crate first – scan, search or import from Discogs.", estNote: (n) => `${n} of these records have no tempo yet, so the oracle used the usual tempo of their style (marked ~). Use Listen on the ones you'll play to make it exact.`,
       score: "MIX SCORE", flow: "flow", fit: "fits the room", swap: "Swap", pitchTo: "pitch", mixQ: "mix", openBooth: "Play it in the Booth", saveSet: "Save to the Journal", again: "Read again",
       boothEmpty: "Nothing in the booth yet. Ask the oracle for a set first.", nowPlaying: "NOW PLAYING", upNext: "Up next", prev: "◂ Back", nextB: "Next ▸", end: "End of the set",
       jEmpty: "No sets yet. Save one from the oracle and rate it after the gig.", tracksN: (n) => `${n} records`, open: "Open", rate: "How did it go?",
@@ -116,7 +116,7 @@
       added: "Agregado a tu colección", busy: "El archivo de música está ocupado. Intenta en un minuto o agrégalo a mano.", saved: "Guardado", deleted: "Borrado", noRes: "No encontré nada. Prueba con menos palabras o agrégalo a mano.", searching: "Buscando en los archivos…",
       edit: "Editar disco", artist: "Artista", title: "Título", label: "Sello", year: "Año", genre: "Género", notes: "Notas", tracks: "Tracks", addTrack: "+ Track",
       save: "Guardar", del: "Borrar", cancel: "Cancelar", side: "Lado", track: "Track", bpm: "BPM", key: "Tono", energy: "Energía", listenT: "Escuchar este track", fireT: "Enciende la pista",
-      discogs: "Buscar en Discogs", needData: "Primero dale a algunos tracks tempo, tonalidad o energía, o usa Escuchar.",
+      discogs: "Buscar en Discogs", needData: "Primero agrega discos a tu colección: escanéalos, búscalos o impórtalos de Discogs.", estNote: (n) => `${n} de estos discos aún no tienen tempo, así que el oráculo usó el tempo típico de su estilo (marcado con ~). Usa Escuchar en los que vayas a tocar para hacerlo exacto.`,
       score: "PUNTAJE", flow: "fluidez", fit: "va con el lugar", swap: "Cambiar", pitchTo: "pitch", mixQ: "mezcla", openBooth: "Tocarlo en la Cabina", saveSet: "Guardar en la Bitácora", again: "Leer otra vez",
       boothEmpty: "Aún no hay nada en la cabina. Pídele un set al oráculo.", nowPlaying: "SONANDO", upNext: "Sigue", prev: "◂ Atrás", nextB: "Siguiente ▸", end: "Fin del set",
       jEmpty: "Aún no hay sets. Guarda uno desde el oráculo y califícalo después de tocar.", tracksN: (n) => `${n} discos`, open: "Abrir", rate: "¿Cómo te fue?",
@@ -735,7 +735,7 @@
   const learned = () => S.learn(st.log);
   $("#consult").onclick = () => {
     const o = st.oracle;
-    if (!S.flatten(st.records).some((x) => x.bpm || x.key || x.energy)) { toast(t("needData")); return; }
+    if (!S.flatten(st.records).length) { toast(t("needData")); return; }
     let count = o.count; if (!full() && count > FREE.slots) { upsell(t("limitSlots", FREE.slots)); count = FREE.slots; }
     const L = learned();
     lastResult = { ...S.buildSet(st.records, { venue: o.venue, mood: o.mood, count, range: o.range, keylock: o.keylock, golden: L.golden, plays: L.plays }), venue: o.venue, mood: o.mood };
@@ -753,10 +753,10 @@
       <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" style="stroke:var(--soft)" stroke-width="14"/><circle cx="75" cy="75" r="64" fill="none" stroke="#ff4d1a" stroke-width="14" stroke-linecap="butt" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - r.score / 100)}" style="transition:stroke-dashoffset 1s"/></svg><b>${r.score}<small>${t("score")}</small></b></div>
       <div><svg class="curve" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><polyline points="${target}" fill="none" style="stroke:var(--dim)" stroke-width="2" stroke-dasharray="3 5"/><polyline points="${real}" fill="none" stroke="#ff4d1a" stroke-width="3"/>${r.tracks.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.energy || 5)}" r="5" style="fill:var(--ink)"/>`).join("")}</svg>
         <div class="subs"><span>${t("flow")} <b>${r.flow}</b></span><span>${t("fit")} <b>${r.fit}</b></span><span>${t("venues")[r.venue]}${r.mood ? " · " + t("moods")[r.mood] : ""}</span><span>${n} ${st.lang === "es" ? "discos" : "records"}</span></div></div></div>
-      <div class="set">${r.tracks.map((x, i) => `${i ? `<div class="mix"><span class="q ${q(x.trans)}">${t("mixQ")} ${x.trans}</span><span>${t("pitchTo")} ${x.pitch > 0 ? "+" : ""}${x.pitch}%</span></div>` : ""}
+      ${r.tracks.some((x) => x.est) ? `<p class="lede tip">${t("estNote", r.tracks.filter((x) => x.est).length)}</p>` : ""}<div class="set">${r.tracks.map((x, i) => `${i ? `<div class="mix"><span class="q ${q(x.trans)}">${t("mixQ")} ${x.trans}</span><span>${t("pitchTo")} ${x.est || r.tracks[i - 1].est ? "~" : ""}${x.pitch > 0 ? "+" : ""}${x.pitch}%</span></div>` : ""}
         <div class="slot" data-slot="${i}"><span class="n">${i + 1}</span>${x.cover ? `<img src="${esc(x.cover)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">` : `<div class="ph"></div>`}
           <div><b>${esc(x.title || x.record)}</b><small>${esc(x.artist)} · ${esc(x.record)} ${x.pos ? "· " + esc(x.pos) : ""}</small></div>
-          <div class="r">${x.bpm ? `<span class="tag b">${Math.round(x.bpm * 10) / 10}</span>` : ""}${x.key ? `<span class="tag k">${x.key}</span>` : ""}${x.energy ? `<span class="tag">E${x.energy}</span>` : ""}<button class="btn ghost sm" data-swap="${i}">${t("swap")}</button></div>
+          <div class="r">${x.bpm ? `<span class="tag b">${x.est ? "~" : ""}${Math.round(x.bpm * 10) / 10}</span>` : ""}${x.key ? `<span class="tag k">${x.key}</span>` : ""}${x.energy ? `<span class="tag">${x.est ? "~" : ""}E${x.energy}</span>` : ""}<button class="btn ghost sm" data-swap="${i}">${t("swap")}</button></div>
           ${openAlt === i ? `<div class="alts">${S.suggest(st.records, r.tracks[i - 1], r.tracks[i + 1], st.oracle, new Set(r.tracks.map((z) => z.rid)), 3).map((s) => `<div class="alt" data-pick="${s.t.rid}:${s.t.ti}"><span class="tag">${Math.round(s.s)}</span><b>${esc(s.t.title || s.t.record)}</b><small>${esc(s.t.artist)} · ${s.t.bpm ? Math.round(s.t.bpm) : "–"} · ${s.t.key || "–"}</small></div>`).join("")}</div>` : ""}</div>`).join("")}</div>
       <div class="actions"><button class="btn gold" id="toBooth">${t("openBooth")}${full() ? "" : `<span class="lock">PRO</span>`}</button><button class="btn" id="toJournal">${t("saveSet")}</button><button class="btn ghost" id="again">${t("again")}</button></div>`;
     $$("[data-swap]").forEach((b) => b.onclick = () => { openAlt = openAlt === +b.dataset.swap ? -1 : +b.dataset.swap; paintSet(); });
