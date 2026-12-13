@@ -64,7 +64,8 @@ def submit(bundle, ver, notes_en, notes_es):
     aid = app_id(bundle)
     # newest processed build of this marketing version
     for _ in range(40):
-        bl = [b for b in builds(aid, ver) if b["attributes"]["processingState"] == "VALID" and not b["attributes"]["expired"]]
+        want = os.environ.get("BUILD", "").strip()
+        bl = [b for b in builds(aid, ver) if b["attributes"]["processingState"] == "VALID" and not b["attributes"]["expired"] and (not want or b["attributes"]["version"] == want)]
         if bl:
             break
         print("waiting for the build to finish processing…"); time.sleep(30)

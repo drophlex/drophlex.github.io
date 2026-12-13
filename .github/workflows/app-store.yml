@@ -7,6 +7,7 @@ on:
       version: { description: "App Store version (submit only)", default: "" }
       notes_en: { description: "What's New (English)", default: "" }
       notes_es: { description: "Novedades (español)", default: "" }
+      build: { description: "exact build number (optional)", default: "" }
 jobs:
   asc:
     runs-on: ubuntu-latest
@@ -17,6 +18,7 @@ jobs:
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD: ${{ inputs.build }}
         run: |
           if [ "${{ inputs.action }}" = "submit" ]; then
             python3 .github/asc.py submit "${{ inputs.bundle }}" "${{ inputs.version }}" "${{ inputs.notes_en }}" "${{ inputs.notes_es }}"
