@@ -52,7 +52,7 @@
       dgGo: "Import my collection", dgCsv: "Or upload the CSV you exported from Discogs (Collection › Export)", dgReading: (n, t) => `Reading your collection… ${n}${t ? " / " + t : ""}`,
       dgDone: (n, k) => `${n} records added${k ? `, ${k} were already here` : ""}. Tracklists are loading in the background.`, dgNone: "Nothing new: every record is already in your crate.",
       dgNoUser: "That username doesn't exist on Discogs.", dgPrivate: "That collection is private. Add your personal token below and try again.", dgBusy: "Discogs asked us to slow down. Wait a minute and try again.",
-      dgErr: "Couldn't reach Discogs. Check your connection, or upload the CSV.", dgLimit: (n) => `Free plan: only the first ${n} fit. Pro brings the whole collection.`, dgTracks: (n) => `Loading tracklists… ${n} to go`, dgSync: "Sync again", dgData: "Data provided by", dgNot: "This app uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs.",
+      dgErr: "Couldn't reach Discogs. Check your connection, or upload the CSV.", dgLimit: (n) => `Free plan: only the first ${n} fit. Pro brings the whole collection.`, dgTracks: (n) => `Loading tracklists… ${n} to go`, dgSync: "Sync again", dgPickL: (n) => `${n} records in your Discogs. Tick the ones you still own: only those go into your Selector crate. Discogs is never changed.`, dgAddN: (n) => `Add ${n} to my crate`, dgAll: "All", dgNoneSel: "None", dgFilter: "Filter: artist, title, label…", dgGone: "you removed it before", dgOwn: "Your Selector crate is yours: importing copies the records you choose, once. Deleting a record here never touches Discogs, and Sync again won’t bring it back.", dgData: "Data provided by", dgNot: "This app uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs.",
       venues: { restaurant: "Restaurant", cafe: "Café", gym: "Gym", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Warm", dark: "Dark", euphoric: "Euphoric", deep: "Deep", groovy: "Groovy", dreamy: "Dreamy" },
       trial: (d) => `Trial · ${d} days`, free: "Free · Go Pro", pro: "Pro ✦",
@@ -107,7 +107,7 @@
       dgGo: "Importar mi colección", dgCsv: "O sube el CSV que exportaste de Discogs (Collection › Export)", dgReading: (n, t) => `Leyendo tu colección… ${n}${t ? " / " + t : ""}`,
       dgDone: (n, k) => `${n} discos agregados${k ? `; ${k} ya estaban` : ""}. Las canciones se cargan en segundo plano.`, dgNone: "Nada nuevo: todos los discos ya están en tu colección.",
       dgNoUser: "Ese usuario no existe en Discogs.", dgPrivate: "Esa colección es privada. Agrega tu token personal abajo e inténtalo otra vez.", dgBusy: "Discogs pidió ir más despacio. Espera un minuto e inténtalo otra vez.",
-      dgErr: "No pude conectar con Discogs. Revisa tu conexión o sube el CSV.", dgLimit: (n) => `Plan gratis: solo caben los primeros ${n}. Pro trae toda la colección.`, dgTracks: (n) => `Cargando canciones… faltan ${n}`, dgSync: "Sincronizar otra vez", dgData: "Datos proporcionados por", dgNot: "Esta app usa la API de Discogs, pero no está afiliada, patrocinada ni avalada por Discogs.",
+      dgErr: "No pude conectar con Discogs. Revisa tu conexión o sube el CSV.", dgLimit: (n) => `Plan gratis: solo caben los primeros ${n}. Pro trae toda la colección.`, dgTracks: (n) => `Cargando canciones… faltan ${n}`, dgSync: "Sincronizar otra vez", dgPickL: (n) => `${n} discos en tu Discogs. Marca los que todavía tienes: solo esos entran a tu colección de Selector. Discogs nunca se modifica.`, dgAddN: (n) => `Agregar ${n} a mi colección`, dgAll: "Todos", dgNoneSel: "Ninguno", dgFilter: "Filtra: artista, título, sello…", dgGone: "lo quitaste antes", dgOwn: "Tu colección de Selector es tuya: importar copia una sola vez los discos que elijas. Borrar un disco aquí nunca toca tu Discogs, y Sincronizar otra vez no lo regresa.", dgData: "Datos proporcionados por", dgNot: "Esta app usa la API de Discogs, pero no está afiliada, patrocinada ni avalada por Discogs.",
       venues: { restaurant: "Restaurante", cafe: "Cafetería", gym: "Gimnasio", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Cálido", dark: "Oscuro", euphoric: "Eufórico", deep: "Profundo", groovy: "Groovy", dreamy: "Onírico" },
       trial: (d) => `Prueba · ${d} días`, free: "Gratis · Hazte Pro", pro: "Pro ✦",
@@ -570,6 +570,7 @@
   }
   function dgAdd(list) {
     const have = new Set(st.records.map((r) => r.discogsId).filter(Boolean)); let fresh = list.filter((r) => !have.has(r.discogsId)); const known = list.length - fresh.length;
+    if (fresh.length) { const back = new Set(fresh.map((r) => r.discogsId)); st.dgSkip = (st.dgSkip || []).filter((id) => !back.has(id)); }
     const capped = false; fresh.forEach((r) => { r.dgColl = true; });
     st.records.push(...fresh); save(); renderCrate(); dgFill(); learnCovers(); return { added: fresh.length, known, capped };
   }
@@ -601,7 +602,7 @@
   }
   function discogsModal() {
     const d = st.discogs || {};
-    modal(`<div class="pro"><h2>${t("dgH")}</h2><p class="lede">${t("dgL")}</p>
+    modal(`<div class="pro"><h2>${t("dgH")}</h2><p class="lede">${t("dgL")}</p><p class="lede" style="font-size:13px">${t("dgOwn")}</p>
       <form id="dgF" class="keyform" style="border:0;padding-top:0"><label class="mono" style="font-size:10.5px;letter-spacing:.12em">${t("dgUser")}<input id="dgU" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(d.user || "")}" required></label>
       <details${d.token ? " open" : ""}><summary class="mono" style="font-size:10.5px;letter-spacing:.12em;cursor:pointer">${t("dgToken")}</summary><input id="dgT" autocomplete="off" spellcheck="false" value="${esc(d.token || "")}" style="margin-top:6px"><p class="lede" style="font-size:12.5px;margin:6px 0 0">${t("dgTokenHow")}</p></details>
       <button class="btn gold big">${d.user ? t("dgSync") : t("dgGo")}</button><p id="dgM" class="lede" role="status"></p></form>${dgCredit()}
@@ -616,7 +617,7 @@
             pages = (j.pagination || {}).pages || 1; (j.releases || []).forEach((x) => x.basic_information && list.push(dgRecord(x.basic_information)));
             msg.textContent = t("dgReading", list.length, (j.pagination || {}).items);
           }
-          done(dgAdd(list));
+          pick(list);
         } catch (err) { msg.textContent = t({ nouser: "dgNoUser", private: "dgPrivate", busy: "dgBusy" }[err.message] || "dgErr"); }
         btn.disabled = false;
       };
@@ -625,8 +626,33 @@
         const col = (n) => head.indexOf(n), iA = col("artist"), iT = col("title"), iL = col("label"), iY = col("released"), iR = col("release_id");
         if (iT < 0 || iR < 0) { msg.textContent = t("badFile"); return; }
         const list = rows.map((r) => dgRecord({ id: +r[iR], title: r[iT], year: r[iY], artists: [{ name: r[iA] }], labels: [{ name: (r[iL] || "").split(",")[0] }] })).filter((r) => r.discogsId);
-        done(dgAdd(list));
+        pick(list);
       };
+      /** the Discogs collection is a list to choose from: your Selector crate only gets the ones you tick */
+      function pick(all) {
+        const have = new Set(st.records.map((r) => r.discogsId)), skip = new Set(st.dgSkip || []);
+        const list = all.filter((r) => !have.has(r.discogsId)), known = all.length - list.length;
+        if (!list.length) { msg.textContent = t("dgNone"); return; }
+        const on = new Set(list.filter((r) => !skip.has(r.discogsId)).map((r) => r.discogsId));
+        let box = $("#dgPick", m); if (!box) { msg.insertAdjacentHTML("afterend", `<div id="dgPick"></div>`); box = $("#dgPick", m); }
+        msg.textContent = t("dgPickL", list.length);
+        const paint = (q = "") => {
+          const f = q.trim().toLowerCase(), show = list.filter((r) => !f || `${r.artist} ${r.title} ${r.label} ${r.year}`.toLowerCase().includes(f));
+          $(".pkList", box).innerHTML = show.map((r) => `<label class="pk${skip.has(r.discogsId) ? " gone" : ""}"><input type="checkbox" data-id="${r.discogsId}"${on.has(r.discogsId) ? " checked" : ""}>
+            ${r.cover ? `<img src="${esc(r.cover)}" alt="" loading="lazy">` : `<span class="ph"></span>`}<span><b>${esc(r.title)}</b><small>${esc([r.artist, r.year, r.label].filter(Boolean).join(" · "))}${skip.has(r.discogsId) ? " · " + t("dgGone") : ""}</small></span></label>`).join("");
+          $$("input[type=checkbox]", box).forEach((c) => c.onchange = () => { c.checked ? on.add(+c.dataset.id) : on.delete(+c.dataset.id); count(); });
+          count();
+        };
+        const count = () => { $("#pkGo", box).textContent = t("dgAddN", on.size); $("#pkGo", box).disabled = !on.size; };
+        box.innerHTML = `<div class="pkBar"><input class="pkQ" placeholder="${t("dgFilter")}"><button type="button" class="btn ghost sm" data-all>${t("dgAll")}</button><button type="button" class="btn ghost sm" data-none>${t("dgNoneSel")}</button></div>
+          <div class="pkList"></div><button type="button" class="btn gold big" id="pkGo"></button>`;
+        $(".pkQ", box).oninput = (e) => paint(e.target.value);
+        $("[data-all]", box).onclick = () => { $$("input[type=checkbox]", box).forEach((c) => { c.checked = true; on.add(+c.dataset.id); }); count(); };
+        $("[data-none]", box).onclick = () => { $$("input[type=checkbox]", box).forEach((c) => { c.checked = false; on.delete(+c.dataset.id); }); count(); };
+        $("#pkGo", box).onclick = () => { const chosen = list.filter((r) => on.has(r.discogsId)); st.dgSkip = [...new Set([...(st.dgSkip || []), ...list.filter((r) => !on.has(r.discogsId)).map((r) => r.discogsId)])];
+          const res = dgAdd(chosen); res.known += known; box.remove(); done(res); };
+        paint();
+      }
     });
   }
   $("#discogsBtn").onclick = $("#discogsBtn2").onclick = discogsModal;
@@ -679,7 +705,7 @@
           genre: $("#eGenre", m).value.trim().toLowerCase(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
         delete r._new; if (isNew) st.records.push(r); save(); closeModal(); toast(t("saved")); renderCrate();
       };
-      const del = $("#eDel", m); if (del) del.onclick = () => { st.records = st.records.filter((x) => x !== r); save(); closeModal(); toast(t("deleted")); renderCrate(); };
+      const del = $("#eDel", m); if (del) del.onclick = () => { if (r.discogsId) { st.dgSkip = [...new Set([...(st.dgSkip || []), r.discogsId])]; } st.records = st.records.filter((x) => x !== r); save(); closeModal(); toast(t("deleted")); renderCrate(); };
     });
   }
 
