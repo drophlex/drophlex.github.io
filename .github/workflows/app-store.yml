@@ -1,0 +1,25 @@
+name: App Store · status and review
+on:
+  workflow_dispatch:
+    inputs:
+      action: { description: "status or submit", default: "status" }
+      bundle: { description: "bundle id", default: "mx.polarissoundlab.selector" }
+      version: { description: "App Store version (submit only)", default: "" }
+      notes_en: { description: "What's New (English)", default: "" }
+      notes_es: { description: "Novedades (español)", default: "" }
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip3 install -q pyjwt cryptography
+      - env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ "${{ inputs.action }}" = "submit" ]; then
+            python3 .github/asc.py submit "${{ inputs.bundle }}" "${{ inputs.version }}" "${{ inputs.notes_en }}" "${{ inputs.notes_es }}"
+          else
+            python3 .github/asc.py status "${{ inputs.bundle }}"
+          fi
