@@ -40,7 +40,7 @@
       live: "LIVE", learning: (n, k) => `Learning your covers ${n}/${k}`, knows: (n) => `Knows ${n} covers`, torch: "Light", inCrate: "In your crate", byCode: "barcode", byCover: "cover",
       codeHave: "That barcode is already in your crate.", openRec: "Open it", scanNext: "Scan another", notThis: "Not this one", songsN: "tracks", mine: "yours", online: "Online",
       fix: "Words read on the sleeve – fix them if needed", search: "Search", dgTip: "Tip: link Discogs with your personal token (Import from Discogs) and searches use Discogs too – it knows far more vinyl.",
-      shot: "Search online", typeIt: "Type it", byHand: "Add by hand", camNo: "No camera here, or it's blocked. Allow the camera in the browser – or type it.",
+      shot: "Search online", nativeCode: "Barcode", nativeHint: "Point at the barcode on the back of the sleeve", typeIt: "Type it", byHand: "Add by hand", camNo: "No camera here, or it's blocked. Allow the camera in the browser – or type it.",
       camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: (c) => `Barcode <b>${c}</b> isn't in the open archive yet.`,
       reading: "Reading the cover…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't read that cover. Try the barcode on the back, or type it.",
       isThis: "Is it one of these? Tap it.", match: "match", notIt: "None of these", onDiscogs: "Look it up on Discogs ↗", retry: "Try again", read: (w) => `Read on the cover: <b>${w}</b>`,
@@ -95,7 +95,7 @@
       live: "EN VIVO", learning: (n, k) => `Aprendiendo tus portadas ${n}/${k}`, knows: (n) => `Conoce ${n} portadas`, torch: "Luz", inCrate: "En tu colección", byCode: "código", byCover: "portada",
       codeHave: "Ese código ya está en tu colección.", openRec: "Abrirlo", scanNext: "Escanear otro", notThis: "No es este", songsN: "canciones", mine: "tuyo", online: "En línea",
       fix: "Palabras leídas en la portada: corrígelas si hace falta", search: "Buscar", dgTip: "Consejo: vincula Discogs con tu token personal (Importar de Discogs) y las búsquedas usarán también Discogs, que conoce muchos más viniles.",
-      shot: "Buscar en línea", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "No hay cámara o está bloqueada. Permite la cámara en el navegador, o escríbelo.",
+      shot: "Buscar en línea", nativeCode: "Código de barras", nativeHint: "Apunta al código de barras de la contraportada", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "No hay cámara o está bloqueada. Permite la cámara en el navegador, o escríbelo.",
       camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: (c) => `El código <b>${c}</b> aún no está en el archivo abierto.`,
       reading: "Leyendo la portada…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude leer esa portada. Prueba el código de barras de atrás, o escríbelo.",
       isThis: "¿Es alguno de estos? Tócalo.", match: "parecido", notIt: "Ninguno", onDiscogs: "Buscarlo en Discogs ↗", retry: "Otra vez", read: (w) => `Leí en la portada: <b>${w}</b>`,
@@ -413,6 +413,14 @@
 
   // ------------------------------------------------------------ scan · live: sleeve and barcode at the same time, many times a second
   const RETAIL = ["ean_13", "ean_8", "upc_a", "upc_e"];
+  /** the phone's own barcode reader (Apple Vision / Google ML Kit) in the app: far better than reading the code off the live picture */
+  const NATIVE_BC = () => !!(NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorBarcodeScanner);
+  async function nativeCode() {
+    const r = await window.Capacitor.Plugins.CapacitorBarcodeScanner.scanBarcode({ hint: 17, scanInstructions: t("nativeHint"), scanButton: false, cameraDirection: 1, scanOrientation: 3 });
+    const raw = String((r && r.ScanResult) || "").replace(/\D/g, ""); if (!raw) return null;
+    for (const f of raw.length === 8 ? ["ean_8", "upc_e"] : [undefined]) { const c = V.canon(raw, f); if ((c.length === 13 || c.length === 8) && V.gs1(c)) return c; }
+    return null;
+  }
   async function detector() {
     if (detector.d) return detector.d;
     try { if ("BarcodeDetector" in window) { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes("ean_13")) return (detector.d = new window.BarcodeDetector({ formats: RETAIL.filter((x) => f.includes(x)) })); } } catch {}
@@ -434,7 +442,7 @@
         <button class="torch" id="torch" hidden aria-label="${t("torch")}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 2h10v4l-3 4v12h-4V10L7 6z" fill="currentColor"/></svg></button>
         <button class="guess" id="guess" hidden></button><div class="camMsg" id="camMsg">${t("camLoad")}</div></div>
       <div class="scanbar"><button class="btn gold big" id="shot"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${t("shot")}</button>
-      <button class="btn ghost" id="typeIt">${t("typeIt")}</button><button class="btn ghost" id="handIt">${t("byHand")}</button></div>
+      ${NATIVE_BC() ? `<button class="btn" id="natCode"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${t("nativeCode")}</button>` : ""}<button class="btn ghost" id="typeIt">${t("typeIt")}</button><button class="btn ghost" id="handIt">${t("byHand")}</button></div>
       <div id="scanOut" class="scanOut"></div></div>`, async (m) => {
       const v = $("video", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m), frameEl = $(".frame", m), poly = $(".quad polygon", m), guessEl = $("#guess", m), hudR = $("#hudR", m);
       $("#typeIt", m).onclick = () => { stopCam(); closeModal(); $("#q").focus(); $("#q").scrollIntoView({ block: "center" }); };
@@ -448,7 +456,7 @@
         const ox = (vr.width - W * k) / 2, oy = (vr.height - H * k) / 2; return { box: { x: (fr.left - vr.left - ox) / k, y: (fr.top - vr.top - oy) / k, s: Math.min(fr.width, fr.height) / k }, k, ox, oy, vr }; };
       const drawQuad = (q, g) => { if (!q) { poly.setAttribute("points", ""); cam.classList.remove("lock"); return; } cam.classList.add("lock");
         poly.setAttribute("points", q.corners.map(([x, y]) => `${((x * g.k + g.ox) / g.vr.width) * 100},${((y * g.k + g.oy) / g.vr.height) * 100}`).join(" ")); };
-      const resume = () => { paused = false; votes = []; out.innerHTML = ""; v.play().catch(() => {}); cam.classList.remove("got", "hold"); cam.style.backgroundImage = ""; msg.textContent = ""; guessEl.hidden = true; clearTimeout(camLoop); camLoop = setTimeout(tick, 60); };
+      const resume = () => { if (!camStream) { startCam().then((ok) => ok && resume()); return; } paused = false; votes = []; out.innerHTML = ""; v.play().catch(() => {}); cam.classList.remove("got", "hold"); cam.style.backgroundImage = ""; msg.textContent = ""; guessEl.hidden = true; clearTimeout(camLoop); camLoop = setTimeout(tick, 60); };
       const fallback = (q) => { out.insertAdjacentHTML("beforeend", `<div class="fall"><button class="btn gold" data-a="again">${t("retry")}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release">${t("onDiscogs")}</a><button class="btn ghost" data-a="type">${t("typeIt")}</button><button class="btn ghost" data-a="hand">${t("byHand")}</button></div>`);
         $('[data-a="again"]', out).onclick = resume; $('[data-a="type"]', out).onclick = () => $("#typeIt", m).click(); $('[data-a="hand"]', out).onclick = () => $("#handIt", m).click(); };
       // it's in the crate
@@ -496,13 +504,26 @@
         }
         camLoop = setTimeout(tick, Math.max(30, 120 - (performance.now() - t0)));
       };
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-        v.srcObject = camStream; await v.play(); msg.textContent = "";
-      } catch { msg.innerHTML = t("camNo"); $("#shot", m).disabled = true; return; }
-      const track = camStream.getVideoTracks()[0], caps = (track.getCapabilities && track.getCapabilities()) || {};
-      if ((caps.focusMode || []).includes("continuous")) track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
-      if (caps.torch) { const tb = $("#torch", m); tb.hidden = false; let on = false; tb.onclick = () => { on = !on; tb.classList.toggle("on", on); track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {}); }; }
+      const startCam = async () => {
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+          v.srcObject = camStream; await v.play(); msg.textContent = "";
+        } catch { msg.innerHTML = t("camNo"); $("#shot", m).disabled = true; return false; }
+        const track = camStream.getVideoTracks()[0], caps = (track.getCapabilities && track.getCapabilities()) || {};
+        if ((caps.focusMode || []).includes("continuous")) track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+        if (caps.torch) { const tb = $("#torch", m); tb.hidden = false; let on = false; tb.onclick = () => { on = !on; tb.classList.toggle("on", on); track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {}); }; }
+        return true;
+      };
+      const nat = $("#natCode", m);
+      if (nat) nat.onclick = async () => {
+        paused = true; clearTimeout(camLoop); stopCam(); guessEl.hidden = true; out.innerHTML = "";
+        let code = null; try { code = await nativeCode(); } catch {}
+        if (!$(".cam", document)) return; // the scan window was closed meanwhile
+        if (!(await startCam())) return;
+        if (code) return onCode(code);
+        resume();
+      };
+      if (!(await startCam())) return;
       tick(); detector().then((d) => { det = d; }).catch(() => {}).finally(() => { if (navigator.onLine) setTimeout(() => camStream && ocrWorker().catch(() => {}), 2500); });
       // not in the crate: flatten the sleeve, read its words, search online, sort by how alike the covers look
       $("#shot", m).onclick = async () => {
