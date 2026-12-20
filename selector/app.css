@@ -360,3 +360,44 @@ html{transition:background .25s}
 .pk img,.pk .ph{width:44px;height:44px;object-fit:cover;flex:none;border:1px solid var(--ink)}
 .pk b{display:block;font-size:14px;line-height:1.2}.pk small{display:block;font:11px var(--mono);color:var(--mute);margin-top:2px}
 .pk.gone{opacity:.55}.pk:has(input:checked){background:color-mix(in srgb,var(--hot) 9%,transparent)}
+
+/* scan · the reader: what the phone has read, live */
+.chips{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;pointer-events:none;transition:opacity .2s}
+.camMsg:not(:empty)~.chips,.chips:has(~.camMsg:not(:empty)){bottom:46px}
+.chips span{min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:6px;row-gap:3px;padding:6px 8px 7px;background:rgba(11,11,13,.74);border:1.5px solid rgba(242,239,230,.2);color:rgba(242,239,230,.6);font:700 8.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;transition:background .2s,border-color .2s,color .2s}
+.chips span i{width:7px;height:7px;border:1.5px solid currentColor;border-radius:50%}
+.chips span b{grid-column:1/-1;min-width:0;font:700 11px/1.1 var(--mono);letter-spacing:.01em;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f2efe6}
+.chips span b:empty:before{content:"—";color:rgba(242,239,230,.3)}
+.chips span.on{background:rgba(11,11,13,.92);border-color:var(--cy);color:var(--cy)}
+.chips span.on i{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.cam.got .chips,.cam.hold .chips{opacity:0}
+.guess:not([hidden])~.chips{opacity:0}
+.cam.busy .laser{background:var(--hot);box-shadow:0 0 14px var(--hot);animation-duration:.7s}
+.cam.busy .frame i{border-color:var(--cy)}
+.guess.net{border-left-color:var(--hot)}.guess.net em{font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--hot);padding-right:8px}
+
+/* scan · searching */
+.lookw{display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--ink);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.lookw span{width:22px;height:22px;flex:none;border-radius:50%;background:conic-gradient(var(--hot) 0 25%,var(--ink) 0 26%,transparent 0);animation:spin .8s linear infinite;-webkit-mask:radial-gradient(circle,transparent 0 5px,#000 6px);mask:radial-gradient(circle,transparent 0 5px,#000 6px)}
+
+/* scan · identified: the record and its proof */
+.match{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:start;padding:16px;border:3px solid var(--ink);background:var(--paper);box-shadow:8px 8px 0 var(--cy);animation:rise .22s ease;transition:opacity .2s}
+.match.off{opacity:.45;box-shadow:none}
+.mcov{aspect-ratio:1;background:var(--ink) radial-gradient(circle,var(--hot) 0 9%,var(--ink) 10% 30%,#2a2a2e 31% 32%,var(--ink) 33%);overflow:hidden;border:2px solid var(--ink)}
+.mcov img{width:100%;height:100%;object-fit:cover;display:block}
+.mmeta{min-width:0}.mmeta .eyebrow{color:var(--ok);display:flex;align-items:center;gap:8px}.mmeta .eyebrow:before{content:"";width:9px;height:9px;background:var(--ok)}
+.mmeta b{display:block;font:900 clamp(26px,5vw,36px)/.92 var(--sans);font-stretch:62%;text-transform:uppercase;margin:6px 0 6px;overflow-wrap:anywhere}
+.mmeta small{display:block;color:var(--mute);font:12px/1.45 var(--mono)}
+.proof{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.proof span{font:700 9.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:2px}
+.proof em{font:700 10.5px var(--mono);font-style:normal;padding:3px 7px;border:1.5px solid var(--ok);color:var(--ok);letter-spacing:.02em}.proof em b{color:var(--ink)}
+.mmeta .ed{margin-top:10px;font-size:10.5px;letter-spacing:.06em;color:var(--dim)}
+.match+.fall{border-top:0;padding-top:16px}.fall .btn.big{flex:1 1 240px;padding:15px 18px;font-size:14px}
+#alts .found-h,.scanOut>.found-h{margin-top:18px}
+@media(max-width:520px){.match{grid-template-columns:92px 1fr;gap:12px;padding:12px;box-shadow:6px 6px 0 var(--cy)}}
+.mmeta .mart{display:block;font:800 15px/1.2 var(--sans);margin-top:8px;overflow-wrap:anywhere}
+.mmeta b{margin-top:2px}
+.proof em b{font:inherit;display:inline;margin:0;text-transform:none;color:var(--ink)}
+.scan.done .cam{aspect-ratio:auto;height:min(26vh,210px)}.scan.done .frame,.scan.done .quad{display:none}
+.scan.done .scanbar{display:none}.scan.done .lede{display:none}
+.scan.done .scanOut{margin-top:16px}

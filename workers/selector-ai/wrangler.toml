@@ -1,0 +1,12 @@
+name = "selector-ai"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Per-device daily limit. Create it once with: npx wrangler kv namespace create LIMITS
+# then paste the id below and uncomment.
+# [[kv_namespaces]]
+# binding = "LIMITS"
+# id = ""
+
+# Serve it from the studio's own domain (Cloudflare DNS):
+# routes = [{ pattern = "ai.polarissoundlab.com", custom_domain = true }]
