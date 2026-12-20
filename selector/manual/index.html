@@ -91,7 +91,7 @@ b{font-weight:800}
   </ul>
  </div>
  <div class="tip"><span class="h" data-l="en">Link Discogs with your token</span><span class="h" data-l="es">Vincula Discogs con tu token</span><span data-l="en">With it, every search and scan also asks Discogs, which knows far more vinyl than any other archive.</span><span data-l="es">Así cada búsqueda y escaneo también consulta Discogs, que conoce muchos más viniles que cualquier otro archivo.</span></div>
- <div class="foot"><span>Polaris Selector · v3.4</span><span>02</span></div>
+ <div class="foot"><span>Polaris Selector · v3.6</span><span>02</span></div>
 </section>
 
 <!-- 3 · scan -->
@@ -100,24 +100,26 @@ b{font-weight:800}
  <div class="top"><span>Polaris Selector</span><span class="jp">スキャン</span><span>PSL·SEL—02</span></div>
  <div class="sec">
   <h2><span class="n">02</span><span data-l="en">Scan a record</span><span data-l="es">Escanea un disco</span><span class="jp">スキャン</span></h2>
-  <p data-l="en">Tap <span class="key">Scan a record</span> and point the phone at the cover or the barcode. There is no shutter to press: the camera reads both, several times a second.</p>
-  <p data-l="es">Toca <span class="key">Escanear un disco</span> y apunta el teléfono a la portada o al código de barras. No hay que disparar: la cámara lee las dos cosas varias veces por segundo.</p>
+  <p data-l="en">Tap <span class="key">Scan a record</span> and point the phone at the record: the front, the back or the centre label. On iPhone and Android the phone itself reads the barcode, the catalogue number and the big words, live and without internet. Below the camera you see what it has read.</p>
+  <p data-l="es">Toca <span class="key">Escanear un disco</span> y apunta el teléfono al disco: la portada, la contraportada o la galleta. En iPhone y Android el propio teléfono lee el código de barras, el número de catálogo y las palabras grandes, en vivo y sin internet. Abajo de la cámara ves lo que va leyendo.</p>
   <div class="flow">
-   <div><i data-l="en">COVER</i><i data-l="es">PORTADA</i><b data-l="en">In your crate</b><b data-l="es">En tu colección</b><span data-l="en">A cyan outline locks onto the sleeve. In about a second the record appears. Tap <i>Open it</i>.</span><span data-l="es">Un contorno cian se fija en la funda. En un segundo aparece el disco. Toca <i>Abrirlo</i>.</span></div>
-   <div><i data-l="en">BARCODE</i><i data-l="es">CÓDIGO</i><b data-l="en">Back of the sleeve</b><b data-l="es">Atrás de la funda</b><span data-l="en">Read twice and checked, then looked up in your crate, Discogs and MusicBrainz.</span><span data-l="es">Se lee dos veces y se verifica; luego se busca en tu colección, Discogs y MusicBrainz.</span></div>
-   <div><i data-l="en">NEW RECORD</i><i data-l="es">DISCO NUEVO</i><b data-l="en">Search online</b><b data-l="es">Buscar en línea</b><span data-l="en">Reads the words on the sleeve; fix them if needed. The closest covers come first.</span><span data-l="es">Lee las palabras de la portada; corrígelas si hace falta. Las portadas más parecidas salen primero.</span></div>
+   <div><i data-l="en">BARCODE</i><i data-l="es">CÓDIGO</i><b data-l="en">The exact pressing</b><b data-l="es">La edición exacta</b><span data-l="en">Checked digit by digit, then found on Discogs. The surest way.</span><span data-l="es">Se verifica dígito por dígito y se busca en Discogs. La forma más segura.</span></div>
+   <div><i data-l="en">CAT. NO.</i><i data-l="es">CATÁLOGO</i><b data-l="en">Label or spine</b><b data-l="es">Galleta o lomo</b><span data-l="en">Records without a barcode: the number on the label (NFC 37163) names the pressing.</span><span data-l="es">Discos sin código: el número de la galleta (NFC 37163) dice qué edición es.</span></div>
+   <div><i data-l="en">WORDS</i><i data-l="es">PALABRAS</i><b data-l="en">Artist and title</b><b data-l="es">Artista y título</b><span data-l="en">Searched both ways round; the artwork is compared with each answer.</span><span data-l="es">Se buscan en los dos órdenes; la portada se compara con cada respuesta.</span></div>
   </div>
   <ul>
-   <li data-l="en"><b>Live guess:</b> while you aim, the best match shows at the bottom with its %. Tap it if it's right.</li>
-   <li data-l="es"><b>Sugerencia en vivo:</b> mientras apuntas, abajo aparece el más parecido con su %. Tócalo si es ese.</li>
-   <li data-l="en"><b>It learns:</b> after importing, Selector studies your covers (<i>Learning your covers 120/400</i>). Each record you confirm teaches it how the sleeve looks under your lights.</li>
-   <li data-l="es"><b>Aprende:</b> después de importar, Selector estudia tus portadas (<i>Aprendiendo tus portadas 120/400</i>). Cada disco que confirmas le enseña cómo se ve la funda con tu luz.</li>
-   <li data-l="en"><b>Wrong one?</b> <span class="key">Not this one</span> and keep aiming.</li>
-   <li data-l="es"><b>¿No es?</b> <span class="key">No es este</span> y sigue apuntando.</li>
+   <li data-l="en"><b>Identified:</b> when it is sure it shows the record with its proof, e.g. <i>Matches: catalogue no. ✓ · artwork 93% ✓</i>. Tap <span class="key">Add to my crate</span>.</li>
+   <li data-l="es"><b>Identificado:</b> cuando está seguro te muestra el disco con su prueba, por ejemplo <i>Coincide: catálogo ✓ · portada 93% ✓</i>. Toca <span class="key">Agregar a mi colección</span>.</li>
+   <li data-l="en"><b>A whole crate:</b> <span class="key">Add &amp; scan next</span> adds it and the camera is ready for the next record.</li>
+   <li data-l="es"><b>Una caja completa:</b> <span class="key">Agregar y seguir</span> lo agrega y la cámara queda lista para el siguiente disco.</li>
+   <li data-l="en"><b>Not sure?</b> It never guesses: you get a short list to pick from and the words it read, ready to correct. <span class="key">Read it now</span> reads the frame as carefully as possible.</li>
+   <li data-l="es"><b>¿No está seguro?</b> Nunca adivina: te da una lista corta para elegir y las palabras que leyó, listas para corregir. <span class="key">Leerlo ya</span> lee el cuadro con el mayor cuidado.</li>
+   <li data-l="en"><b>Your own crate:</b> Selector also learns your covers (<i>Knows 120 covers</i>); a record you own shows up in about a second.</li>
+   <li data-l="es"><b>Tu colección:</b> Selector también aprende tus portadas (<i>Conoce 120 portadas</i>); un disco que ya tienes aparece en un segundo.</li>
   </ul>
  </div>
  <div class="tip"><span class="h" data-l="en">For an instant read</span><span class="h" data-l="es">Para que lo lea al instante</span><span data-l="en">Fill the corners with the sleeve, on a contrasting surface, without glare. In a dark booth, turn on the light button.</span><span data-l="es">Llena las esquinas con la funda, sobre una superficie que contraste y sin reflejos. En una cabina oscura, enciende el botón de luz.</span></div>
- <div class="foot"><span>Polaris Selector · v3.4</span><span>03</span></div>
+ <div class="foot"><span>Polaris Selector · v3.6</span><span>03</span></div>
 </section>
 
 <!-- 4 · listen + oracle -->
@@ -151,7 +153,7 @@ b{font-weight:800}
    <li data-l="es">Guarda el set y califícalo después de tocar en la <b>Bitácora</b>: lo que funcionó sube en los sets futuros.</li>
   </ul>
  </div>
- <div class="foot"><span>Polaris Selector · v3.4</span><span>04</span></div>
+ <div class="foot"><span>Polaris Selector · v3.6</span><span>04</span></div>
 </section>
 
 <!-- 5 · settings + plans -->
@@ -178,7 +180,7 @@ b{font-weight:800}
   <p style="margin-top:3mm;font-size:9pt" data-l="en">One payment, never a subscription. In the iPhone and Android apps Pro is bought in the store, at the price it shows; <span class="key">Restore purchases</span> brings it back on a new phone. On the web, your key arrives on screen: paste it with your e-mail in <i>Pro › I have a key</i>.</p>
   <p style="margin-top:3mm;font-size:9pt" data-l="es">Un solo pago, nunca suscripción. En las apps de iPhone y Android, Pro se compra en la tienda al precio que muestra; <span class="key">Restaurar compras</span> lo recupera en un teléfono nuevo. En la web, tu clave aparece en pantalla: pégala con tu correo en <i>Pro › Ya tengo una clave</i>.</p>
  </div>
- <div class="foot"><span>Polaris Selector · v3.4</span><span>05</span></div>
+ <div class="foot"><span>Polaris Selector · v3.6</span><span>05</span></div>
 </section>
 
 <!-- 6 · back -->

@@ -59,6 +59,7 @@
       const t = String(l.text || "").replace(/\s+/g, " ").trim(); if (!t) continue;
       const ws = words(t), real = ws.filter((w) => w.length > 1 && !STOP.has(w) && !/^\d+$/.test(w));
       if (!real.length && !((l.h || 0) >= 0.05 && /\p{L}{2,}/u.test(t) && t.length <= 24)) continue; // "Vol 4", "II" in big print is a title
+      if (real.length && !real.some((w) => w.length >= 3) && !((l.h || 0) >= 0.08)) continue; // "i Su": misread artwork, not words
       if (t.length > 48 && (l.h || 0) < 0.05) continue; // fine print
       if (/©|℗|\(c\)|\(p\)|www\.|\.com|rights reserved|manufactured|distributed|made in /i.test(t)) continue;
       if (/^\s*[a-d]?\d{1,2}[.)]\s/i.test(t)) continue; // "1. Wheels Of Confusion" – a track list
@@ -101,9 +102,10 @@
     const why = []; let s = 0;
     const codes = (c.codes || []).map(String);
     if (ev.codes.length && codes.some((x) => ev.codes.includes(x))) { s += 100; why.push("code"); }
-    const ck = catKey(c.catno);
-    if (ck && ev.cats.some((x) => x.key === ck)) { s += 60; why.push("cat"); }
-    else if (ck.length >= 5 && ev.cats.some((x) => x.key.includes(ck) || ck.includes(x.key))) { s += 25; why.push("cat~"); }
+    // a pressing can carry several catalogue numbers ("R1 643817, BMGCAT462BOX")
+    const cks = String(c.catno || "").split(/[,;/]|\s+&\s+/).map(catKey).filter((k) => k.length >= 3);
+    if (cks.some((ck) => ev.cats.some((x) => x.key === ck))) { s += 60; why.push("cat"); }
+    else if (cks.some((ck) => ck.length >= 5 && ev.cats.some((x) => x.key.length >= 5 && (x.key.includes(ck) || ck.includes(x.key))))) { s += 25; why.push("cat~"); }
     const ct = [...new Set(words(`${c.artist} ${c.title}`).filter((w) => w.length > 1 && !STOP.has(w)))];
     if (ct.length && ev.toks.size) {
       const hit = ct.filter((w) => ev.toks.has(w) || ev.text.includes(w)).length, f1 = hit / ct.length;

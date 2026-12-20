@@ -401,3 +401,4 @@ html{transition:background .25s}
 .scan.done .cam{aspect-ratio:auto;height:min(26vh,210px)}.scan.done .frame,.scan.done .quad{display:none}
 .scan.done .scanbar{display:none}.scan.done .lede{display:none}
 .scan.done .scanOut{margin-top:16px}
+.mmeta .eyebrow.pick{color:var(--hot)}.mmeta .eyebrow.pick:before{background:var(--hot)}
