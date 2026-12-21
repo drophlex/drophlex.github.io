@@ -26,7 +26,7 @@
       "crate.eye": "Your crate", recsL: "RECORDS", "crate.h": "Every record you own, <em>read like a star chart.</em>",
       "crate.lede": "Scan the barcode or the cover and the tracks load by themselves. Then let the needle play: Polaris reads the tempo and the key by ear.",
       "crate.ph": "Artist, album, or barcode…", "crate.find": "Find", "crate.manual": "Add by hand", "crate.filter": "Filter: artist, title, genre, 8A, 120…",
-      "crate.export": "Back up", "crate.import": "Restore", "crate.empty": "Your crate is empty. Find your first record above – or try the demo crate.", "crate.demo": "Load the demo crate",
+      "crate.stickers": "BPM stickers", "crate.export": "Back up", "crate.import": "Restore", "crate.empty": "Your crate is empty. Find your first record above – or try the demo crate.", "crate.demo": "Load the demo crate",
       "sort.added": "Newest", "sort.artist": "Artist", "sort.bpm": "Tempo",
       "oracle.eye": "The oracle", "oracle.h": "Tell it the room. <em>It reads the set.</em>", "oracle.where": "Where are you playing?", "oracle.mood": "What should it feel like?",
       "oracle.count": "Records", "oracle.range": "Pitch range", "oracle.keylock": "Key lock / master tempo", "oracle.go": "Consult the oracle",
@@ -45,7 +45,7 @@
       reading: "Reading the cover…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't read that cover. Try the barcode on the back, or type it.",
       isThis: "Is it one of these? Tap it.", match: "match", notIt: "None of these", onDiscogs: "Look it up on Discogs ↗", retry: "Try again", read: (w) => `Read on the cover: <b>${w}</b>`,
       scanHintN: "Barcode, catalogue number and the words on the sleeve or the label are read by themselves, on your phone. Hold the record still for a second.",
-      shotN: "Read it now", chipCode: "Barcode", chipCat: "Cat. no.", chipWords: "Words", chipLook: "Looking it up in the archives…",
+      shotN: "Read it now", scanHintL: "Apple's Live Text camera reads the barcode, the catalogue number and the words on the sleeve or the label, on your phone. Hold the record still for a second.", camOpen: "Open the camera", liveGuess: "Is it this one? Tap the card · or press the shutter to check the cover", liveKeep: "Still looking · tilt it out of the glare, or show the barcode", liveOn: "The camera is open. Point at the record.", gotCodeP: "Barcode read · looking it up", liveErr: "The camera stopped. Open it again.", chipCode: "Barcode", chipCat: "Cat. no.", chipWords: "Words", chipLook: "Looking it up in the archives…",
       sure: "Found it.", sureH: "Identified", matchOn: "Matches", proofCode: "barcode", proofCat: "catalogue no.", proofText: "cover words", proofCover: "artwork",
       addIt: "Add to my crate", addKeep: "Add & scan next", addedN: (n) => `Added · ${n} this session. Next record.`, haveIt: "Already in your crate.", picked: "Check it and add it.", pickedH: "Your pick", others: "Other matches", editions: (n) => `${n} pressings of this album in the archive`, seeAll: "See",
       aiBtn: "Identify with AI", aiWork: "Looking at the cover with AI…", aiNo: "The AI couldn't name it either. Try the barcode or the centre label.", aiPro: "AI identification is part of Pro.",
@@ -65,7 +65,7 @@
       listenLimit: (n) => `Free plan: ${n} listens a month. Pro listens without limit.`,
       added: "Added to your crate", busy: "The music archive is busy right now. Try again in a minute, or add it by hand.", saved: "Saved", deleted: "Deleted", noRes: "Nothing found. Try fewer words, or add it by hand.", searching: "Searching the archives…",
       edit: "Edit record", artist: "Artist", title: "Title", label: "Label", year: "Year", genre: "Genre", notes: "Notes", tracks: "Tracks", addTrack: "+ Track",
-      save: "Save", del: "Delete", cancel: "Cancel", side: "Side", track: "Track", bpm: "BPM", key: "Key", energy: "Energy", listenT: "Listen to this track", fireT: "Fires the room",
+      stkEye: "Stickers", stkH: "BPM on the <em>sleeve.</em>", stkL: "Tempo, key and energy printed on a sticker: find the record in the crate without pulling it out. Sheets for any printer, or a label printer roll.", stkFilter: "Filter: artist, title, label…", stkNew: "Not printed yet", stkPaper: "Paper", stkSheet: "Sheet", stkBw: "Black & white (thermal)", stkTracks: "Tracks on the sticker", stkMark: "Polaris mark", stkCal: "Line it up with your sheet", stkCalL: "Print a test on plain paper and hold it against the sheet to the light. Moved? Nudge it here. Half-used sheet? Skip the stickers already gone.", stkSkip: "Skip", stkPrev: "Preview", stkTip: "Tip: on iPhone the same sheet saves a PDF – pinch the preview out, then Share.", stkN: (n) => `${n} sticker${n === 1 ? "" : "s"}`, stkMiss: (n) => `${n} without BPM yet – tap ◉ or ♩ on the record`, stkGo: (n) => `Print ${n} sticker${n === 1 ? "" : "s"}`, stkNone: "Pick a record.", stkNoBpm: "no BPM", stkErr: "Couldn't open printing on this device.", stkPro: "Pro prints stickers without the Polaris mark.", stkEmpty: "Add a record first.", stkOne: "Print its sticker", tapT: "Tap tempo for this track", tapFor: "Tap tempo ·", tapUse: "Put it on the track", tapSet: (b) => `${b} BPM on the track. Save to keep it.`, save: "Save", del: "Delete", cancel: "Cancel", side: "Side", track: "Track", bpm: "BPM", key: "Key", energy: "Energy", listenT: "Listen to this track", fireT: "Fires the room",
       discogs: "Find on Discogs", needData: "Add some records to your crate first – scan, search or import from Discogs.", estNote: (n) => `${n} of these records have no tempo yet, so the oracle used the usual tempo of their style (marked ~). Use Listen on the ones you'll play to make it exact.`,
       score: "MIX SCORE", flow: "flow", fit: "fits the room", swap: "Swap", pitchTo: "pitch", mixQ: "mix", openBooth: "Play it in the Booth", saveSet: "Save to the Journal", again: "Read again",
       boothEmpty: "Nothing in the booth yet. Ask the oracle for a set first.", nowPlaying: "NOW PLAYING", upNext: "Up next", prev: "◂ Back", nextB: "Next ▸", end: "End of the set",
@@ -86,7 +86,7 @@
       "crate.eye": "Tu colección", recsL: "DISCOS", "crate.h": "Cada disco que tienes, <em>leído como un mapa de estrellas.</em>",
       "crate.lede": "Escanea el código de barras o la portada y las canciones se cargan solas. Luego deja correr la aguja: Polaris lee el tempo y el tono de oído.",
       "crate.ph": "Artista, disco o código de barras…", "crate.find": "Buscar", "crate.manual": "Agregar a mano", "crate.filter": "Filtra: artista, título, género, 8A, 120…",
-      "crate.export": "Respaldar", "crate.import": "Restaurar", "crate.empty": "Tu colección está vacía. Busca tu primer disco arriba, o prueba la colección demo.", "crate.demo": "Cargar la colección demo",
+      "crate.stickers": "Stickers de BPM", "crate.export": "Respaldar", "crate.import": "Restaurar", "crate.empty": "Tu colección está vacía. Busca tu primer disco arriba, o prueba la colección demo.", "crate.demo": "Cargar la colección demo",
       "sort.added": "Recientes", "sort.artist": "Artista", "sort.bpm": "Tempo",
       "oracle.eye": "El oráculo", "oracle.h": "Dile el lugar. <em>Él lee el set.</em>", "oracle.where": "¿Dónde vas a tocar?", "oracle.mood": "¿Cómo debe sentirse?",
       "oracle.count": "Discos", "oracle.range": "Rango del pitch", "oracle.keylock": "Key lock / master tempo", "oracle.go": "Consultar al oráculo",
@@ -105,7 +105,7 @@
       reading: "Leyendo la portada…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude leer esa portada. Prueba el código de barras de atrás, o escríbelo.",
       isThis: "¿Es alguno de estos? Tócalo.", match: "parecido", notIt: "Ninguno", onDiscogs: "Buscarlo en Discogs ↗", retry: "Otra vez", read: (w) => `Leí en la portada: <b>${w}</b>`,
       scanHintN: "El código de barras, el número de catálogo y las palabras de la portada o de la galleta se leen solos, en tu teléfono. Deja el disco quieto un segundo.",
-      shotN: "Leerlo ya", chipCode: "Código", chipCat: "Catálogo", chipWords: "Palabras", chipLook: "Buscándolo en los archivos…",
+      shotN: "Leerlo ya", scanHintL: "La cámara Live Text de Apple lee el código de barras, el número de catálogo y las palabras de la portada o la galleta, en tu teléfono. Deja el disco quieto un segundo.", camOpen: "Abrir la cámara", liveGuess: "¿Es este? Toca la tarjeta · o el disparador para comparar la portada", liveKeep: "Sigo buscando · quítale el reflejo o enseña el código de barras", liveOn: "La cámara está abierta. Apunta al disco.", gotCodeP: "Código leído · buscando", liveErr: "La cámara se detuvo. Ábrela otra vez.", chipCode: "Código", chipCat: "Catálogo", chipWords: "Palabras", chipLook: "Buscándolo en los archivos…",
       sure: "Lo encontré.", sureH: "Identificado", matchOn: "Coincide", proofCode: "código de barras", proofCat: "catálogo", proofText: "texto de la portada", proofCover: "portada",
       addIt: "Agregar a mi colección", addKeep: "Agregar y seguir", addedN: (n) => `Agregado · ${n} en esta sesión. Siguiente disco.`, haveIt: "Ya está en tu colección.", picked: "Revísalo y agrégalo.", pickedH: "Tu elección", others: "Otras coincidencias", editions: (n) => `${n} ediciones de este álbum en el archivo`, seeAll: "Ver",
       aiBtn: "Identificar con IA", aiWork: "Mirando la portada con IA…", aiNo: "La IA tampoco pudo nombrarlo. Prueba el código de barras o la galleta.", aiPro: "La identificación con IA es parte de Pro.",
@@ -125,7 +125,7 @@
       listenLimit: (n) => `Plan gratis: ${n} escuchas al mes. Pro escucha sin límite.`,
       added: "Agregado a tu colección", busy: "El archivo de música está ocupado. Intenta en un minuto o agrégalo a mano.", saved: "Guardado", deleted: "Borrado", noRes: "No encontré nada. Prueba con menos palabras o agrégalo a mano.", searching: "Buscando en los archivos…",
       edit: "Editar disco", artist: "Artista", title: "Título", label: "Sello", year: "Año", genre: "Género", notes: "Notas", tracks: "Tracks", addTrack: "+ Track",
-      save: "Guardar", del: "Borrar", cancel: "Cancelar", side: "Lado", track: "Track", bpm: "BPM", key: "Tono", energy: "Energía", listenT: "Escuchar este track", fireT: "Enciende la pista",
+      stkEye: "Stickers", stkH: "El BPM en la <em>funda.</em>", stkL: "Tempo, tono y energía en un sticker: encuentras el disco en la caja sin sacarlo. Hojas para cualquier impresora, o rollo de impresora de etiquetas.", stkFilter: "Filtrar: artista, título, sello…", stkNew: "Sin imprimir", stkPaper: "Papel", stkSheet: "Hoja", stkBw: "Blanco y negro (térmica)", stkTracks: "Tracks en el sticker", stkMark: "Marca Polaris", stkCal: "Alinéalo con tu hoja", stkCalL: "Imprime una prueba en papel normal y ponla contra la hoja a contraluz. ¿Se movió? Ajústalo aquí. ¿Hoja a medio usar? Sáltate los stickers que ya no están.", stkSkip: "Saltar", stkPrev: "Vista previa", stkTip: "Tip: en iPhone la misma ventana guarda un PDF: abre la vista previa con dos dedos y luego Compartir.", stkN: (n) => `${n} sticker${n === 1 ? "" : "s"}`, stkMiss: (n) => `${n} aún sin BPM: toca ◉ o ♩ en el disco`, stkGo: (n) => `Imprimir ${n} sticker${n === 1 ? "" : "s"}`, stkNone: "Elige un disco.", stkNoBpm: "sin BPM", stkErr: "No se pudo abrir la impresión en este dispositivo.", stkPro: "Pro imprime stickers sin la marca Polaris.", stkEmpty: "Primero agrega un disco.", stkOne: "Imprimir su sticker", tapT: "Tap tempo de este track", tapFor: "Tap tempo ·", tapUse: "Ponerlo en el track", tapSet: (b) => `${b} BPM en el track. Guarda para conservarlo.`, save: "Guardar", del: "Borrar", cancel: "Cancelar", side: "Lado", track: "Track", bpm: "BPM", key: "Tono", energy: "Energía", listenT: "Escuchar este track", fireT: "Enciende la pista",
       discogs: "Buscar en Discogs", needData: "Primero agrega discos a tu colección: escanéalos, búscalos o impórtalos de Discogs.", estNote: (n) => `${n} de estos discos aún no tienen tempo, así que el oráculo usó el tempo típico de su estilo (marcado con ~). Usa Escuchar en los que vayas a tocar para hacerlo exacto.`,
       score: "PUNTAJE", flow: "fluidez", fit: "va con el lugar", swap: "Cambiar", pitchTo: "pitch", mixQ: "mezcla", openBooth: "Tocarlo en la Cabina", saveSet: "Guardar en la Bitácora", again: "Leer otra vez",
       boothEmpty: "Aún no hay nada en la cabina. Pídele un set al oráculo.", nowPlaying: "SONANDO", upNext: "Sigue", prev: "◂ Atrás", nextB: "Siguiente ▸", end: "Fin del set",
@@ -428,10 +428,14 @@
   // ------------------------------------------------------------ scan · one reader for everything: barcode, catalogue number, cover words, your own covers
   const RETAIL = ["ean_13", "ean_8", "upc_a", "upc_e"], RD = window.Reader;
   /** the phone's own eyes (Apple Vision / Google ML Kit, in the app): reads words and barcodes off a frame in a fraction of a second, offline */
-  let pvOk = null; // asked once at start: is the native reader in this build?
+  let pvOk = null, pvLive = false; // asked once at start: is the native reader in this build? and Apple's Live Text camera?
   const pvPlugin = (() => { try { return NATIVE && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin("PolarisVision") : null; } catch { return null; } })();
-  if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); }, () => { pvOk = false; }); else pvOk = false;
+  if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); pvLive = !!(r && r.live); }, () => { pvOk = false; }); else pvOk = false;
   const PV = () => (pvOk ? pvPlugin : null);
+  /** iPhone: Apple's Live Text camera, full screen, reading all the time (falls back to the page camera if it can't start) */
+  const LIVE = () => !!(PV() && pvLive && !st.webCam);
+  /** a picture (data URL) on a canvas */
+  const imgCanvas = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); ok(c); }; im.onerror = no; im.src = src; });
   /** the older full-screen barcode reader, only where the native reader isn't in the build */
   const NATIVE_BC = () => !PV() && !!(NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorBarcodeScanner);
   async function nativeCode() {
@@ -516,12 +520,12 @@
     return { ranked, verdict: RD.verdict(ranked, ev) };
   }
 
-  let camStream = null, camLoop = 0;
-  function stopCam() { clearTimeout(camLoop); if (camStream) camStream.getTracks().forEach((x) => x.stop()); camStream = null; }
+  let camStream = null, camLoop = 0, liveOff = null;
+  function stopCam() { clearTimeout(camLoop); if (camStream) camStream.getTracks().forEach((x) => x.stop()); camStream = null; if (liveOff) { const f = liveOff; liveOff = null; f(); } }
   function scanModal() {
     if (!st.records.length && !canAddRecord()) return;
-    const native = !!PV();
-    modal(`<div class="scan"><h2>${t("scanH")}</h2><p class="lede">${t(native ? "scanHintN" : "scanHint")}</p>
+    const native = !!PV(); let nat = LIVE();
+    modal(`<div class="scan${nat ? " nat" : ""}"><h2>${t("scanH")}</h2><p class="lede">${t(nat ? "scanHintL" : native ? "scanHintN" : "scanHint")}</p>
       <div class="cam"><video playsinline muted autoplay></video><svg class="quad" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points=""/></svg>
         <div class="frame"><i></i><i></i><i></i><i></i><span class="laser"></span></div>
         <div class="hud mono"><span class="live">● ${t("live")}</span><span id="hudR"></span></div>
@@ -529,13 +533,13 @@
         <button class="guess" id="guess" hidden></button>
         <div class="chips mono" id="chips"><span data-c="code"><i></i>${t("chipCode")}<b></b></span><span data-c="cat"><i></i>${t("chipCat")}<b></b></span><span data-c="words"><i></i>${t("chipWords")}<b></b></span></div>
         <div class="camMsg" id="camMsg">${t("camLoad")}</div></div>
-      <div class="scanbar"><button class="btn gold big" id="shot"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${t(native ? "shotN" : "shot")}</button>
+      <div class="scanbar"><button class="btn gold big" id="shot"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="shotL">${t(nat ? "camOpen" : native ? "shotN" : "shot")}</span></button>
       ${NATIVE_BC() ? `<button class="btn" id="natCode"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${t("nativeCode")}</button>` : ""}<button class="btn ghost" id="typeIt">${t("typeIt")}</button><button class="btn ghost" id="handIt">${t("byHand")}</button></div>
       <div id="scanOut" class="scanOut"></div></div>`, async (m) => {
       const v = $("video", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m), frameEl = $(".frame", m), poly = $(".quad polygon", m), guessEl = $("#guess", m), hudR = $("#hudR", m), chips = $("#chips", m);
       $("#typeIt", m).onclick = () => { stopCam(); closeModal(); $("#q").focus(); $("#q").scrollIntoView({ block: "center" }); };
       $("#handIt", m).onclick = () => { stopCam(); closeModal(); $("#manual").click(); };
-      let paused = false, det = null, lastCode = "", lastCodeAt = 0, frame = null, votes = [], reading = false, lastRead = 0, lastSig = "", seen = 0, looking = "", shown = null;
+      let paused = false, det = null, lastCode = "", lastCodeAt = 0, frame = null, votes = [], reading = false, lastRead = 0, lastSig = "", seen = 0, looking = "", shown = null, shownEv = null;
       const reject = new Set(), tried = [];
       const toks = (ev) => new Set([...ev.codes, ...ev.cats.map((c) => c.key), ...ev.big.flatMap((b) => RD.words(b.text)).filter((w) => w.length > 1)]);
       const alike = (a, b) => { if (!a || !b || !a.size || !b.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return n / (a.size + b.size - n); };
@@ -550,9 +554,9 @@
         const ox = (vr.width - W * k) / 2, oy = (vr.height - H * k) / 2; return { box: { x: (fr.left - vr.left - ox) / k, y: (fr.top - vr.top - oy) / k, s: Math.min(fr.width, fr.height) / k }, k, ox, oy, vr }; };
       const drawQuad = (q, g) => { if (!q) { poly.setAttribute("points", ""); cam.classList.remove("lock"); return; } cam.classList.add("lock");
         poly.setAttribute("points", q.corners.map(([x, y]) => `${((x * g.k + g.ox) / g.vr.width) * 100},${((y * g.k + g.oy) / g.vr.height) * 100}`).join(" ")); };
-      const resume = () => { if (!camStream) { startCam().then((ok) => ok && resume()); return; } paused = false; scanEl.classList.remove("done"); votes = []; lastSig = ""; seen = 0; shown = null; lastToks = null; out.innerHTML = ""; v.play().catch(() => {}); cam.classList.remove("got", "hold", "busy"); cam.style.backgroundImage = ""; msg.textContent = ""; guessEl.hidden = true; clearChips(); clearTimeout(camLoop); camLoop = setTimeout(tick, 60); };
+      const resume = () => { if (nat) { out.innerHTML = ""; liveGo(); return; } if (!camStream) { startCam().then((ok) => ok && resume()); return; } paused = false; scanEl.classList.remove("done"); votes = []; lastSig = ""; seen = 0; shown = null; lastToks = null; out.innerHTML = ""; v.play().catch(() => {}); cam.classList.remove("got", "hold", "busy"); cam.style.backgroundImage = ""; msg.textContent = ""; guessEl.hidden = true; clearChips(); clearTimeout(camLoop); camLoop = setTimeout(tick, 60); };
       const scanEl = $(".scan", m);
-      const freeze = (pic) => { paused = true; scanEl.classList.add("done"); clearTimeout(camLoop); guessEl.hidden = true; if (pic) { cam.classList.add("got"); cam.style.backgroundImage = `url(${pic.toDataURL("image/jpeg", 0.75)})`; } drawQuad(null); };
+      const freeze = (pic) => { if (nat) liveHalt(); paused = true; scanEl.classList.add("done"); clearTimeout(camLoop); guessEl.hidden = true; cam.classList.toggle("pic", !!pic); if (pic) { cam.classList.add("got"); cam.style.backgroundImage = `url(${pic.toDataURL("image/jpeg", 0.75)})`; } drawQuad(null); };
       const fallback = (q, pic) => {
         out.insertAdjacentHTML("beforeend", `<div class="fall">${aiOn() && pic ? `<button class="btn gold" data-a="ai"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" fill="currentColor"/></svg>${t("aiBtn")}</button>` : ""}<button class="btn ${aiOn() && pic ? "" : "gold"}" data-a="again">${t("retry")}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release">${t("onDiscogs")}</a><button class="btn ghost" data-a="type">${t("typeIt")}</button><button class="btn ghost" data-a="hand">${t("byHand")}</button></div>`);
         $('[data-a="again"]', out).onclick = resume; $('[data-a="type"]', out).onclick = () => $("#typeIt", m).click(); $('[data-a="hand"]', out).onclick = () => $("#handIt", m).click();
@@ -618,15 +622,18 @@
       const look = async (ev, f, pic, force) => {
         if (looking === ev.sig && !force) return; looking = ev.sig; cam.classList.add("busy"); if (force) { freeze(pic); msg.innerHTML = t("chipLook"); out.innerHTML = `<div class="lookw mono"><span></span>${t("chipLook")}</div>`; }
         let res; try { res = await identify(ev, f, !force); } catch (e) { res = { ranked: [], verdict: { sure: false }, err: e }; }
-        cam.classList.remove("busy"); if (looking === ev.sig) looking = ""; if (!res.skipped) tried.push(toks(ev));
+        cam.classList.remove("busy"); if (nat) lu({ busy: false }); if (looking === ev.sig) looking = ""; if (!res.skipped) tried.push(toks(ev));
         if (!$(".cam", document) || (paused && !force)) return;
         const { ranked, verdict } = res;
         if (verdict.sure) { const mine = st.records.find((r) => (ranked[0].src === "dg" ? r.discogsId === ranked[0].id : r.mbid === ranked[0].id)); if (mine && resting(mine.id) && !force) return;
           return mine ? found(mine, verdict.how === "code" ? "code" : "cover", f && f[0]) : sureCard(ranked[0], ev, f, ranked.slice(1)); }
         if (!force) { // live: a quiet suggestion, the camera keeps reading
-          if (ranked[0] && ranked[0]._s >= 45 && !reject.has(ranked[0].src + ranked[0].id)) { shown = ranked; guessEl.hidden = false; guessEl.classList.add("net");
+          if (ranked[0] && ranked[0]._s >= 45 && !reject.has(ranked[0].src + ranked[0].id)) { shown = ranked; shownEv = ev;
+            if (nat) { lu({ guess: { title: ranked[0].title || "", sub: [ranked[0].artist, ranked[0].year, ranked[0].catno].filter(Boolean).join(" · "), thumb: ranked[0].thumb || "", score: ranked[0]._s + "%" }, status: t("liveGuess") }); buzz("soft"); return; }
+            guessEl.hidden = false; guessEl.classList.add("net");
             guessEl.innerHTML = `<div class="gcov">${ranked[0].thumb ? `<img src="${esc(ranked[0].thumb)}" alt="">` : ""}</div><span><b>${esc(ranked[0].title)}</b><small>${esc(ranked[0].artist)}</small></span><em>${t("seeAll")}</em>`;
             guessEl.onclick = () => { freeze(pic); msg.innerHTML = t("isThis"); out.innerHTML = ""; options(ranked, ev, f, out, false, pic); }; }
+          if (nat) lu({ status: t("liveKeep") });
           return;
         }
         if (!ranked.length) { msg.innerHTML = res.err && res.err.message === "busy" ? t("busy") : t(ev.empty ? "readNo" : "noRes"); out.innerHTML = ""; if (!ev.empty) fix(ev, f, pic); fallback(ev.big.map((b) => b.text).join(" "), pic); return; }
@@ -701,8 +708,8 @@
         if (caps.torch) { const tb = $("#torch", m); tb.hidden = false; let on = false; tb.onclick = () => { on = !on; tb.classList.toggle("on", on); track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {}); }; }
         return true;
       };
-      const nat = $("#natCode", m);
-      if (nat) nat.onclick = async () => {
+      const natB = $("#natCode", m);
+      if (natB) natB.onclick = async () => {
         freeze(); stopCam(); out.innerHTML = "";
         let code = null; try { code = await nativeCode(); } catch {}
         if (!$(".cam", document)) return; // the scan window was closed meanwhile
@@ -710,11 +717,72 @@
         if (code) return onCode(code);
         resume();
       };
-      if (!(await startCam())) return;
-      tick();
+      // --- iPhone: Apple's Live Text camera. The phone reads all the time; this page weighs it against the archives and shows the answer
+      let liveSubs = [], liveUp = false;
+      function lu(d) { if (liveUp && PV()) PV().liveUpdate(d).catch(() => {}); }
+      function liveHalt() { if (!liveUp) return; liveUp = false; PV().liveStop({ animated: true }).catch(() => {}); }
+      async function liveGo() {
+        paused = false; scanEl.classList.remove("done"); votes = []; lastSig = ""; seen = 0; shown = null; shownEv = null; lastToks = null; looking = ""; lastCode = "";
+        cam.classList.remove("got", "hold", "busy", "pic"); cam.style.backgroundImage = ""; guessEl.hidden = true; clearChips(); msg.innerHTML = addedHere ? t("addedN", addedHere) : t("liveOn");
+        if (!liveSubs.length) {
+          liveSubs = await Promise.all([PV().addListener("liveRead", onLive), PV().addListener("liveAction", onLiveAct)]);
+          liveOff = () => { liveUp = false; liveSubs.forEach((h) => h.remove()); liveSubs = []; PV().liveStop({ animated: true }).catch(() => {}); };
+        }
+        try {
+          await PV().liveStart({ lang: st.lang, hint: addedHere ? t("addedN", addedHere) : "", known: library().length });
+          liveUp = true; if (addedHere) lu({ count: addedHere }); return true;
+        } catch (e) {
+          // no Live Text on this phone (or the camera was refused): the page camera, as before
+          liveSubs.forEach((h) => h.remove()); liveSubs = []; liveOff = null; liveUp = false;
+          if (/denied/.test(String(e && e.message))) { msg.innerHTML = t("camNo"); return false; }
+          st.webCam = 1; save(); nat = false; scanEl.classList.remove("nat"); $("#shotL", m).textContent = t("shotN"); $(".lede", m).textContent = t("scanHintN");
+          if (await startCam()) tick(); return false;
+        }
+      }
+      const onLive = (r) => {
+        if (paused || !liveUp || !$(".cam", document)) return;
+        const codes = [...new Set((r.codes || []).map(goodCode).filter(Boolean))], now = performance.now();
+        if (codes.length) { const c = codes[0]; if (c === lastCode && now - lastCodeAt < 3000) return; lastCode = c; lastCodeAt = now; lu({ code: c, status: t("gotCodeP"), good: true }); return onCode(c); }
+        const ev = RD.evidence(r.lines || [], []);
+        lu({ cat: ev.cats[0] ? ev.cats[0].text : "", words: ev.big.slice(0, 2).map((b) => b.text).join(" / ") });
+        const tk = toks(ev);
+        if (ev.empty || looking || tried.some((x) => alike(x, tk) >= 0.8)) return;
+        if (alike(tk, lastToks) >= 0.6) seen++; else { lastToks = tk; seen = 0; }
+        const strong = ev.cats.length || ev.big.some((b) => RD.words(b.text).length >= 2) || ev.big.length >= 2;
+        // the same words for ~0.6 s: worth a search (a catalogue number is enough sooner)
+        if (strong && seen >= (ev.cats.length ? 1 : 2)) { lu({ busy: true, status: t("chipLook") }); look(ev, null, null, false); }
+      };
+      const liveShoot = async () => {
+        if (!canAddRecord()) return;
+        lu({ busy: true, status: t("reading") });
+        let r = null; try { r = await PV().liveShoot({}); } catch {}
+        if (!r || !r.image) { lu({ busy: false, status: t("liveKeep") }); return; }
+        const pic = await imgCanvas("data:image/jpeg;base64," + r.image).catch(() => null);
+        if (!pic) return;
+        const sq = Math.min(pic.width, pic.height), f = V.ofFrame(pic, { x: (pic.width - sq) / 2, y: (pic.height - sq) / 2, s: sq }, { dense: true });
+        // your own covers first: a record you already have, recognised by its artwork
+        const lib = library().filter((e) => !reject.has(e.id));
+        if (lib.length) { const [a, b] = V.rank(f, lib, 2), rr = a && st.records.find((x) => x.id === a.id); if (rr && a.score >= 0.66 && a.score - (b ? b.score : 0.3) >= 0.08) { freeze(pic); return found(rr, "cover", f[0]); } }
+        const codes = [...new Set((r.codes || []).map(goodCode).filter(Boolean))];
+        if (codes.length) return onCode(codes[0]);
+        const ev = RD.evidence(r.lines || [], []); chipsFrom(ev);
+        look(ev, f, pic, true);
+      };
+      const onLiveAct = (a) => {
+        const k = a && a.a;
+        if (k === "close") { stopCam(); closeModal(); }
+        else if (k === "type") $("#typeIt", m).click();
+        else if (k === "hand") $("#handIt", m).click();
+        else if (k === "shoot") liveShoot();
+        else if (k === "guess" && shown) { const ev = shownEv || RD.evidence([], []), list = shown; freeze(); msg.innerHTML = t("isThis"); out.innerHTML = ""; options(list, ev, null, out, false, null); }
+        else if (k === "error") { liveHalt(); paused = true; msg.innerHTML = t("liveErr"); fallback("", null); }
+      };
+      if (nat) await liveGo();
+      else { if (!(await startCam())) return; tick(); }
       if (!PV()) detector().then((d) => { det = d; }).catch(() => {}).finally(() => { if (navigator.onLine) setTimeout(() => camStream && ocrWorker().catch(() => {}), 2500); });
       // the shutter: read this exact frame as carefully as possible, and always come back with an answer
       $("#shot", m).onclick = async () => {
+        if (nat) return liveGo();
         if (!camStream || !v.videoWidth) return;
         if (!canAddRecord()) return;
         const g = geo(), f = frame && frame.length ? frame : V.ofFrame(v, g.box), q = f.quad;
@@ -852,6 +920,7 @@
       <input value="${esc(x.key || "")}" data-f="key" placeholder="8A / Am">
       <select data-f="energy" aria-label="${t("energy")}"><option value="0">–</option>${[...Array(10)].map((_, k) => `<option ${x.energy == k + 1 ? "selected" : ""}>${k + 1}</option>`).join("")}</select>
       <button class="icon" data-act="listen" title="${t("listenT")}">◉</button>
+      <button class="icon" data-act="tap" title="${t("tapT")}">♩</button>
       <button class="icon fire ${x.fire ? "on" : ""}" data-act="fire" title="${t("fireT")}">✦</button></div>`;
     modal(`<div class="eyebrow">${isNew ? t("manualRec") : t("edit")}</div>
       <div class="ed">${coverHtml(r)}<div class="fields">
@@ -860,12 +929,12 @@
         <label>${t("genre")}<input id="eGenre" value="${esc(r.genre || "")}" placeholder="house, disco…"></label>
         <label>&nbsp;<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent((r.artist || "") + " " + (r.title || ""))}&type=release">${t("discogs")} ↗</a></label>
       </div></div>
-      <div class="trk trh"><span>${t("side")}</span><span>${t("track")}</span><span>${t("bpm")}</span><span>${t("key")}</span><span>${t("energy")}</span><span></span><span></span></div>
+      <div class="trk trh"><span>${t("side")}</span><span>${t("track")}</span><span>${t("bpm")}</span><span>${t("key")}</span><span>${t("energy")}</span><span></span><span></span><span></span></div>
       <div id="eTracks">${(r.tracks || []).map(row).join("")}</div>
       <button class="btn ghost sm" id="eAdd">${t("addTrack")}</button>
       <div id="eListen" class="readout"></div>
       <label style="display:block;margin-top:14px;font-size:12px;color:var(--mute)">${t("notes")}<textarea id="eNotes" rows="2">${esc(r.notes || "")}</textarea></label>
-      <div class="actions"><button class="btn gold" id="eSave">${t("save")}</button>${isNew ? "" : `<button class="btn ghost" id="eDel">${t("del")}</button>`}</div>`, (m) => {
+      <div class="actions"><button class="btn gold" id="eSave">${t("save")}</button>${isNew ? "" : `<button class="btn" id="eStk">${t("stkOne")}</button><button class="btn ghost" id="eDel">${t("del")}</button>`}</div>`, (m) => {
       const tracks = (r.tracks || []).map((x) => ({ ...x }));
       const bind = () => {
         $$(".trk[data-row]", m).forEach((rowEl) => {
@@ -876,6 +945,7 @@
             tracks[i][f] = v;
           });
           $("[data-act=fire]", rowEl).onclick = (e) => { tracks[i].fire = !tracks[i].fire; e.currentTarget.classList.toggle("on", tracks[i].fire); };
+          $("[data-act=tap]", rowEl).onclick = () => tapPad($("#eListen", m), tracks[i].title || tracks[i].pos || "", (bpm) => { tracks[i].bpm = bpm; $("[data-f=bpm]", rowEl).value = bpm; });
           $("[data-act=listen]", rowEl).onclick = () => listen($("#eListen", m), (res) => {
             Object.assign(tracks[i], { bpm: res.bpm || tracks[i].bpm, key: res.key || tracks[i].key, energy: res.energy || tracks[i].energy });
             $("[data-f=bpm]", rowEl).value = tracks[i].bpm || ""; $("[data-f=key]", rowEl).value = tracks[i].key || ""; $("[data-f=energy]", rowEl).value = tracks[i].energy || 0;
@@ -889,6 +959,7 @@
           genre: $("#eGenre", m).value.trim().toLowerCase(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
         delete r._new; if (isNew) st.records.push(r); save(); closeModal(); toast(t("saved")); renderCrate();
       };
+      const stk = $("#eStk", m); if (stk) stk.onclick = () => { $("#eSave", m).click(); stickerModal(r); };
       const del = $("#eDel", m); if (del) del.onclick = () => { if (r.discogsId) { st.dgSkip = [...new Set([...(st.dgSkip || []), r.discogsId])]; } st.records = st.records.filter((x) => x !== r); save(); closeModal(); toast(t("deleted")); renderCrate(); };
     });
   }
@@ -912,6 +983,159 @@
       tracks: [{ pos: "A1", title: title + " (Vocal)", bpm: 92 + (i * 7) % 40, key: K[i % 12], energy: 2 + (i * 3) % 8 }, { pos: "B1", title: title + " (Dub)", bpm: 116 + (i * 3) % 14, key: K[(i + 5) % 12], energy: 4 + (i * 5) % 6 }] })));
     save(); renderCrate();
   };
+
+  // ------------------------------------------------------------ stickers · BPM, key and energy on the sleeve, printed from the crate
+  /* Every format is measured in millimetres. Sheets: the stickers are laid out on the page; rolls: one sticker per page
+     (label printers: Brother QL, Dymo, Niimbot, thermal). A calibration nudge (mm) lines a sheet up with any brand. */
+  const STK = {
+    r51: { shape: "round", w: 51, h: 51, gap: 7, paper: "sheet", n: { en: "Round 2″ · sheet", es: "Redondo 2″ · hoja" } },
+    r38: { shape: "round", w: 38, h: 38, gap: 5, paper: "sheet", n: { en: "Round 1½″ · sheet", es: "Redondo 1½″ · hoja" } },
+    a5160: { shape: "rect", w: 66.675, h: 25.4, paper: "letter", fixed: { top: 12.7, left: 4.7625, px: 69.85, py: 25.4, cols: 3, rows: 10 }, n: { en: "2⅝×1″ · 30 a sheet (Avery 5160)", es: "2⅝×1″ · 30 por hoja (Avery 5160)" } },
+    l7160: { shape: "rect", w: 63.5, h: 38.1, paper: "a4", fixed: { top: 15.15, left: 7.25, px: 66.04, py: 38.1, cols: 3, rows: 7 }, n: { en: "63.5×38.1 · 21 a sheet (Avery L7160)", es: "63.5×38.1 · 21 por hoja (Avery L7160)" } },
+    q62: { shape: "rect", w: 62, h: 29, paper: "roll", n: { en: "Label printer 62×29 mm", es: "Impresora de etiquetas 62×29 mm" } },
+    t50: { shape: "rect", w: 50, h: 30, paper: "roll", n: { en: "Thermal roll 50×30 mm", es: "Rollo térmico 50×30 mm" } },
+  };
+  const PAPER = { letter: [215.9, 279.4], a4: [210, 297] };
+  const fit = (s, max) => String(s || "").length > max ? String(s).slice(0, max - 1).trimEnd() + "…" : String(s || "");
+  /** what goes on a sticker: the tempo (or range), the keys, the energy, side by side */
+  function stickerData(r) {
+    const tr = (r.tracks || []).filter((x) => x.bpm || x.key), bpms = tr.map((x) => +x.bpm).filter(Boolean);
+    const lo = bpms.length ? Math.round(Math.min(...bpms)) : 0, hi = bpms.length ? Math.round(Math.max(...bpms)) : 0;
+    const keys = [...new Set(tr.map((x) => x.key).filter(Boolean))].slice(0, 3), energy = Math.max(0, ...(r.tracks || []).map((x) => +x.energy || 0));
+    return { bpm: !lo ? "—" : hi - lo > 1 ? `${lo}–${hi}` : String(lo), single: !!lo && hi - lo <= 1, none: !lo, keys, energy, fire: (r.tracks || []).some((x) => x.fire),
+      artist: r.artist || "", title: r.title || "", year: r.year || "", label: r.label || "", tracks: tr.slice(0, 4).map((x) => `${x.pos || "·"} ${x.bpm ? Math.round(x.bpm) : "–"}${x.key ? "/" + x.key : ""}`) };
+  }
+  /** one sticker as SVG (units: mm). ink/paper/hot in colour; black and white for thermal printers */
+  function stickerSvg(r, fmtId, o = {}) {
+    const F = STK[fmtId], d = stickerData(r), bw = o.bw, mark = o.mark !== false, showT = o.tracks !== false;
+    const INK = "#0b0b0d", PAP = "#ffffff", HOT = bw ? "#0b0b0d" : "#ff4d1a", CY = bw ? "#0b0b0d" : "#1ae0ff";
+    const W = F.w, H = F.h, head = "font-family:Archivo,'Arial Narrow',sans-serif;font-weight:900;font-stretch:62%", mono = "font-family:'Space Mono',ui-monospace,monospace;font-weight:700";
+    const jp = "font-family:'Noto Sans JP',sans-serif;font-weight:700";
+    // a line of text that never spills: squeezed to its box when it would
+    const tx = (x, y, s, size, style, fill, max, anchor = "start", em = 0.44) => { const w = String(s).length * size * em; return `<text x="${x}" y="${y}" font-size="${size}" style="${style}" fill="${fill}" text-anchor="${anchor}"${w > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : ""}>${esc(s)}</text>`; };
+    const energyBars = (x, y, w, h) => { let s = ""; const n = 10, g = w * 0.04, bwid = (w - g * (n - 1)) / n; for (let i = 0; i < n; i++) s += `<rect x="${(x + i * (bwid + g)).toFixed(2)}" y="${(y + h * (1 - (i + 1) / n)).toFixed(2)}" width="${bwid.toFixed(2)}" height="${(h * (i + 1) / n).toFixed(2)}" fill="${i < d.energy ? (i >= 7 ? HOT : INK) : "none"}" stroke="${INK}" stroke-width="0.25"/>`; return s; };
+    const keyChips = (x, y, size, max) => { let s = "", cx = x; for (const k of d.keys) { const w = k.length * size * 0.62 + size * 0.9; if (cx + w > x + max) break; s += `<rect x="${cx}" y="${y - size * 1.05}" width="${w}" height="${size * 1.45}" fill="none" stroke="${INK}" stroke-width="${size * 0.09}"/>${tx(cx + w / 2, y, k, size, mono, INK, w, "middle", 0.62)}`; cx += w + size * 0.45; } return s; };
+    if (F.shape === "round") {
+      const c = W / 2, R = W / 2 - 0.6, u = W / 51; // u: 1 at 2 inches
+      const arcTop = `M ${c - R * 0.78} ${c} A ${R * 0.78} ${R * 0.78} 0 0 1 ${c + R * 0.78} ${c}`, arcBot = `M ${c - R * 0.84} ${c} A ${R * 0.84} ${R * 0.84} 0 0 0 ${c + R * 0.84} ${c}`;
+      const id = "a" + Math.random().toString(36).slice(2, 7), big = d.single ? 17 * u : 11 * u;
+      const name = fit(`${d.artist} — ${d.title}`.replace(/^ — | — $/g, ""), 34);
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><defs><path id="${id}t" d="${arcTop}"/><path id="${id}b" d="${arcBot}"/></defs>
+        <circle cx="${c}" cy="${c}" r="${R}" fill="${PAP}" stroke="${INK}" stroke-width="${1.6 * u}"/>
+        ${(() => { const q = R - 2.6 * u, pt = (a) => `${(c + q * Math.cos(a)).toFixed(2)} ${(c + q * Math.sin(a)).toFixed(2)}`, A = (a0, a1, col) => `<path d="M ${pt(a0)} A ${q} ${q} 0 0 1 ${pt(a1)}" fill="none" stroke="${col}" stroke-width="${3.4 * u}"/>`;
+          return A(Math.PI * 0.84, Math.PI * 1.1, HOT) + A(Math.PI * 1.9, Math.PI * 2.16, CY); })()}
+        ${[0.6, 0.66].map((k) => `<circle cx="${c}" cy="${c}" r="${R * k}" fill="none" stroke="${INK}" stroke-opacity=".25" stroke-width="${0.25 * u}"/>`).join("")}
+        <text font-size="${2.5 * u}" style="${mono}" fill="${INK}" letter-spacing="${0.15 * u}"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(name.toUpperCase())}</textPath></text>
+        ${mark ? `<text font-size="${1.9 * u}" style="${mono}" fill="${INK}" letter-spacing="${0.35 * u}"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">POLARIS SELECTOR ✦ セレクター</textPath></text>` : ""}
+        ${tx(c, c + big * 0.28, d.bpm, big, head, d.none ? "#9a978d" : INK, R * 1.3, "middle", 0.42)}
+        ${tx(c, c + big * 0.28 + 3.3 * u, "BPM", 2.2 * u, mono, HOT, 20, "middle", 0.62)}
+        ${keyChips(c - Math.min(d.keys.length, 3) * 4.6 * u, c - big * 0.62, 2.6 * u, R * 1.2)}
+        ${d.energy ? energyBars(c - 7 * u, c + big * 0.28 + 5 * u, 14 * u, 3.4 * u) : ""}
+        ${d.fire ? `<path d="M ${c + 11.8 * u} ${c + big * 0.28 + 2.9 * u} l ${1.2 * u} ${2.6 * u} l ${2.6 * u} ${1.2 * u} l ${-2.6 * u} ${1.2 * u} l ${-1.2 * u} ${2.6 * u} l ${-1.2 * u} ${-2.6 * u} l ${-2.6 * u} ${-1.2 * u} l ${2.6 * u} ${-1.2 * u} z" fill="${HOT}"/>` : ""}
+      </svg>`;
+    }
+    // rectangle: a black tempo block on the left, the record on the right
+    const u = H / 25.4, bw2 = Math.min(W * 0.36, H * 0.95), pad = 1.6 * u, big = d.single ? H * 0.5 : H * 0.3, rx = bw2 + pad * 1.4, rw = W - rx - pad;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
+      <rect width="${W}" height="${H}" fill="${PAP}"/>
+      <rect width="${bw2}" height="${H}" fill="${INK}"/>
+      <rect width="${bw2 * 0.6}" height="${1.6 * u}" fill="${HOT}"/><rect x="${bw2 * 0.64}" width="${bw2 * 0.24}" height="${1.6 * u}" fill="${CY}"/>
+      ${tx(bw2 / 2, H * 0.5 + big * 0.34, d.bpm, big, head, d.none ? "#77746b" : PAP, bw2 - pad * 2, "middle", 0.42)}
+      ${tx(bw2 / 2, H - pad * 1.2, "BPM", 2.3 * u, mono, bw ? PAP : HOT, bw2, "middle", 0.62)}
+      ${tx(rx, pad + 2.6 * u, fit(d.artist.toUpperCase(), 40), 2.3 * u, mono, INK, rw, "start", 0.62)}
+      ${tx(rx, pad + 7 * u, fit(d.title, 34), 4.6 * u, head, INK, rw, "start", 0.42)}
+      ${keyChips(rx, pad + 12 * u, 2.5 * u, rw * 0.62)}
+      ${d.energy ? energyBars(rx + rw - 12 * u, pad + 9.6 * u, 12 * u, 3.2 * u) : ""}
+      ${showT && d.tracks.length && H >= 25 ? tx(rx, pad + 16.6 * u, d.tracks.join(" · "), 1.9 * u, mono, INK, rw, "start", 0.62) : ""}
+      ${mark ? `${tx(rx, H - pad * 0.9, "POLARIS SELECTOR ✦", 1.55 * u, mono, INK, rw * 0.7, "start", 0.62)}${tx(W - pad, H - pad * 0.9, "セレクター", 1.7 * u, jp, HOT, 14 * u, "end", 1)}` : ""}
+      ${d.fire ? tx(W - pad, pad + 2.6 * u, "✦", 3 * u, mono, HOT, 6, "end", 1) : ""}
+      <rect x=".15" y=".15" width="${W - 0.3}" height="${H - 0.3}" fill="none" stroke="${INK}" stroke-width=".3"/>
+    </svg>`;
+  }
+  /** the app's fonts inside the page, so a printer (or a PDF) gets exactly what's on screen */
+  let fontCss = null;
+  async function stickerFonts() {
+    if (fontCss) return fontCss;
+    const base = NATIVE ? "assets/" : "../assets/", b64 = (buf) => { let s = "", a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+    const one = async (file, fam, type, extra) => { try { const r = await fetch(base + file); if (!r.ok) return ""; return `@font-face{font-family:'${fam}';src:url(data:font/${type};base64,${b64(await r.arrayBuffer())}) format('${type === "woff2" ? "woff2" : "truetype"}');${extra}}`; } catch { return ""; } };
+    fontCss = (await Promise.all([one("archivo-var.woff2", "Archivo", "woff2", "font-weight:100 900;font-stretch:62% 125%"), one("SpaceMono-Bold.ttf", "Space Mono", "ttf", "font-weight:700"), one("NotoJP-Bold-sub.ttf", "Noto Sans JP", "ttf", "font-weight:700")])).join("");
+    return fontCss;
+  }
+  /** the printable page: sheets laid out on Letter/A4, or one sticker per page for label printers */
+  async function stickerPage(recs, fmtId, o) {
+    const F = STK[fmtId], css = await stickerFonts(), dx = +o.dx || 0, dy = +o.dy || 0;
+    let pages = [], size;
+    if (F.paper === "roll") {
+      size = [F.w, F.h];
+      pages = recs.map((r) => `<div class="pg"><div class="s" style="left:0;top:0">${stickerSvg(r, fmtId, o)}</div></div>`);
+    } else {
+      const P = F.paper === "sheet" ? (o.paper === "a4" ? "a4" : "letter") : F.paper; size = PAPER[P];
+      let L = F.fixed;
+      if (!L) { const m = 10, cols = Math.floor((size[0] - 2 * m + F.gap) / (F.w + F.gap)), rows = Math.floor((size[1] - 2 * m + F.gap) / (F.h + F.gap));
+        L = { cols, rows, px: F.w + F.gap, py: F.h + F.gap, left: (size[0] - (cols * F.w + (cols - 1) * F.gap)) / 2, top: (size[1] - (rows * F.h + (rows - 1) * F.gap)) / 2 }; }
+      const per = L.cols * L.rows, skip = Math.max(0, Math.min(per - 1, +o.skip || 0)), slots = [...Array(skip).fill(null), ...recs];
+      for (let p = 0; p < slots.length; p += per) {
+        pages.push(`<div class="pg">${slots.slice(p, p + per).map((r, i) => r ? `<div class="s" style="left:${(L.left + (i % L.cols) * L.px + dx).toFixed(2)}mm;top:${(L.top + Math.floor(i / L.cols) * L.py + dy).toFixed(2)}mm">${stickerSvg(r, fmtId, o)}</div>` : "").join("")}</div>`);
+      }
+    }
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Polaris Selector · stickers</title><style>${css}
+      @page{size:${size[0]}mm ${size[1]}mm;margin:0}*{margin:0;padding:0;box-sizing:border-box}html,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .pg{position:relative;width:${size[0]}mm;height:${size[1]}mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}
+      .s{position:absolute;line-height:0}.s svg{display:block}</style></head><body>${pages.join("")}</body></html>`;
+    return { html, size: F.paper === "roll" ? `${F.w},${F.h}` : (F.paper === "sheet" ? (o.paper === "a4" ? "a4" : "letter") : F.paper) };
+  }
+  async function printStickers(recs, fmtId, o) {
+    const { html, size } = await stickerPage(recs, fmtId, o);
+    if (NATIVE && pvPlugin && pvPlugin.printPage) { try { await pvPlugin.printPage({ html, size, name: "Polaris Selector · stickers" }); return true; } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast(t("stkErr")); return false; } }
+    const f = document.createElement("iframe"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(f);
+    f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+    await new Promise((ok) => setTimeout(ok, 700)); try { f.contentWindow.focus(); f.contentWindow.print(); } catch { toast(t("stkErr")); }
+    setTimeout(() => f.remove(), 60000); return true;
+  }
+  /** the sticker shop: pick records, pick the paper, see them, print */
+  function stickerModal(only) {
+    const so = (st.stk ||= { fmt: "a5160", paper: "letter", bw: false, tracks: true, mark: true, dx: 0, dy: 0, skip: 0 });
+    if (!full()) so.mark = true; // the free version always carries the Polaris mark
+    let picked = new Set(only ? [only.id] : st.records.filter((r) => !r.printed).map((r) => r.id)), filter = "";
+    modal(`<div class="stk"><div class="eyebrow">${t("stkEye")} <span class="jp">ステッカー</span></div><h2>${t("stkH")}</h2><p class="lede">${t("stkL")}</p>
+      <div class="stkgrid"><div class="stkL">
+        ${only ? "" : `<div class="stkpick"><input id="sF" placeholder="${t("stkFilter")}"><div class="stkbtns"><button class="btn ghost sm" data-s="all">${t("dgAll")}</button><button class="btn ghost sm" data-s="none">${t("dgNoneSel")}</button><button class="btn ghost sm" data-s="new">${t("stkNew")}</button></div><div class="stklist" id="sList"></div></div>`}
+        <h4 class="mono">${t("stkPaper")}</h4><div class="stkfmt" id="sFmt">${Object.entries(STK).map(([k, f]) => `<button data-f="${k}" class="${so.fmt === k ? "on" : ""}"><i class="${f.shape}" style="aspect-ratio:${f.w}/${f.h}"></i><span>${esc(f.n[st.lang] || f.n.en)}</span></button>`).join("")}</div>
+        <div class="stkopt"><label id="sPaperL"><span>${t("stkSheet")}</span><select id="sPaper"><option value="letter">Letter</option><option value="a4">A4</option></select></label>
+          <label class="chk"><input type="checkbox" id="sBw"> ${t("stkBw")}</label><label class="chk"><input type="checkbox" id="sTr"> ${t("stkTracks")}</label>
+          <label class="chk"><input type="checkbox" id="sMk"> ${t("stkMark")}${full() ? "" : ` <em class="pro">PRO</em>`}</label></div>
+        <details class="stkcal"><summary class="mono">${t("stkCal")}</summary><p class="lede">${t("stkCalL")}</p><div class="stkopt">
+          <label><span>X mm</span><input type="number" step="0.5" id="sDx"></label><label><span>Y mm</span><input type="number" step="0.5" id="sDy"></label><label><span>${t("stkSkip")}</span><input type="number" min="0" step="1" id="sSk"></label></div></details>
+      </div><div class="stkR"><h4 class="mono">${t("stkPrev")}</h4><div class="stkprev" id="sPrev"></div><p class="mono stkcount" id="sCount"></p>
+        <button class="btn gold big" id="sGo"></button><p class="stktip">${t("stkTip")}</p></div></div></div>`, (m) => {
+      const fmtBtns = $$("#sFmt button", m), paper = $("#sPaper", m), bw = $("#sBw", m), trk = $("#sTr", m), mk = $("#sMk", m), dx = $("#sDx", m), dy = $("#sDy", m), sk = $("#sSk", m);
+      paper.value = so.paper; bw.checked = so.bw; trk.checked = so.tracks; mk.checked = so.mark; dx.value = so.dx; dy.value = so.dy; sk.value = so.skip;
+      const chosen = () => only ? [only] : st.records.filter((r) => picked.has(r.id));
+      const list = () => { const L = $("#sList", m); if (!L) return; const f = filter.toLowerCase();
+        L.innerHTML = st.records.filter((r) => !f || `${r.artist} ${r.title} ${r.label}`.toLowerCase().includes(f)).slice(0, 300).map((r) => { const d = stickerData(r);
+          return `<label class="stkrow${d.none ? " nobpm" : ""}"><input type="checkbox" data-id="${r.id}" ${picked.has(r.id) ? "checked" : ""}>${coverHtml(r)}<span><b>${esc(r.title || "—")}</b><small>${esc(r.artist || "")}</small></span><em class="mono">${d.none ? t("stkNoBpm") : d.bpm}${r.printed ? " ✓" : ""}</em></label>`; }).join("");
+        $$("input[data-id]", L).forEach((c) => c.onchange = () => { c.checked ? picked.add(c.dataset.id) : picked.delete(c.dataset.id); draw(); }); };
+      const draw = () => {
+        Object.assign(so, { paper: paper.value, bw: bw.checked, tracks: trk.checked, mark: full() ? mk.checked : true, dx: +dx.value || 0, dy: +dy.value || 0, skip: +sk.value || 0 }); if (!full()) mk.checked = true; save();
+        fmtBtns.forEach((b) => b.classList.toggle("on", b.dataset.f === so.fmt)); $("#sPaperL", m).hidden = STK[so.fmt].paper !== "sheet";
+        const recs = chosen(), demo = recs.length ? recs.slice(0, 3) : st.records.slice(0, 1), F = STK[so.fmt], k = Math.min(3.2, 150 / F.w);
+        $("#sPrev", m).innerHTML = demo.map((r) => `<div class="stkone" style="width:${F.w * k}px;height:${F.h * k}px">${stickerSvg(r, so.fmt, so).replace(/width="[\d.]+mm" height="[\d.]+mm"/, 'width="100%" height="100%"')}</div>`).join("") || `<p class="lede">${t("stkNone")}</p>`;
+        const miss = recs.filter((r) => stickerData(r).none).length;
+        $("#sCount", m).innerHTML = `${t("stkN", recs.length)}${miss ? ` · <b>${t("stkMiss", miss)}</b>` : ""}`;
+        const go = $("#sGo", m); go.disabled = !recs.length; go.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3v-8h18v8h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${t("stkGo", recs.length)}`;
+      };
+      fmtBtns.forEach((b) => b.onclick = () => { so.fmt = b.dataset.f; if (STK[so.fmt].paper === "a4") paper.value = "a4"; if (STK[so.fmt].paper === "letter") paper.value = "letter"; draw(); });
+      [paper, bw, trk, dx, dy, sk].forEach((x) => x.onchange = draw);
+      mk.onchange = () => { if (!full()) { mk.checked = true; return upsell(t("stkPro")); } draw(); };
+      const sF = $("#sF", m); if (sF) sF.oninput = () => { filter = sF.value; list(); };
+      $$("[data-s]", m).forEach((b) => b.onclick = () => { const k = b.dataset.s; picked = new Set(k === "all" ? st.records.map((r) => r.id) : k === "new" ? st.records.filter((r) => !r.printed).map((r) => r.id) : []); list(); draw(); });
+      $("#sGo", m).onclick = async () => { const recs = chosen(); if (!recs.length) return; const b = $("#sGo", m); b.disabled = true;
+        const ok = await printStickers(recs, so.fmt, so); b.disabled = false;
+        if (ok) { const now = Date.now(); recs.forEach((r) => { r.printed = now; }); save(); list(); draw(); } };
+      list(); draw();
+    });
+  }
+  $("#stickerBtn").onclick = () => { if (!st.records.length) return toast(t("stkEmpty")); stickerModal(); };
 
   // ------------------------------------------------------------ listen
   let micStream = null, micCtx = null;
@@ -943,6 +1167,23 @@
         }, 30);
       }
     };
+  }
+
+  /** tap tempo for one track: tap with the kick, the median of the gaps (one late tap doesn't spoil it), then put it on the track */
+  function tapPad(out, name, use) {
+    stopListen(); let taps = [];
+    out.innerHTML = `<div class="tappad"><span class="eyebrow">${t("tapFor")} ${esc(name)}</span><button class="tap" type="button"><b>—</b><small>${t("tools.tapL")}</small></button>
+      <div class="fall"><button class="btn gold" data-a="use" disabled>${t("tapUse")}</button><button class="btn ghost" data-a="half">½</button><button class="btn ghost" data-a="dbl">×2</button><button class="btn ghost" data-a="reset">${t("tools.reset")}</button></div></div>`;
+    const pad = $(".tap", out), shown = $("b", pad), useB = $('[data-a="use"]', out); let bpm = 0;
+    const show = () => { shown.textContent = bpm ? bpm.toFixed(1) : "—"; useB.disabled = !bpm; };
+    pad.onpointerdown = (e) => { e.preventDefault(); const now = performance.now(); if (taps.length && now - taps[taps.length - 1] > 2200) taps = []; taps.push(now); taps = taps.slice(-16); buzz("soft");
+      if (taps.length >= 4) { const g = taps.slice(1).map((x, k) => x - taps[k]).sort((a, b) => a - b), med = g[g.length >> 1]; bpm = Math.round(600000 / med) / 10; }
+      show(); pad.animate([{ transform: "scale(.97)" }, { transform: "scale(1)" }], 110); };
+    $('[data-a="half"]', out).onclick = () => { if (bpm) { bpm = Math.round(bpm * 5) / 10; show(); } };
+    $('[data-a="dbl"]', out).onclick = () => { if (bpm) { bpm = Math.round(bpm * 20) / 10; show(); } };
+    $('[data-a="reset"]', out).onclick = () => { taps = []; bpm = 0; show(); };
+    useB.onclick = () => { if (bpm) { use(bpm); out.innerHTML = `<small class="mono">${t("tapSet", bpm.toFixed(1))}</small>`; } };
+    out.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   // ------------------------------------------------------------ oracle

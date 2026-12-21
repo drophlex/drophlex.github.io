@@ -41,7 +41,9 @@
       const o = out.get(k); if (!o || o.w < w) out.set(k, { text: c, key: k, w });
     };
     for (const l of lines) {
-      const s = String(l.text || "").toUpperCase().replace(/[|•·,;()[\]{}"“”]/g, " ");
+      const raw = String(l.text || "").toUpperCase().replace(/[|•·,;()[\]{}"“”]/g, " ");
+      // letters the camera reads inside numbers: 1O34 → 1034, 6360 O11 → 6360 011, 12I4 → 1214
+      const s = raw.replace(/(?<=\d)[OQD](?=\d)|(?<=\d[\s.-])[OQ](?=\d)|(?<=\d)[OQ](?=[\s.-]?\d)/g, "0").replace(/(?<=\d)[IL](?=\d)/g, "1");
       const base = 1 + Math.min(1, (l.h || 0) * 12); // a little more trust for bigger print
       // letters + digits, with or without a gap: NFC 37163, ST-2108, SMLP 1234, BMGCAT462BOX, R1 643817, 6.23456
       for (const m of s.matchAll(/\b([A-Z]{1,7}[\s.-]?\d[\d\s.-]{1,9}\d(?:[\s.-]?[A-Z]{1,4})?|[A-Z]{2,7}\d{2,7}[A-Z]{1,4}|[A-Z]\d[\s.-]?\d{4,7}|\d{1,3}[.-]\d{3,7}(?:[.-]\d{1,3})?)\b/g))
@@ -78,7 +80,11 @@
   /** everything worth searching, from one reading */
   function evidence(lines, codes = []) {
     const all = (lines || []).filter((l) => l && l.text);
-    const cats = catalogue(all), big = headline(all, cats);
+    const cats = catalogue(all);
+    // a label's name printed in front of the number (VERTIGO 6360 011): the number alone is what the archive files
+    for (const c of [...cats]) { const lw = c.text.match(/^([A-Z&]+)[\s.-]+(?=\d)/); if (lw && LABELS.has(fold(lw[1]))) { const t = c.text.slice(lw[0].length), k = catKey(t); if (k.length >= 4 && !cats.some((x) => x.key === k)) cats.push({ text: t, key: k, w: c.w + 0.1 }); } }
+    cats.sort((a, b) => b.w - a.w);
+    const big = headline(all, cats);
     const text = fold(all.map((l) => l.text).join(" ")), toks = new Set(words(text).filter((w) => w.length > 1 && !STOP.has(w)));
     const sig = [...codes].sort().join(",") + "|" + cats.map((c) => c.key).join(",") + "|" + big.map((b) => squash(b.text)).join(",");
     return { codes: [...new Set(codes)], cats, big, label: big.label || "", text, toks, sig, empty: !codes.length && !cats.length && !big.length };
@@ -87,14 +93,21 @@
   /** the searches to run, most precise first (Discogs query strings) */
   function plan(ev) {
     const q = [];
-    for (const c of ev.cats.slice(0, 2)) { q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.text)}` }); if (c.text !== c.key) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.key)}` }); }
+    for (const c of ev.cats.slice(0, 2)) {
+      q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.text)}` }); if (c.text !== c.key) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.key)}` });
+      // the camera's usual slips inside the number part: O→0, I/L→1, S→5, B→8 (letters before the first digit stay letters)
+      const m = c.text.match(/^([A-Z]*[\s.-]?)(.*)$/), fixd = m ? m[1] + m[2].replace(/[OQD]/g, "0").replace(/[IL|]/g, "1").replace(/S/g, "5").replace(/B/g, "8") : c.text;
+      if (fixd !== c.text) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(fixd)}` });
+      // a label's name printed in front of the number: VERTIGO 6360 011 → 6360 011
+      const lw = c.text.match(/^([A-Z&]+)[\s.-]+(?=\d)/); if (lw && LABELS.has(fold(lw[1]))) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.text.slice(lw[0].length))}` });
+    }
     const b = ev.big.map((x) => x.text.replace(/[^\p{L}\p{N}'&.\s-]/gu, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
     if (b.length >= 2) {
       q.push({ kind: "text", qs: `artist=${encodeURIComponent(b[0])}&release_title=${encodeURIComponent(b[1])}` });
       q.push({ kind: "text", qs: `artist=${encodeURIComponent(b[1])}&release_title=${encodeURIComponent(b[0])}` });
       q.push({ kind: "text", qs: `q=${encodeURIComponent(b.slice(0, 2).join(" "))}` });
     } else if (b.length) q.push({ kind: "text", qs: `q=${encodeURIComponent(b[0])}` + (ev.label ? `&label=${encodeURIComponent(ev.label)}` : "") });
-    return q.slice(0, 7);
+    const seen = new Set(); return q.filter((x) => !seen.has(x.qs) && seen.add(x.qs)).slice(0, 8);
   }
 
   /** how well a candidate fits the evidence: 0…100 and why */

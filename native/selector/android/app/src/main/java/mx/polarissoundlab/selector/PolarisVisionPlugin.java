@@ -3,7 +3,12 @@ package mx.polarissoundlab.selector;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
+import android.content.Context;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.util.Base64;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -48,6 +53,8 @@ public class PolarisVisionPlugin extends Plugin {
         r.put("text", true);
         r.put("codes", true);
         r.put("engine", "mlkit");
+        r.put("live", false);
+        r.put("print", true);
         call.resolve(r);
     }
 
@@ -109,6 +116,43 @@ public class PolarisVisionPlugin extends Plugin {
             out.put("width", (int) W); out.put("height", (int) H);
             call.resolve(out);
             bmp.recycle();
+        });
+    }
+
+    /** stickers and sheets through Android's print service (or Save as PDF from the same screen) */
+    private WebView printWeb;
+
+    @PluginMethod
+    public void printPage(PluginCall call) {
+        final String html = call.getString("html");
+        final String name = call.getString("name", "Polaris Selector");
+        final String size = call.getString("size", "letter");
+        if (html == null) { call.reject("no html"); return; }
+        getActivity().runOnUiThread(() -> {
+            WebView w = new WebView(getActivity());
+            printWeb = w;
+            w.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    view.postDelayed(() -> {
+                        PrintManager pm = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+                        PrintAttributes.Builder b = new PrintAttributes.Builder();
+                        if ("a4".equals(size)) b.setMediaSize(PrintAttributes.MediaSize.ISO_A4);
+                        else if ("letter".equals(size)) b.setMediaSize(PrintAttributes.MediaSize.NA_LETTER);
+                        else {
+                            String[] p = size.split(",");
+                            try {
+                                int wm = (int) Math.round(Double.parseDouble(p[0]) / 25.4 * 1000), hm = (int) Math.round(Double.parseDouble(p[1]) / 25.4 * 1000);
+                                b.setMediaSize(new PrintAttributes.MediaSize("polaris_" + size, "Label " + size + " mm", wm, hm));
+                            } catch (Exception e) { b.setMediaSize(PrintAttributes.MediaSize.NA_LETTER); }
+                        }
+                        b.setMinMargins(PrintAttributes.Margins.NO_MARGINS);
+                        pm.print(name, view.createPrintDocumentAdapter(name), b.build());
+                        JSObject r = new JSObject(); r.put("printed", true); call.resolve(r);
+                    }, 500);
+                }
+            });
+            w.loadDataWithBaseURL("https://localhost/", html, "text/html", "utf-8", null);
         });
     }
 }
