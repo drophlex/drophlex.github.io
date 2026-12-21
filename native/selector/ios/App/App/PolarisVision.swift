@@ -51,10 +51,12 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
     private var printer: StickerPrinter?
 
     @objc func available(_ call: CAPPluginCall) {
-        call.resolve(["text": true, "codes": true, "engine": "apple-vision", "live": Self.liveOk, "print": true])
+        Task { @MainActor in
+            call.resolve(["text": true, "codes": true, "engine": "apple-vision", "live": Self.liveOk, "print": true])
+        }
     }
 
-    static var liveOk: Bool {
+    @MainActor static var liveOk: Bool {
         if #available(iOS 16.0, *) { return DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
         return false
     }
@@ -141,17 +143,17 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
 
     // MARK: live camera
 
-    @objc func liveAvailable(_ call: CAPPluginCall) { call.resolve(["live": Self.liveOk]) }
+    @objc func liveAvailable(_ call: CAPPluginCall) { Task { @MainActor in call.resolve(["live": Self.liveOk]) } }
 
     @objc func liveStart(_ call: CAPPluginCall) {
-        guard #available(iOS 16.0, *), Self.liveOk else { call.reject("unavailable"); return }
         let opts = LiveOptions(call)
-        DispatchQueue.main.async {
+        Task { @MainActor in
+            guard Self.liveOk else { call.reject("unavailable"); return }
             if let open = self.live as? LiveScanController {
                 open.restart(opts); call.resolve(["live": true]); return
             }
             AVCaptureDevice.requestAccess(for: .video) { granted in
-                DispatchQueue.main.async {
+                Task { @MainActor in
                     guard granted else { call.reject("denied"); return }
                     let vc = LiveScanController(opts: opts)
                     vc.onRead = { [weak self] r in self?.notifyListeners("liveRead", data: r) }
