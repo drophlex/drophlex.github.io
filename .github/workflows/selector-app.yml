@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 jobs:
   ios:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[selector-web-only]')
     runs-on: macos-26
     env:
       HAS_ASC: ${{ secrets.ASC_KEY_P8 != '' }}
@@ -45,6 +46,7 @@ jobs:
           python3 $GITHUB_WORKSPACE/.github/ios-sign-upload.py $RUNNER_TEMP/App.xcarchive mx.polarissoundlab.selector
 
   android:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[selector-web-only]')
     runs-on: ubuntu-latest
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}

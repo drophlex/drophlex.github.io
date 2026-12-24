@@ -53,7 +53,7 @@
       trialH: "30 days of Pro, free", trialGo: "Start the free 30-day trial", trialOn: "Your 30 days of Pro start now.", tryFree: "Try Pro free",
       trialNone: "You're on the free plan.", trialTerms: (r, sl, se, li) => `Everything unlocked for 30 days, no charge. When the trial ends you keep the free plan: up to ${r} records, sets of up to ${sl}, ${se} saved sets and ${li} listens a month. Pro is a single purchase; nothing is charged automatically.`,
       "dg.btn": "Import from Discogs", dgH: "Bring your <em>Discogs</em> collection.", dgL: "Type your Discogs username: your records come in with covers, label and year, then the tracklists load in the background.",
-      dgUser: "Discogs username", dgToken: "Personal token (only if your collection is private)", dgTokenHow: "discogs.com › Settings › Developers › Generate new token. It stays on this device.",
+      dgUser: "Discogs username", dgToken: "Personal token for search or private collections", dgTokenHow: "discogs.com › Settings › Developers › Generate new token. Used only for this session and sent only to Discogs.",
       dgGo: "Import my collection", dgCsv: "Or upload the CSV you exported from Discogs (Collection › Export)", dgReading: (n, t) => `Reading your collection… ${n}${t ? " / " + t : ""}`,
       dgDone: (n, k) => `${n} records added${k ? `, ${k} were already here` : ""}. Tracklists are loading in the background.`, dgNone: "Nothing new: every record is already in your crate.",
       dgNoUser: "That username doesn't exist on Discogs.", dgPrivate: "That collection is private. Add your personal token below and try again.", dgBusy: "Discogs asked us to slow down. Wait a minute and try again.",
@@ -113,7 +113,7 @@
       trialH: "30 días de Pro, gratis", trialGo: "Empezar la prueba gratis de 30 días", trialOn: "Tus 30 días de Pro empiezan ahora.", tryFree: "Prueba Pro gratis",
       trialNone: "Estás en el plan gratis.", trialTerms: (r, sl, se, li) => `Todo desbloqueado durante 30 días, sin costo. Al terminar la prueba conservas el plan gratis: hasta ${r} discos, sets de hasta ${sl}, ${se} sets guardados y ${li} escuchas al mes. Pro es una sola compra; no se cobra nada automáticamente.`,
       "dg.btn": "Importar de Discogs", dgH: "Trae tu colección de <em>Discogs</em>.", dgL: "Escribe tu usuario de Discogs: tus discos llegan con portada, sello y año, y luego las canciones se cargan en segundo plano.",
-      dgUser: "Usuario de Discogs", dgToken: "Token personal (solo si tu colección es privada)", dgTokenHow: "discogs.com › Settings › Developers › Generate new token. Se queda en este dispositivo.",
+      dgUser: "Usuario de Discogs", dgToken: "Token personal para búsquedas o colecciones privadas", dgTokenHow: "discogs.com › Settings › Developers › Generate new token. Solo se usa en esta sesión y se envía únicamente a Discogs.",
       dgGo: "Importar mi colección", dgCsv: "O sube el CSV que exportaste de Discogs (Collection › Export)", dgReading: (n, t) => `Leyendo tu colección… ${n}${t ? " / " + t : ""}`,
       dgDone: (n, k) => `${n} discos agregados${k ? `; ${k} ya estaban` : ""}. Las canciones se cargan en segundo plano.`, dgNone: "Nada nuevo: todos los discos ya están en tu colección.",
       dgNoUser: "Ese usuario no existe en Discogs.", dgPrivate: "Esa colección es privada. Agrega tu token personal abajo e inténtalo otra vez.", dgBusy: "Discogs pidió ir más despacio. Espera un minuto e inténtalo otra vez.",
@@ -148,6 +148,11 @@
   st.records ||= []; st.log ||= []; st.first ||= Date.now(); st.lang ||= (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
   st.oracle ||= { venue: "club", mood: "groovy", count: 10, range: 8, keylock: false }; st.listens ||= { m: "", n: 0 };
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch {} };
+  // Remove the legacy persisted token, leaving the collection and preferences intact.
+  if (st.discogs && Object.prototype.hasOwnProperty.call(st.discogs, "token")) {
+    delete st.discogs.token;
+    save();
+  }
   const t = (k, ...a) => { const v = W[st.lang][k] ?? W.en[k] ?? k; return typeof v === "function" ? v(...a) : v; };
   let isPro = false;
   /* the App Store / Google Play edition sells Pro through the store itself */
@@ -225,7 +230,7 @@
   addEventListener("hashchange", route);
 
   function modal(html, onOpen) { stopCamSafe(); $("#mbody").innerHTML = html; $("#modal").hidden = false; onOpen && onOpen($("#mbody")); }
-  const closeModal = () => { $("#modal").hidden = true; stopListen(); stopCamSafe(); };
+  const closeModal = () => { $("#modal").hidden = true; const secretField = $("#dgT"); if (secretField) secretField.value = ""; stopListen(); stopCamSafe(); };
   $("#mclose").onclick = closeModal; $("#modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
@@ -496,7 +501,7 @@
   const dgLog = [], budget = () => { const now = Date.now(); while (dgLog.length && now - dgLog[0] > 60000) dgLog.shift(); return 54 - dgLog.length; };
   async function dgFast(qs) {
     dgLog.push(Date.now());
-    const r = await fetch(dgQ(`${DG}/database/search?${qs}&type=release&per_page=12`), { headers: { Accept: "application/vnd.discogs.v2.discogs+json" } }).catch(() => null);
+    const r = await discogsFetch(`${DG}/database/search?${qs}&type=release&per_page=12`).catch(() => null);
     if (!r) throw new Error("net"); if (r.status === 429) { for (let i = 0; i < 20; i++) dgLog.push(Date.now()); throw new Error("busy"); }
     if (!r.ok) return []; const j = await r.json(); return (j.results || []).map(fromDG);
   }
@@ -506,11 +511,17 @@
 
   /** search the archives with everything read, weigh each answer, and say how sure we are */
   async function identify(ev, f, live) {
-    const plan = RD.plan(ev);
+    const plan = hasToken() ? RD.plan(ev) : [];
     if (live && budget() < plan.filter((x) => !lookCache.has(x.qs)).length + 8) return { ranked: [], verdict: { sure: false }, skipped: true };
     const jobs = plan.map((x) => dgCached(x.qs).catch((e) => { if (e.message === "busy") throw e; return []; }));
     if (ev.codes.length) jobs.push(...ev.codes.map((c) => codeOnline(c)));
     let list = tidy((await Promise.all(jobs)).flat());
+    if (!hasToken() && !list.length && ev.cats.length) {
+      const cat = ev.cats[0].text.replace(/[^A-Za-z0-9 .-]/g, " ").trim();
+      const query = encodeURIComponent('catno:"' + cat + '"');
+      if (cat) list = await within(mb("https://musicbrainz.org/ws/2/release/?query=" + query + "&fmt=json&limit=10", 1)
+        .then(j => (j.releases || []).map(x => ({ ...fromMB(x), catno: (x["label-info"] || []).find(l => l["catalog-number"])?.["catalog-number"] || "" }))).catch(() => []), 3000, []);
+    }
     if (!list.length && ev.big.length) list = await within(textOnline(ev.big.map((b) => b.text).join(" "), true).catch(() => []), 5000, []);
     const wanted = list.map((c) => ({ c, w: RD.weigh(c, ev, null) })).sort((a, b) => b.w.score - a.w.score).slice(0, 10);
     // the artwork has the last word: compare the photo with each candidate's cover
@@ -798,15 +809,19 @@
   $("#scanBtn").onclick = scanModal;
   // ------------------------------------------------------------ Discogs: link a collection, import it, fill tracklists in the background
   const DG = "https://api.discogs.com", dgName = (a) => String(a || "").replace(/\s\(\d+\)$/, "").replace(/\*$/, "");
-  // Polaris Selector's own Discogs app key: every customer gets the Discogs engine (search, barcodes, catalogue numbers,
-  // public collections) with no account and no setup. A personal token, if someone adds one, is used instead (private collections).
-  const DG_APP = { key: "HvoPhaHdYabbMWsEcBrb", secret: "lulOvqguwvAaVQfRJepyeUoNqCTwWUsY" };
-  const dgAuth = () => { const tk = st.discogs && st.discogs.token; if (tk) return "token=" + encodeURIComponent(tk);
-    return DG_APP.key.startsWith("__") ? "" : `key=${encodeURIComponent(DG_APP.key)}&secret=${encodeURIComponent(DG_APP.secret)}`; };
-  const dgQ = (url) => { const a = dgAuth(); return url + (a ? (url.includes("?") ? "&" : "?") + a : ""); };
+  // Personal access is session-only. No shared credentials in web or native bundles.
+  let sessionToken = "";
+  const dgAuth = () => sessionToken;
+  function discogsFetch(url) {
+    const target = new URL(url);
+    if (target.origin !== DG || target.username || target.password) throw new Error("net");
+    const headers = { Accept: "application/vnd.discogs.v2.discogs+json" };
+    if (sessionToken) headers.Authorization = "Discogs token=" + sessionToken;
+    return fetch(target.href, { headers, credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" });
+  }
   async function dgGet(url) {
     for (let i = 0; i < 4; i++) {
-      const r = await fetch(dgQ(url), { headers: { Accept: "application/vnd.discogs.v2.discogs+json" } }).catch(() => null);
+      const r = await discogsFetch(url).catch(() => null);
       if (!r) throw new Error("net");
       if (r.ok) return r.json();
       if (r.status === 429) { await new Promise((ok) => setTimeout(ok, 15000 * (i + 1))); continue; }
@@ -856,13 +871,14 @@
     const d = st.discogs || {};
     modal(`<div class="pro"><h2>${t("dgH")}</h2><p class="lede">${t("dgL")}</p><p class="lede" style="font-size:13px">${t("dgOwn")}</p>
       <form id="dgF" class="keyform" style="border:0;padding-top:0"><label class="mono" style="font-size:10.5px;letter-spacing:.12em">${t("dgUser")}<input id="dgU" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(d.user || "")}" required></label>
-      <details${d.token ? " open" : ""}><summary class="mono" style="font-size:10.5px;letter-spacing:.12em;cursor:pointer">${t("dgToken")}</summary><input id="dgT" autocomplete="off" spellcheck="false" value="${esc(d.token || "")}" style="margin-top:6px"><p class="lede" style="font-size:12.5px;margin:6px 0 0">${t("dgTokenHow")}</p></details>
+      <details${sessionToken ? " open" : ""}><summary class="mono" style="font-size:10.5px;letter-spacing:.12em;cursor:pointer">${t("dgToken")}</summary><input id="dgT" type="password" autocomplete="off" spellcheck="false" style="margin-top:6px"><p class="lede" style="font-size:12.5px;margin:6px 0 0">${t("dgTokenHow")}</p></details>
       <button class="btn gold big">${d.user ? t("dgSync") : t("dgGo")}</button><p id="dgM" class="lede" role="status"></p></form>${dgCredit()}
       <label class="btn ghost sm" style="margin-top:6px;white-space:normal;text-align:left;line-height:1.3">${t("dgCsv")}<input type="file" id="dgCsv" accept=".csv,text/csv" hidden></label></div>`, (m) => {
+      $("#dgT", m).value = sessionToken;
       const msg = $("#dgM", m), done = (res) => { msg.innerHTML = res.added ? t("dgDone", res.added, res.known) + (res.capped ? " " + t("dgLimit", FREE.records) : "") : t("dgNone"); if (res.added) toast(t("added")); };
       $("#dgF", m).onsubmit = async (e) => {
         e.preventDefault(); const user = $("#dgU", m).value.trim().replace(/^.*discogs\.com\/(user\/)?/i, "").replace(/\/.*$/, ""), token = $("#dgT", m).value.trim(); if (!user) return;
-        st.discogs = { user, token }; save(); const btn = $("button.gold", m); btn.disabled = true; const list = [];
+        sessionToken = token; lookCache.clear(); st.discogs = { user }; save(); const btn = $("button.gold", m); btn.disabled = true; const list = [];
         try {
           for (let page = 1, pages = 1; page <= pages; page++) {
             const j = await dgGet(`${DG}/users/${encodeURIComponent(user)}/collection/folders/0/releases?per_page=100&page=${page}&sort=added&sort_order=desc`);
