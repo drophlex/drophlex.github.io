@@ -454,7 +454,7 @@ final class LiveScanController: UIViewController, DataScannerViewControllerDeleg
         frameV.flash()
         Task { @MainActor in
             let img = try? await scanner.capturePhoto()
-            if !keep { paused = true }
+            if !keep && img != nil { paused = true }
             done(img)
         }
     }

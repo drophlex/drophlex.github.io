@@ -217,7 +217,7 @@
   // ---------------------------------------------------------------- listening: tempo and key from audio
   /** tempo from mono PCM: onset envelope + autocorrelation, 70..180 BPM */
   E.detectBPM = (pcm, sr) => {
-    const hop = 512, frame = 1024, n = Math.floor((pcm.length - frame) / hop);
+    const hop = Math.max(1, Math.round(sr * 0.005)), frame = hop * 4, n = Math.floor((pcm.length - frame) / hop);
     if (n < 50) return 0;
     const env = new Float32Array(n);
     let prev = 0;
@@ -227,17 +227,45 @@
       e = Math.log(1e-9 + e); env[i] = Math.max(0, e - prev); prev = e;
     }
     let mean = 0; for (const v of env) mean += v; mean /= n; for (let i = 0; i < n; i++) env[i] -= mean;
-    const fps = sr / hop, lo = Math.floor(fps * 60 / 180), hi = Math.ceil(fps * 60 / 70);
-    let best = 0, bestLag = 0; const ac = [];
-    for (let lag = lo; lag <= hi; lag++) {
-      let s = 0; for (let i = lag; i < n; i++) s += env[i] * env[i - lag];
-      s /= (n - lag); ac[lag] = s;
-      const bpm = 60 * fps / lag, w = Math.exp(-0.5 * (Math.log2(bpm / 120) / 0.9) ** 2);   // gentle preference around 120
-      if (s * w > best) { best = s * w; bestLag = lag; }
+    // Smooth adjacent onset bins so a pulse between bins still contributes.
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = n-1; i > 0; i--) env[i] = (env[i]+env[i-1])*0.5;
     }
-    if (!bestLag) return 0;
-    const y0 = ac[bestLag - 1] || 0, y1 = ac[bestLag], y2 = ac[bestLag + 1] || 0, den = y0 - 2 * y1 + y2;
-    const lag = bestLag + (den ? 0.5 * (y0 - y2) / den : 0);
+    const fps = sr / hop, lo = Math.floor(fps * 60 / 180), hi = Math.ceil(fps * 60 / 70);
+    if (n < hi * 2) return 0;
+    const ac = new Float64Array(hi + 2);
+    function corr(lag) {
+      let sum = 0;
+      for (let i = lag; i < n; i++) sum += env[i] * env[i-lag];
+      return sum / (n-lag);
+    }
+    for (let l = lo-1; l <= hi+1; l++) ac[l] = corr(l);
+    let best = 0, period = 0;
+    for (let l = lo; l <= hi; l++) {
+      if (ac[l] > best) { best = ac[l]; period = l; }
+    }
+    if (!period) return 0;
+    // Resolve half-time only when the faster pulse is almost as strong.
+    const half = Math.round(period / 2);
+    if (half >= lo && Math.max(ac[half], ac[half-1]) >= best * 0.8) {
+      period = half > lo && ac[half-1] > ac[half] ? half-1 : half;
+    }
+    const peak = (lag, left, mid, right) => {
+      const den = left - 2 * mid + right;
+      return lag + (den < 0 ? Math.max(-0.5,Math.min(0.5,0.5*(left-right)/den)) : 0);
+    };
+    let lag = peak(period, ac[period-1], ac[period], ac[period+1]);
+    // A later peak reduces the quantisation error of one beat.
+    const beats = Math.min(8, Math.floor(n / (3 * lag)));
+    if (beats >= 2) {
+      const target = Math.round(lag * beats);
+      let k = target, score = 0;
+      for (let j = target - 3; j <= target + 3; j++) {
+        const c = corr(j);
+        if (c > score) { k = j; score = c; }
+      }
+      if (score > best * 0.55) lag = peak(k,corr(k-1),score,corr(k+1)) / beats;
+    }
     return Math.round(600 * fps / lag) / 10;
   };
   // Krumhansl-Kessler key profiles

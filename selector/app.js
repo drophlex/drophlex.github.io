@@ -322,7 +322,14 @@
       catno: x.catno && x.catno !== "none" ? x.catno : "", master: x.master_id || 0, country: x.country || "" }; };
   const isVinyl = (c) => /vinyl|\blp\b|12"|10"|7"/i.test(c.fmt);
   const hasToken = () => !!dgAuth();
-  const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => []) : Promise.resolve([]);
+  function searchError(e) {
+    const es = st.lang === "es";
+    if (navigator.onLine === false) return es ? "Sin conexión. Puedes consultar tu colección." : "Offline. Your crate is still available.";
+    if (e.message === "private") return es ? "Discogs rechazó el acceso. Revisa la conexión con Discogs." : "Discogs denied access. Check your Discogs connection.";
+    if (e.message === "busy") return es ? "Límite de Discogs. Intenta de nuevo en un minuto." : "Discogs rate limit. Try again in a minute.";
+    return es ? "No se pudo consultar Discogs. Comprueba tu conexión." : "Could not reach Discogs. Check your connection.";
+  }
+  const dgSearch = (qs) => hasToken() ? dgFast(qs) : Promise.resolve([]);
   const tidy = (list) => { const seen = new Set(); return list.filter((c) => { const k = c.src + c.id; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => isVinyl(b) - isVinyl(a)); };
   /** a barcode online: Discogs (knows most vinyl) and MusicBrainz at the same time, only exact matches */
   const within = (p, ms, dflt) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(dflt), ms))]);
@@ -331,7 +338,10 @@
     const dgP = dgSearch(`barcode=${encodeURIComponent(vs[0])}`).then((l) => l.length || !vs[1] ? l : dgSearch(`barcode=${encodeURIComponent(vs[1])}`));
     const mbP = mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(vs.map((v) => "barcode:" + v).join(" OR "))}&fmt=json&limit=10`, 2).then((j) => (j.releases || []).map(fromMB)).catch(() => []);
     // Discogs answers for almost every vinyl: when it does, MusicBrainz gets a moment, never the whole wait
-    const dg = await dgP, mbr = await within(mbP, dg.some(c => c.codes.includes(code)) ? 80 : dg.length ? 900 : 5000, []);
+    let failure;
+    const dg = await dgP.catch(e => { failure = e; return []; });
+    const mbr = await within(mbP, failure ? 900 : dg.some(c => c.codes.includes(code)) ? 80 : dg.length ? 900 : 5000, []);
+    if (failure && !mbr.some(c => c.codes.includes(code))) throw failure;
     return tidy([...dg.filter((c) => !c.codes.length || c.codes.includes(code)), ...mbr.filter((c) => c.codes.includes(code))]);
   }
   /** words online (typed, or read off a sleeve). MusicBrainz is asked for albums (release groups): one row per album, and how many
@@ -360,8 +370,10 @@
   async function textOnline(q, fromCover) {
     const clean = q.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").replace(/\s+/g, " ").trim();
     const query = fromCover ? `releasegroup:(${clean}) OR artist:(${clean})` : `(artist:(${clean}) AND releasegroup:(${clean})) OR (${clean})`;
-    const [dg, mbr] = await Promise.all([dgSearch(`q=${encodeURIComponent(clean)}`),
+    let failure;
+    const [dg, mbr] = await Promise.all([dgSearch(`q=${encodeURIComponent(clean)}`).catch(e => { failure = e; return []; }),
       mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=50`).then((j) => (j["release-groups"] || []).map(fromRG)).catch((e) => { if (e.message === "busy" && !hasToken()) throw e; return []; })]);
+    if (failure && !mbr.length) throw failure;
     return rankCands([...dg, ...mbr], clean);
   }
   /** catalogue-number candidates read off a centre label or a spine */
@@ -407,7 +419,7 @@
       if (!list.length && !mine.length) { out.innerHTML = `<p class="lede">${t("noRes")}</p>`; return; }
       showCands(list, out, (c) => addCand(c, /^\d{8,14}$/.test(digits) ? { barcode: digits } : {})); showLocal(mine, out);
       if (!hasToken()) out.insertAdjacentHTML("beforeend", `<p class="lede tip">${t("dgTip")}</p>`);
-    } catch (e) { out.innerHTML = `<p class="lede">${e.message === "busy" ? t("busy") : t("noRes")}</p>`; showLocal(mine, out); }
+    } catch (e) { out.innerHTML = `<p class="lede">${searchError(e)}</p>`; showLocal(mine, out); }
   };
   async function addFromMB(id, extra = {}, quiet = false) {
     if (!canAddRecord()) return null;
@@ -461,7 +473,8 @@
   if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); pvLive = !!(r && r.live); }, () => { pvOk = false; }); else pvOk = false;
   const PV = () => (pvOk ? pvPlugin : null);
   /** iPhone: Apple's Live Text camera, full screen, reading all the time (falls back to the page camera if it can't start) */
-  const LIVE = () => !!(PV() && pvLive && !st.webCam);
+  delete st.webCam; // old releases persisted a temporary Live Text failure
+  const LIVE = () => !!(PV() && pvLive);
   /** a picture (data URL) on a canvas */
   const imgCanvas = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); ok(c); }; im.onerror = no; im.src = src; });
   /** the older full-screen barcode reader, only where the native reader isn't in the build */
@@ -526,7 +539,8 @@
     dgLog.push(Date.now());
     const r = await fetch(dgQ(`${DG}/database/search?${qs}&type=release&per_page=12`), { headers: { Accept: "application/vnd.discogs.v2.discogs+json" } }).catch(() => null);
     if (!r) throw new Error("net"); if (r.status === 429) { for (let i = 0; i < 20; i++) dgLog.push(Date.now()); throw new Error("busy"); }
-    if (!r.ok) return []; const j = await r.json(); return (j.results || []).map(fromDG);
+    if (!r.ok) throw new Error([401,403].includes(r.status) ? "private" : "net");
+    const j = await r.json(); return (j.results || []).map(fromDG);
   }
   /** every archive search goes through here once: same question, same answer */
   const lookCache = new Map();
@@ -535,10 +549,13 @@
   /** search the archives with everything read, weigh each answer, and say how sure we are */
   async function identify(ev, f, live) {
     const plan = RD.plan(ev);
-    if (live && budget() < plan.filter((x) => !lookCache.has(x.qs)).length + 8) return { ranked: [], verdict: { sure: false }, skipped: true };
-    const jobs = plan.map((x) => dgCached(x.qs).catch((e) => { if (e.message === "busy") throw e; return []; }));
+    if (live && budget() < plan.filter((x) => !lookCache.has(x.qs)).length + 8) return { ranked: [], verdict: { sure: false }, skipped: true, err: new Error("busy") };
+    const jobs = plan.map((x) => dgCached(x.qs));
     if (ev.codes.length) jobs.push(...ev.codes.map((c) => codeOnline(c)));
-    let list = tidy((await Promise.all(jobs)).flat());
+    const responses = await Promise.allSettled(jobs);
+    let list = tidy(responses.filter(r => r.status === "fulfilled").flatMap(r => r.value));
+    const failure = responses.find(r => r.status === "rejected");
+    if (!list.length && failure) throw failure.reason;
     if (!list.length && ev.big.length) list = await within(textOnline(ev.big.map((b) => b.text).join(" "), true).catch(() => []), 5000, []);
     const wanted = list.map((c) => ({ c, w: RD.weigh(c, ev, null) })).sort((a, b) => b.w.score - a.w.score).slice(0, 10);
     // the artwork has the last word: compare the photo with each candidate's cover
@@ -653,6 +670,11 @@
         let res; try { res = await identify(ev, f, !force); } catch (e) { res = { ranked: [], verdict: { sure: false }, err: e }; }
         cam.classList.remove("busy"); if (nat) lu({ busy: false }); if (looking === ev.sig) looking = ""; if (!res.skipped) tried.push(toks(ev));
         if (!active() || (paused && !force)) return;
+        if (res.err && !force) {
+          const status = searchError(res.err);
+          if (nat) lu({ status }); else msg.textContent = status;
+          return;
+        }
         const { ranked, verdict } = res;
         if (verdict.sure) { const mine = st.records.find((r) => (ranked[0].src === "dg" ? r.discogsId === ranked[0].id : r.mbid === ranked[0].id)); if (mine && resting(mine.id) && !force) return;
           return mine ? found(mine, verdict.how === "code" ? "code" : "cover", f && f[0]) : sureCard(ranked[0], ev, f, ranked.slice(1)); }
@@ -665,7 +687,7 @@
           if (nat) lu({ status: t("liveKeep") });
           return;
         }
-        if (!ranked.length) { msg.innerHTML = res.err && res.err.message === "busy" ? t("busy") : t(ev.empty ? "readNo" : "noRes"); out.innerHTML = ""; if (!ev.empty) fix(ev, f, pic); fallback(ev.big.map((b) => b.text).join(" "), pic); return; }
+        if (!ranked.length) { msg.innerHTML = res.err ? searchError(res.err) : t(ev.empty ? "readNo" : "noRes"); out.innerHTML = ""; if (!ev.empty) fix(ev, f, pic); fallback(ev.big.map((b) => b.text).join(" "), pic); return; }
         msg.innerHTML = t("isThis"); out.innerHTML = ""; options(ranked, ev, f, out, false, pic);
       };
       const askAI = async (pic) => {
@@ -681,14 +703,14 @@
       const onCode = async (code) => {
         const mine = st.records.find((r) => recCode(r) === code); if (mine && resting(mine.id) && !paused) { if (!nat) { clearTimeout(camLoop); camLoop = setTimeout(tick, 300); } return; } freeze(); if (mine) return found(mine, "code");
         cam.classList.add("got"); buzz("tick"); msg.innerHTML = t("gotCode", code); chip("code", code);
-        if (!canAddRecord()) { resume(); return; }
+        if (!canAddRecord()) return;
         try {
           const ev = RD.evidence([], [code]), res = await identify(ev, null), list = res.ranked;
           if (!active()) return;
           if (list.length && (res.verdict.sure || list.length === 1)) return sureCard(list[0], ev, frame, list.slice(1));
           if (list.length) { msg.innerHTML = t("isThis"); out.innerHTML = ""; options(list, ev, frame); return; }
           msg.innerHTML = t("noCode", code); fallback(code, null);
-        } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("noRes"); fallback(code, null); }
+        } catch (e) { msg.innerHTML = searchError(e); fallback(code, null); }
       };
       /** the phone reads the frame: barcodes go straight through, words and catalogue numbers are searched once they hold still */
       const nativeRead = async (force) => {
@@ -790,7 +812,7 @@
           // no Live Text on this phone (or the camera was refused): the page camera, as before
           liveSubs.forEach((h) => h.remove()); liveSubs = []; liveOff = null; liveUp = false;
           if (/denied/.test(String(e && e.message))) { msg.innerHTML = t("camNo"); return false; }
-          st.webCam = 1; save(); nat = false; scanEl.classList.remove("nat"); $("#shotL", m).textContent = t("shotN"); $(".lede", m).textContent = t("scanHintN");
+          nat = false; scanEl.classList.remove("nat"); $("#shotL", m).textContent = t("shotN"); $(".lede", m).textContent = t("scanHintN");
           if (await startCam()) tick(); return false;
         }
       }
@@ -811,9 +833,12 @@
         if (!canAddRecord()) return;
         lu({ busy: true, status: t("reading") });
         let r = null; try { r = await PV().liveShoot({}); } catch {}
-        if (!r || !r.image) { lu({ busy: false, status: t("liveKeep") }); return; }
+        if (!active() || !liveUp || paused) return;
+        const recover = () => lu({ busy: false, pause: false, status: t("liveKeep") });
+        if (!r || !r.image) return recover();
         const pic = await imgCanvas("data:image/jpeg;base64," + r.image).catch(() => null);
-        if (!pic) return;
+        if (!active() || !liveUp || paused) return;
+        if (!pic) return recover();
         const sq = Math.min(pic.width, pic.height), f = V.ofFrame(pic, { x: (pic.width - sq) / 2, y: (pic.height - sq) / 2, s: sq }, { dense: true });
         // your own covers first: a record you already have, recognised by its artwork
         const lib = library().filter((e) => !reject.has(e.id));
