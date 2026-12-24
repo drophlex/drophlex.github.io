@@ -1,0 +1,27 @@
+name: Selector iPhone beta compile
+on:
+  push:
+    branches: ['selector/3.8-beta']
+    paths: ['native/selector/ios/**', '.github/workflows/selector-ios-beta.yml']
+permissions:
+  contents: read
+jobs:
+  device:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync iOS
+        working-directory: native/selector
+        run: npm ci && npm run www && npx cap sync ios
+      - name: Build for iPhone without distribution
+        working-directory: native/selector/ios/App
+        run: |
+          set -eo pipefail
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | grep -E 'error:|warning:|BUILD (SUCCEEDED|FAILED)'
