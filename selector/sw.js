@@ -1,6 +1,6 @@
 const prefix = "polaris-selector-v";
-const version = prefix + "3.8.1";
-const shell = ["./", "index.html", "app.css?v=3.8.0", "app.js?v=3.8.1",
+const version = prefix + "3.8.2";
+const shell = ["./", "index.html", "app.css?v=3.8.0", "app.js?v=3.8.2",
   "engine.js?v=3.8.1", "vision.js?v=3.8.0", "reader.js?v=3.7.0",
   "manifest.webmanifest", "icon.svg", "icon-512.png", "../assets/archivo-var.woff2",
   "../assets/SpaceMono-Regular.ttf", "../assets/SpaceMono-Bold.ttf"];
