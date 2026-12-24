@@ -39,6 +39,29 @@ public class PolarisVisionPlugin extends Plugin {
     private TextRecognizer text;
     private BarcodeScanner codes;
 
+    // Best effort only. Google does not guarantee this shortcut, or return a title.
+    @PluginMethod
+    public void openGoogleSong(PluginCall call) {
+        try {
+            String pkg = "com.google.android.googlequicksearchbox";
+            android.content.Intent intent = new android.content.Intent(pkg + ".MUSIC_SEARCH").setPackage(pkg);
+            getActivity().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) { call.reject("unavailable"); }
+    }
+
+    // External app only. Never treat opening Shazam as a successful match.
+    @PluginMethod
+    public void openShazam(PluginCall call) {
+        try {
+            android.content.Intent intent = getContext().getPackageManager()
+                    .getLaunchIntentForPackage("com.shazam.android");
+            if (intent == null) { call.reject("unavailable"); return; }
+            getActivity().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) { call.reject("unavailable"); }
+    }
+
     @Override
     public void load() {
         text = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);

@@ -434,3 +434,36 @@ html{transition:background .25s}
 .stkone{filter:drop-shadow(4px 4px 0 rgba(11,11,13,.85))}.stkone svg{display:block}
 .stkcount{margin:10px 0 12px;font-size:12px}.stkcount b{color:var(--hot)}
 .stkR .btn.big{width:100%;justify-content:center}.stktip{font-size:12px;color:var(--mute);margin-top:10px}
+
+/* Selector 3.8 · listening deck */
+.hero>.sh,.hero>.ident,.hero>h1,.hero>.lede{display:none}
+.deck,.hero>.addrow,.hero>.or,.hero>.search,.hero>#results{max-width:720px;margin-inline:auto}
+.deck{background:#18181b;color:#faf9f6;padding:clamp(16px,3vw,28px);border-top:3px solid #10c7de}
+.deck h1#deckCount{font:850 clamp(21px,4vw,30px)/1.1 var(--sans);text-transform:none;letter-spacing:-.035em;max-width:none;margin:0}
+#deckHint{font:12px/1.5 var(--mono);color:#c2c1c6;margin:5px 0}
+#vinyl{position:relative;display:block;width:clamp(128px,24vh,228px);aspect-ratio:1;margin:17px auto 20px;border-radius:50%;border:1px solid #62626a;background:repeating-radial-gradient(circle,#0c0c0f 0 11%,#323237 11.4% 11.9%,#0c0c0f 12% 13%);padding:0}
+#vinyl span{position:absolute;inset:32%;border-radius:50%;background:radial-gradient(circle,#101013 0 12%,#ef4019 13%)}
+#vinyl span:after{content:"";position:absolute;background:white;left:60%;width:32%;height:2px;top:50%;transform-origin:left;transform:rotate(23deg)}
+#vinyl.playing{animation:recordTurn 1.8s linear infinite;box-shadow:0 0 18px #00c9dd55}
+@keyframes recordTurn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#vinyl.playing,.cam .laser{animation:none}}
+.heard{padding:14px;border:1px solid #02c2df;background:#202024;overflow-wrap:anywhere}
+#earStatus,#findSong{color:#21d7ef;font:700 11px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+#earData{margin-top:6px;font:700 16px/1.35 var(--sans);color:#fff}
+#earData .stat3{--ink:#fff;--paper:#18181b;--hot:#ff6339;--mute:#eee}
+#findSong{padding:10px 0;border:0;background:none}
+.earActions{display:flex;gap:8px;margin-top:10px}
+.earActions button{flex:1;min-height:46px;color:white;background:#29292e;border:1px solid #54545d;font:700 12px var(--mono)}
+.hero .scanBtn,nav button.on{background:#e43a19;color:white}
+nav button.on:before{color:white}
+.hero .scanBtn{padding:12px 16px;border:0;gap:12px}
+.hero .scanBtn .scanIco{width:42px;height:42px;background:transparent;color:#fff}
+.hero .scanBtn b{font-size:24px}
+.hero .scanBtn small{font-size:10px;letter-spacing:0}
+.cam .laser{top:50%;animation:none}
+.cam .frame:after{content:"";position:absolute;inset:37% 0;border-block:1px dashed #1ae0ff99;pointer-events:none}
+@media(max-width:500px){nav button{font-size:10px;padding:10px 4px;flex:1 1 auto;letter-spacing:0}}
+.earActions{flex-wrap:wrap}
+.earActions button{flex:1 1 110px;padding:8px}
+.earActions #googleSong{flex-basis:100%;order:2;color:#21d7ef}
+#earData input{width:100%;margin:10px 0}

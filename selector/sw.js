@@ -1,7 +1,33 @@
-const C="polaris-selector-v3.7.0",F=["./","index.html","app.css","app.js","engine.js","vision.js","reader.js","manifest.webmanifest","icon.svg","icon-512.png","../assets/archivo-var.woff2","../assets/SpaceMono-Regular.ttf","../assets/SpaceMono-Bold.ttf"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))).catch(()=>{}));self.skipWaiting()});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-/* always ask the server first (skipping the browser cache), fall back to the saved copy offline */
-self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
- const req=e.request.mode==="navigate"?new Request(u.href,{cache:"no-cache",credentials:"same-origin"}):new Request(e.request,{cache:"no-cache"});
- e.respondWith(fetch(req).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:e.request.mode==="navigate"})))});
+const prefix = "polaris-selector-v";
+const version = prefix + "3.8.0";
+const shell = ["./", "index.html", "app.css?v=3.8.0", "app.js?v=3.8.0",
+  "engine.js?v=3.5.4", "vision.js?v=3.8.0", "reader.js?v=3.7.0",
+  "manifest.webmanifest", "icon.svg", "icon-512.png", "../assets/archivo-var.woff2",
+  "../assets/SpaceMono-Regular.ttf", "../assets/SpaceMono-Bold.ttf"];
+const urls = new Set(shell.map(path => new URL(path, self.location.href).href));
+
+// Leave the previous worker active if any part of the new shell is missing.
+// Activate between sessions, so an update cannot interrupt a set.
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(version).then(cache =>
+    cache.addAll(shell.map(path => new Request(path, { cache: "reload" })))));
+});
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name.startsWith(prefix) && name !== version)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (request.mode === "navigate") url.search = "";
+  if (!urls.has(url.href)) return;
+  event.respondWith((async () => {
+    const cached = await caches.match(url.href, { cacheName: version });
+    return cached || fetch(request);
+  })());
+});

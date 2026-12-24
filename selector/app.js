@@ -35,8 +35,8 @@
       "tools.listenGo": "Listen", "tools.tap": "Tap tempo", "tools.tapL": "tap with the kick", "tools.reset": "Reset", "tools.pitch": "Pitch", "tools.from": "Record BPM", "tools.to": "Target BPM",
       "tools.wheel": "Camelot wheel", "tools.wheelL": "Tap a key: the bright ones mix with it.",
       "foot.more": "More from the lab", "foot.pro": "Polaris Selector Pro",
-      "crate.scan": "Scan a record", "crate.scanL": "Cover or barcode · finds it in a second", "crate.or": "or type it",
-      scanH: "Point at the <em>record.</em>", scanHint: "Both read by themselves. A record from your crate shows up in a second; for one you don't have yet, press the shutter.",
+      "crate.scan": "Scan a record", "crate.scanL": "Barcode, sleeve or catalogue number", "crate.or": "or type it",
+      scanH: "Point at the <em>record.</em>", scanHint: "Centre the barcode horizontally. No barcode? Frame the sleeve and tap Search online.",
       live: "LIVE", learning: (n, k) => `Learning your covers ${n}/${k}`, knows: (n) => `Knows ${n} cover${n === 1 ? "" : "s"}`, torch: "Light", inCrate: "In your crate", byCode: "barcode", byCover: "cover",
       codeHave: "That barcode is already in your crate.", openRec: "Open it", scanNext: "Scan another", notThis: "Not this one", songsN: "tracks", mine: "yours", online: "Online",
       fix: "Words read on the sleeve – fix them if needed", search: "Search", dgTip: "Tip: link Discogs with your personal token (Import from Discogs) and searches use Discogs too – it knows far more vinyl.",
@@ -78,7 +78,7 @@
       proL2: ["Your whole collection", "Sets of up to 40 records", "Every night in the Journal – the oracle learns", "Listen without limit", "The Booth: play the set live", "Every update"],
       buy: "Get Pro · US$29", haveKey: "I have a key", email: "E-mail you paid with", keyL: "Licence key", activate: "Activate", badKey: "That key doesn't match this e-mail. Copy it again, whole.",
       thanks: "Pro is yours. Thank you for backing Polaris Sound Lab.", trialLeft: (d) => `${d} days left of the full trial.`, trialOver: "Your trial ended – your crate stays yours.", already: "Pro is active on this device.",
-      backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
+      backup: "Backup download started", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
       manualRec: "New record", tap: "tap", pcOut: (p, ok) => ok ? `Set the pitch to <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b> – past the fader, try half or double time`,
     },
     es: {
@@ -95,8 +95,8 @@
       "tools.listenGo": "Escuchar", "tools.tap": "Tap tempo", "tools.tapL": "toca con el bombo", "tools.reset": "Reiniciar", "tools.pitch": "Pitch", "tools.from": "BPM del disco", "tools.to": "BPM objetivo",
       "tools.wheel": "Rueda Camelot", "tools.wheelL": "Toca una tonalidad: las que brillan mezclan con ella.",
       "foot.more": "Más del laboratorio", "foot.pro": "Polaris Selector Pro",
-      "crate.scan": "Escanear un disco", "crate.scanL": "Portada o código · lo encuentra en un segundo", "crate.or": "o escríbelo",
-      scanH: "Apunta al <em>disco.</em>", scanHint: "Las dos se leen solas. Un disco de tu colección aparece en un segundo; para uno que aún no tienes, pulsa el disparador.",
+      "crate.scan": "Escanear un disco", "crate.scanL": "Código de barras, portada o catálogo", "crate.or": "o escríbelo",
+      scanH: "Apunta al <em>disco.</em>", scanHint: "Centra el código de barras en horizontal. Si no tiene código, encuadra la portada y pulsa Buscar en línea.",
       live: "EN VIVO", learning: (n, k) => `Aprendiendo tus portadas ${n}/${k}`, knows: (n) => `Conoce ${n} portada${n === 1 ? "" : "s"}`, torch: "Luz", inCrate: "En tu colección", byCode: "código", byCover: "portada",
       codeHave: "Ese código ya está en tu colección.", openRec: "Abrirlo", scanNext: "Escanear otro", notThis: "No es este", songsN: "canciones", mine: "tuyo", online: "En línea",
       fix: "Palabras leídas en la portada: corrígelas si hace falta", search: "Buscar", dgTip: "Consejo: vincula Discogs con tu token personal (Importar de Discogs) y las búsquedas usarán también Discogs, que conoce muchos más viniles.",
@@ -138,7 +138,7 @@
       proL2: ["Toda tu colección", "Sets de hasta 40 discos", "Cada noche en la Bitácora: el oráculo aprende", "Escuchar sin límite", "La Cabina: toca el set en vivo", "Todas las actualizaciones"],
       buy: "Obtener Pro · US$29", haveKey: "Ya tengo una clave", email: "Correo con el que pagaste", keyL: "Clave de licencia", activate: "Activar", badKey: "Esa clave no corresponde a este correo. Cópiala otra vez completa.",
       thanks: "Pro es tuyo. Gracias por apoyar a Polaris Sound Lab.", trialLeft: (d) => `Te quedan ${d} días de prueba completa.`, trialOver: "Terminó tu prueba: tu colección sigue siendo tuya.", already: "Pro está activo en este equipo.",
-      backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
+      backup: "Descarga de respaldo iniciada", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
       manualRec: "Disco nuevo", tap: "toca", pcOut: (p, ok) => ok ? `Pon el pitch en <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b>: se pasa del fader, prueba medio o doble tempo`,
     },
   };
@@ -147,7 +147,33 @@
   const st = (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } })();
   st.records ||= []; st.log ||= []; st.first ||= Date.now(); st.lang ||= (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
   st.oracle ||= { venue: "club", mood: "groovy", count: 10, range: 8, keylock: false }; st.listens ||= { m: "", n: 0 };
-  const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch {} };
+  const warning = document.createElement("aside");
+  warning.id = "saveWarning";
+  warning.setAttribute("role", "alert");
+  warning.hidden = true;
+  warning.style.cssText = "position:sticky;top:0;z-index:50;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#ffce61;color:#111;font:600 14px/1.4 system-ui;text-align:center";
+  document.body.prepend(warning);
+  function save() {
+    try {
+      localStorage.setItem(LS, JSON.stringify(st));
+      warning.hidden = true;
+      return true;
+    } catch {
+      const es = st.lang === "es";
+      warning.textContent = es ? "Cambios sin guardar. Respalda tu colección y bitácora antes de salir. " :
+        "Unsaved changes. Back up your crate and journal before leaving. ";
+      for (const [label, action] of [[es ? "Respaldar" : "Back up", () => $("#exportBtn").click()],
+        [es ? "Reintentar" : "Retry", save]]) {
+        const button = document.createElement("button");
+        button.className = "btn sm";
+        button.textContent = label;
+        button.onclick = action;
+        warning.append(button);
+      }
+      warning.hidden = false;
+      return false;
+    }
+  }
   const t = (k, ...a) => { const v = W[st.lang][k] ?? W.en[k] ?? k; return typeof v === "function" ? v(...a) : v; };
   let isPro = false;
   /* the App Store / Google Play edition sells Pro through the store itself */
@@ -209,12 +235,13 @@
     try { P.StatusBar && P.StatusBar.setStyle({ style }).catch(() => {}); } catch {}
     try { P.SystemBars && P.SystemBars.setStyle({ style }).catch(() => {}); } catch {}
   }
-  setTheme(st.theme === "night"); // light by default; the moon button switches
+  setTheme(st.theme !== "day"); // keep an explicit choice
   $("#theme").onclick = () => { st.theme = night() ? "day" : "night"; save(); setTheme(st.theme === "night"); paintWords(); if (location.hash === "#tools") drawWheel(); };
   $("#lang").onclick = () => { st.lang = st.lang === "es" ? "en" : "es"; save(); paintWords(); route(); };
   $("#plan").onclick = $("#footPro").onclick = (e) => { e.preventDefault(); proModal(); };
 
   function route() {
+    cancelEar();
     const v = (location.hash || "#crate").slice(1).split("/")[0];
     const id = ["crate", "oracle", "booth", "journal", "tools"].includes(v) ? v : "crate";
     $$(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + id));
@@ -224,7 +251,7 @@
   $$("#nav button").forEach((b) => b.onclick = () => { location.hash = b.dataset.v; });
   addEventListener("hashchange", route);
 
-  function modal(html, onOpen) { stopCamSafe(); $("#mbody").innerHTML = html; $("#modal").hidden = false; onOpen && onOpen($("#mbody")); }
+  function modal(html, onOpen) { cancelEar(); stopCamSafe(); $("#mbody").innerHTML = html; $("#modal").hidden = false; onOpen && onOpen($("#mbody")); }
   const closeModal = () => { $("#modal").hidden = true; stopListen(); stopCamSafe(); };
   $("#mclose").onclick = closeModal; $("#modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
@@ -259,6 +286,7 @@
   };
   function renderCrate() {
     paintIdent();
+    labelDeck();
     const f = ($("#filter").value || "").toLowerCase(), sort = $("#sort").value;
     let list = st.records.filter((r) => !f || [r.artist, r.title, r.label, r.genre, ...(r.tracks || []).flatMap((x) => [x.title, x.key, x.bpm && Math.round(x.bpm)])].join(" ").toLowerCase().includes(f));
     list = list.sort(sort === "artist" ? (a, b) => (a.artist || "").localeCompare(b.artist || "") : sort === "bpm" ? (a, b) => avgBpm(a) - avgBpm(b) : (a, b) => (b.added || 0) - (a.added || 0));
@@ -303,7 +331,7 @@
     const dgP = dgSearch(`barcode=${encodeURIComponent(vs[0])}`).then((l) => l.length || !vs[1] ? l : dgSearch(`barcode=${encodeURIComponent(vs[1])}`));
     const mbP = mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(vs.map((v) => "barcode:" + v).join(" OR "))}&fmt=json&limit=10`, 2).then((j) => (j.releases || []).map(fromMB)).catch(() => []);
     // Discogs answers for almost every vinyl: when it does, MusicBrainz gets a moment, never the whole wait
-    const dg = await dgP, mbr = await within(mbP, dg.length ? 900 : 5000, []);
+    const dg = await dgP, mbr = await within(mbP, dg.some(c => c.codes.includes(code)) ? 80 : dg.length ? 900 : 5000, []);
     return tidy([...dg.filter((c) => !c.codes.length || c.codes.includes(code)), ...mbr.filter((c) => c.codes.includes(code))]);
   }
   /** words online (typed, or read off a sleeve). MusicBrainz is asked for albums (release groups): one row per album, and how many
@@ -539,7 +567,7 @@
       const v = $("video", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m), frameEl = $(".frame", m), poly = $(".quad polygon", m), guessEl = $("#guess", m), hudR = $("#hudR", m), chips = $("#chips", m);
       $("#typeIt", m).onclick = () => { stopCam(); closeModal(); $("#q").focus(); $("#q").scrollIntoView({ block: "center" }); };
       $("#handIt", m).onclick = () => { stopCam(); closeModal(); $("#manual").click(); };
-      let paused = false, det = null, lastCode = "", lastCodeAt = 0, frame = null, votes = [], reading = false, lastRead = 0, lastSig = "", seen = 0, looking = "", shown = null, shownEv = null;
+      let detecting = false, readId = 0, lastText = performance.now(), paused = false, det = null, lastCode = "", lastCodeAt = 0, frame = null, votes = [], reading = false, lastRead = 0, lastSig = "", seen = 0, looking = "", shown = null, shownEv = null;
       const reject = new Set(), tried = [];
       const toks = (ev) => new Set([...ev.codes, ...ev.cats.map((c) => c.key), ...ev.big.flatMap((b) => RD.words(b.text)).filter((w) => w.length > 1)]);
       const alike = (a, b) => { if (!a || !b || !a.size || !b.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return n / (a.size + b.size - n); };
@@ -554,8 +582,9 @@
         const ox = (vr.width - W * k) / 2, oy = (vr.height - H * k) / 2; return { box: { x: (fr.left - vr.left - ox) / k, y: (fr.top - vr.top - oy) / k, s: Math.min(fr.width, fr.height) / k }, k, ox, oy, vr }; };
       const drawQuad = (q, g) => { if (!q) { poly.setAttribute("points", ""); cam.classList.remove("lock"); return; } cam.classList.add("lock");
         poly.setAttribute("points", q.corners.map(([x, y]) => `${((x * g.k + g.ox) / g.vr.width) * 100},${((y * g.k + g.oy) / g.vr.height) * 100}`).join(" ")); };
-      const resume = () => { if (nat) { out.innerHTML = ""; liveGo(); return; } if (!camStream) { startCam().then((ok) => ok && resume()); return; } paused = false; scanEl.classList.remove("done"); votes = []; lastSig = ""; seen = 0; shown = null; lastToks = null; out.innerHTML = ""; v.play().catch(() => {}); cam.classList.remove("got", "hold", "busy"); cam.style.backgroundImage = ""; msg.textContent = ""; guessEl.hidden = true; clearChips(); clearTimeout(camLoop); camLoop = setTimeout(tick, 60); };
+      const resume = () => { if (nat) { out.innerHTML = ""; liveGo(); return; } if (!camStream) { startCam().then((ok) => ok && resume()); return; } paused = false; frame = null; lastCode = ""; scanEl.classList.remove("done"); votes = []; lastSig = ""; seen = 0; shown = null; lastToks = null; out.innerHTML = ""; v.play().catch(() => {}); cam.classList.remove("got", "hold", "busy", "pic"); cam.style.backgroundImage = ""; msg.textContent = ""; guessEl.hidden = true; clearChips(); clearTimeout(camLoop); camLoop = setTimeout(tick, 60); };
       const scanEl = $(".scan", m);
+      const active = () => scanEl.isConnected && !$("#modal").hidden;
       const freeze = (pic) => { if (nat) liveHalt(); paused = true; scanEl.classList.add("done"); clearTimeout(camLoop); guessEl.hidden = true; cam.classList.toggle("pic", !!pic); if (pic) { cam.classList.add("got"); cam.style.backgroundImage = `url(${pic.toDataURL("image/jpeg", 0.75)})`; } drawQuad(null); };
       const fallback = (q, pic) => {
         out.insertAdjacentHTML("beforeend", `<div class="fall">${aiOn() && pic ? `<button class="btn gold" data-a="ai"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" fill="currentColor"/></svg>${t("aiBtn")}</button>` : ""}<button class="btn ${aiOn() && pic ? "" : "gold"}" data-a="again">${t("retry")}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release">${t("onDiscogs")}</a><button class="btn ghost" data-a="type">${t("typeIt")}</button><button class="btn ghost" data-a="hand">${t("byHand")}</button></div>`);
@@ -623,7 +652,7 @@
         if (looking === ev.sig && !force) return; looking = ev.sig; cam.classList.add("busy"); if (force) { freeze(pic); msg.innerHTML = t("chipLook"); out.innerHTML = `<div class="lookw mono"><span></span>${t("chipLook")}</div>`; }
         let res; try { res = await identify(ev, f, !force); } catch (e) { res = { ranked: [], verdict: { sure: false }, err: e }; }
         cam.classList.remove("busy"); if (nat) lu({ busy: false }); if (looking === ev.sig) looking = ""; if (!res.skipped) tried.push(toks(ev));
-        if (!$(".cam", document) || (paused && !force)) return;
+        if (!active() || (paused && !force)) return;
         const { ranked, verdict } = res;
         if (verdict.sure) { const mine = st.records.find((r) => (ranked[0].src === "dg" ? r.discogsId === ranked[0].id : r.mbid === ranked[0].id)); if (mine && resting(mine.id) && !force) return;
           return mine ? found(mine, verdict.how === "code" ? "code" : "cover", f && f[0]) : sureCard(ranked[0], ev, f, ranked.slice(1)); }
@@ -650,12 +679,12 @@
       };
       // a barcode
       const onCode = async (code) => {
-        const mine = st.records.find((r) => recCode(r) === code); if (mine && resting(mine.id)) { clearTimeout(camLoop); camLoop = setTimeout(tick, 300); return; } freeze(); if (mine) return found(mine, "code");
+        const mine = st.records.find((r) => recCode(r) === code); if (mine && resting(mine.id) && !paused) { if (!nat) { clearTimeout(camLoop); camLoop = setTimeout(tick, 300); } return; } freeze(); if (mine) return found(mine, "code");
         cam.classList.add("got"); buzz("tick"); msg.innerHTML = t("gotCode", code); chip("code", code);
         if (!canAddRecord()) { resume(); return; }
         try {
-          const ev = RD.evidence([], [code]), res = await identify(ev, frame), list = res.ranked;
-          if (!$(".cam", document)) return;
+          const ev = RD.evidence([], [code]), res = await identify(ev, null), list = res.ranked;
+          if (!active()) return;
           if (list.length && (res.verdict.sure || list.length === 1)) return sureCard(list[0], ev, frame, list.slice(1));
           if (list.length) { msg.innerHTML = t("isThis"); out.innerHTML = ""; options(list, ev, frame); return; }
           msg.innerHTML = t("noCode", code); fallback(code, null);
@@ -663,12 +692,23 @@
       };
       /** the phone reads the frame: barcodes go straight through, words and catalogue numbers are searched once they hold still */
       const nativeRead = async (force) => {
-        if (reading || !camStream || !v.videoWidth) return; reading = true; lastRead = performance.now();
-        const g = geo(), q = frame && frame.quad, pic = force && q ? V.flatten(v, q.corners, 1100) : grab(v, g.box, force ? 1400 : 1000);
-        let r = null; try { r = await PV().analyze({ image: b64(pic, force ? 0.9 : 0.8), text: true, codes: true }); } catch {}
-        reading = false; if (!r || !camStream || (paused && !force)) return;
+        if (reading || !camStream || !v.videoWidth) return;
+        const request = ++readId;
+        const textDue = force || performance.now() - lastText > 700;
+        if (textDue) lastText = performance.now();
+        reading = true; lastRead = performance.now();
+        const g = geo(), q = frame && frame.quad, pic = force && q ? V.flatten(v, q.corners, 1100) : grab(v, g.box, force ? 1400 : textDue ? 1000 : 800);
+        let r = null; try { r = await within(PV().analyze({ image: b64(pic, force ? 0.9 : 0.8), text: textDue, codes: true }), force ? 6000 : 2300, null); } catch {}
+        if (request !== readId || !active()) return;
+        reading = false;
+        if (!camStream || (paused && !force)) return;
+        if (!r) {
+          if (force) { freeze(pic); msg.textContent = t("liveKeep"); fallback("", pic); }
+          return;
+        }
         const codes = [...new Set((r.codes || []).map(goodCode).filter(Boolean))];
-        if (codes.length && !force) return onCode(codes[0]);
+        if (codes.length) return onCode(codes[0]);
+        if (!textDue) return;
         const ev = RD.evidence(r.lines || [], codes); chipsFrom(ev);
         const f = frame && frame.length ? frame : V.ofFrame(v, g.box);
         if (force) return look(ev, f, pic, true);
@@ -680,13 +720,26 @@
       };
       // the live loop: your own covers every frame, the phone's reading a few times a second
       const tick = async () => {
-        if (!camStream || paused) return; const t0 = performance.now();
+        if (!active() || !camStream || paused) return; const t0 = performance.now();
         if (v.readyState >= 2 && v.videoWidth) {
-          if (det) { try { const c = (await det.detect(v)).map(goodCode).find(Boolean); if (c) { if (c === lastCode && t0 - lastCodeAt < 1600) return onCode(c); lastCode = c; lastCodeAt = t0; } } catch {} }
+          const g = geo();
+          let quick = null;
+          try { quick = V.centreBarcode(v, g.box); } catch {}
+          if (quick) return onCode(quick);
+          if (PV() && t0 - lastRead > 180) nativeRead(false);
+          if (det && !detecting) {
+            detecting = true;
+            det.detect(v).then(items => {
+              if (!active() || paused || !camStream) return;
+              const code = items.map(goodCode).find(Boolean);
+              if (code) { clearTimeout(camLoop); onCode(code); }
+            }).catch(() => {}).finally(() => { detecting = false; });
+          }
           if (paused || !camStream) return;
-          const g = geo(); frame = V.ofFrame(v, g.box); drawQuad(frame.quad, g);
+
           const lib = library().filter((e) => !reject.has(e.id) && !resting(e.id));
           if (lib.length) {
+            frame = V.ofFrame(v, g.box); drawQuad(frame.quad, g);
             const [a, b] = V.rank(frame, lib, 2), s1 = a ? a.score : 0, gap = s1 - (b ? b.score : 0.3), r = a && st.records.find((x) => x.id === a.id);
             votes.push(r && s1 >= 0.5 ? a.id : null); if (votes.length > 4) votes.shift(); const same = votes.filter((x) => x && x === (a && a.id)).length;
             if (r && s1 >= 0.5) { guessEl.hidden = false; guessEl.classList.remove("net"); guessEl.innerHTML = `${coverHtml(r, "gcov")}<span><b>${esc(r.title)}</b><small>${esc(r.artist)}</small></span><em>${Math.round(s1 * 100)}%</em>`; guessEl.onclick = () => found(r, "cover", frame[0]); }
@@ -694,14 +747,16 @@
             const sure = frame.quad ? (s1 >= 0.72 && gap >= 0.1) || (s1 >= 0.6 && gap >= 0.06 && same >= 2) || (s1 >= 0.55 && gap >= 0.05 && same >= 3) : s1 >= 0.7 && gap >= 0.1 && same >= 2;
             if (r && sure) return found(r, "cover", frame[0]);
           }
-          if (PV() && t0 - lastRead > 650) nativeRead(false);
+
         }
         camLoop = setTimeout(tick, Math.max(30, 120 - (performance.now() - t0)));
       };
       const startCam = async () => {
         try {
-          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-          v.srcObject = camStream; await v.play(); msg.textContent = "";
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+          if (!active()) { stream.getTracks().forEach(track => track.stop()); return false; }
+          camStream = stream; v.srcObject = stream; await v.play();
+          if (!active() || stream !== camStream) return false; msg.textContent = "";
         } catch { msg.innerHTML = t("camNo"); $("#shot", m).disabled = true; return false; }
         const track = camStream.getVideoTracks()[0], caps = (track.getCapabilities && track.getCapabilities()) || {};
         if ((caps.focusMode || []).includes("continuous")) track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
@@ -712,7 +767,7 @@
       if (natB) natB.onclick = async () => {
         freeze(); stopCam(); out.innerHTML = "";
         let code = null; try { code = await nativeCode(); } catch {}
-        if (!$(".cam", document)) return; // the scan window was closed meanwhile
+        if (!active()) return; // the scan window was closed meanwhile
         if (!(await startCam())) return;
         if (code) return onCode(code);
         resume();
@@ -722,7 +777,7 @@
       function lu(d) { if (liveUp && PV()) PV().liveUpdate(d).catch(() => {}); }
       function liveHalt() { if (!liveUp) return; liveUp = false; PV().liveStop({ animated: true }).catch(() => {}); }
       async function liveGo() {
-        paused = false; scanEl.classList.remove("done"); votes = []; lastSig = ""; seen = 0; shown = null; shownEv = null; lastToks = null; looking = ""; lastCode = "";
+        paused = false; frame = null; lastCode = ""; scanEl.classList.remove("done"); votes = []; lastSig = ""; seen = 0; shown = null; shownEv = null; lastToks = null; looking = ""; lastCode = "";
         cam.classList.remove("got", "hold", "busy", "pic"); cam.style.backgroundImage = ""; guessEl.hidden = true; clearChips(); msg.innerHTML = addedHere ? t("addedN", addedHere) : t("liveOn");
         if (!liveSubs.length) {
           liveSubs = await Promise.all([PV().addListener("liveRead", onLive), PV().addListener("liveAction", onLiveAct)]);
@@ -740,7 +795,7 @@
         }
       }
       const onLive = (r) => {
-        if (paused || !liveUp || !$(".cam", document)) return;
+        if (paused || !liveUp || !active()) return;
         const codes = [...new Set((r.codes || []).map(goodCode).filter(Boolean))], now = performance.now();
         if (codes.length) { const c = codes[0]; if (c === lastCode && now - lastCodeAt < 3000) return; lastCode = c; lastCodeAt = now; lu({ code: c, status: t("gotCodeP"), good: true }); return onCode(c); }
         const ev = RD.evidence(r.lines || [], []);
@@ -785,12 +840,26 @@
         if (nat) return liveGo();
         if (!camStream || !v.videoWidth) return;
         if (!canAddRecord()) return;
-        const g = geo(), f = frame && frame.length ? frame : V.ofFrame(v, g.box), q = f.quad;
+        const g = geo();
+        let barcode = null;
+        try { barcode = V.centreBarcode(v, g.box); } catch {}
+        if (barcode) return onCode(barcode);
+        const f = V.ofFrame(v, g.box), q = f.quad;
+        frame = f;
         if (PV()) { paused = true; clearTimeout(camLoop); guessEl.hidden = true; msg.innerHTML = t("reading"); reading = false; return nativeRead(true); }
         const pic = q ? V.flatten(v, q.corners, 1000) : grab(v, g.box, 1000);
         freeze(pic); msg.innerHTML = t("reading"); out.innerHTML = `<div class="lookw mono"><span></span>${t("reading")}</div>`;
+        if (det) {
+          try {
+            const foundCodes = await within(det.detect(pic), 700, []);
+            if (!active()) return;
+            const code = foundCodes.map(goodCode).find(Boolean);
+            if (code) return onCode(code);
+          } catch {}
+        }
         ocrLog = (l) => l.status === "recognizing text" && (msg.innerHTML = t("readPct", Math.round(l.progress * 100)));
         let lines = []; try { lines = await webRead(pic); } catch {}
+        if (!active()) return;
         const ev = RD.evidence(lines, []); chipsFrom(ev); look(ev, f, pic, true);
       };
     });
@@ -957,7 +1026,7 @@
       $("#eSave", m).onclick = () => {
         Object.assign(r, { artist: $("#eArtist", m).value.trim(), title: $("#eTitle", m).value.trim(), label: $("#eLabel", m).value.trim(), year: $("#eYear", m).value.trim(),
           genre: $("#eGenre", m).value.trim().toLowerCase(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
-        delete r._new; if (isNew) st.records.push(r); save(); closeModal(); toast(t("saved")); renderCrate();
+        delete r._new; if (isNew) st.records.push(r); const stored = save(); closeModal(); if (stored) toast(t("saved")); renderCrate();
       };
       const stk = $("#eStk", m); if (stk) stk.onclick = () => { $("#eSave", m).click(); stickerModal(r); };
       const del = $("#eDel", m); if (del) del.onclick = () => { if (r.discogsId) { st.dgSkip = [...new Set([...(st.dgSkip || []), r.discogsId])]; } st.records = st.records.filter((x) => x !== r); save(); closeModal(); toast(t("deleted")); renderCrate(); };
@@ -966,12 +1035,12 @@
 
   $("#exportBtn").onclick = () => {
     const blob = new Blob([JSON.stringify({ app: "polaris-selector", v: 3, records: st.records, log: st.log }, null, 1)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `polaris-selector-${new Date().toISOString().slice(0, 10)}.json`; a.click(); toast(t("backup"));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `polaris-selector-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast(t("backup"));
   };
   $("#importFile").onchange = async (e) => {
     try { const j = JSON.parse(await e.target.files[0].text()); if (j.app !== "polaris-selector" || !Array.isArray(j.records)) throw 0;
       const ids = new Set(st.records.map((r) => r.id)); st.records.push(...j.records.filter((r) => !ids.has(r.id)));
-      const lids = new Set(st.log.map((s) => s.id)); st.log.push(...(j.log || []).filter((s) => !lids.has(s.id))); save(); toast(t("restored")); renderCrate();
+      const lids = new Set(st.log.map((s) => s.id)); st.log.push(...(j.log || []).filter((s) => !lids.has(s.id))); if (save()) toast(t("restored")); renderCrate();
     } catch { toast(t("badFile")); } e.target.value = "";
   };
   $("#demoBtn").onclick = () => {
@@ -1139,20 +1208,24 @@
 
   // ------------------------------------------------------------ listen
   let micStream = null, micCtx = null;
-  function stopListen() { if (micStream) micStream.getTracks().forEach((x) => x.stop()); if (micCtx) micCtx.close().catch(() => {}); micStream = micCtx = null; $$(".orb").forEach((o) => o.classList.remove("on")); }
+  let micToken = 0, micClock;
+  function stopListen() { ++micToken; clearInterval(micClock); if (micStream) micStream.getTracks().forEach((x) => x.stop()); if (micCtx) micCtx.close().catch(() => {}); micStream = micCtx = null; $$(".orb").forEach((o) => o.classList.remove("on")); }
   async function listen(out, done, secs = 20) {
     const m = new Date().toISOString().slice(0, 7); if (st.listens.m !== m) st.listens = { m, n: 0 };
     if (!full() && st.listens.n >= FREE.listens) { upsell(t("listenLimit", FREE.listens)); return; }
     stopListen();
-    try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
-    catch { out.innerHTML = t("micNo"); return; }
+    const id = micToken;
+    try { const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); if (id !== micToken) { stream.getTracks().forEach(track=>track.stop()); return; } micStream = stream; }
+    catch { if (id === micToken) out.innerHTML = t("micNo"); return; }
     micCtx = new (window.AudioContext || window.webkitAudioContext)();
     const src = micCtx.createMediaStreamSource(micStream), proc = micCtx.createScriptProcessor(4096, 1, 1), chunks = []; let got = 0;
     const total = Math.round(micCtx.sampleRate * secs);
     $$(".orb").forEach((o) => o.classList.add("on"));
     src.connect(proc); proc.connect(micCtx.destination);
     const t0 = Date.now(), tick = setInterval(() => { out.innerHTML = `${t("listening")} ${Math.max(0, secs - Math.round((Date.now() - t0) / 1000))}s`; }, 250);
+    micClock = tick;
     proc.onaudioprocess = (e) => {
+      if (id !== micToken) return;
       if (got >= total) return; const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d)); got += d.length;
       if (got >= total) {
         clearInterval(tick); const sr0 = micCtx.sampleRate; stopListen();
@@ -1160,6 +1233,7 @@
         const step = sr0 >= 88000 ? 4 : 2, sr = sr0 / step, ds = new Float32Array(Math.floor(pcm.length / step));
         for (let i = 0; i < ds.length; i++) { let s = 0; for (let k = 0; k < step; k++) s += pcm[i * step + k]; ds[i] = s / step; }
         setTimeout(() => {
+          if (micToken !== id + 1) return;
           const bpm = S.detectBPM(ds, sr), key = S.detectKey(ds, sr), energy = S.detectEnergy(ds, sr, bpm);
           st.listens.n++; save();
           out.innerHTML = `<div class="stat3"><div><b>${bpm || "–"}</b>BPM</div><div><b>${key.key}</b>${key.name}</div><div><b>${energy}</b>${t("energy")}</div></div><small>${t("heard")} · ${t("conf")} ${Math.round(key.confidence * 100)}%</small>`;
@@ -1245,7 +1319,7 @@
     $("#toJournal").onclick = () => {
       if (!full() && st.log.length >= FREE.sets) { upsell(t("limitSet", FREE.sets)); return; }
       st.log.unshift({ id: uid(), at: Date.now(), venue: r.venue, mood: r.mood, score: r.score, rating: 0, notes: "", tracks: r.tracks.map((x) => ({ rid: x.rid, ti: x.ti, title: x.title, artist: x.artist, record: x.record, bpm: x.bpm, key: x.key, energy: x.energy, pitch: x.pitch, trans: x.trans, cover: x.cover })) });
-      save(); toast(t("saved"));
+      if (save()) toast(t("saved"));
     };
     $("#toBooth").onclick = () => { st.booth = { tracks: r.tracks, i: 0, start: Date.now() }; save(); location.hash = "booth"; };
     if (scroll) $("#setOut").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1339,14 +1413,137 @@
     });
   }
 
+  // The label spins only while the microphone is in use.
+  const platform = NATIVE ? window.Capacitor.getPlatform() : "web";
+  const esText = (es,en) => st.lang === "es" ? es : en;
+  let operation = 0, mode = "", limitTimer;
+  const earStatus = $("#earStatus"), earData = $("#earData"), findSong = $("#findSong");
+  function labelDeck() {
+    $("#deckCount").textContent = esText("Biblioteca", "Library") + " · " + st.records.length;
+    $("#deckHint").textContent = esText("Escanea un disco o deja correr la aguja.", "Scan a record or drop the needle.");
+    $("#vinyl").ariaLabel = $("#hearTempo").textContent = mode === "tempo" ? esText("Detener","Stop") : esText("Escuchar · BPM y tono","Listen · BPM & key");
+    $("#googleSong").hidden = platform !== "android" || !pvPlugin;
+    $("#googleSong").textContent = esText("Buscador de canciones · Google","Google Song Search");
+    $("#hearSong").hidden = !pvPlugin || !["ios","android"].includes(platform);
+    $("#hearSong").textContent = mode === "song" ? esText("Detener","Stop") : platform === "android" ? esText("Abrir Shazam","Open Shazam") : "Shazam";
+    findSong.textContent = esText("Buscar ediciones →","Find releases →");
+    if (!mode && !earData.textContent) {
+      earStatus.textContent = esText("Escucha local · 20 s","Local analysis · 20 s");
+      earData.textContent = esText("Toca el vinilo para medir BPM y tonalidad.", "Tap the record to measure BPM and key.");
+    }
+  }
+  function endEar() {
+    ++operation;
+    clearTimeout(limitTimer);
+    if (mode === "song" && platform === "ios") pvPlugin.stopRecognition().catch(()=>{});
+    if (mode === "tempo") stopListen();
+    mode = "";
+    $("#vinyl").classList.remove("playing");
+    labelDeck();
+  }
+  function cancelEar() {
+    if (!mode) return;
+    earData.textContent = "";
+    endEar();
+  }
+  function beginEar(next) {
+    cancelEar();
+    findSong.hidden = true;
+    earData.textContent = "";
+    mode = next;
+    earStatus.textContent = next === "song" ? "SHAZAM" : esText("Escuchando","Listening");
+    labelDeck();
+    $("#vinyl").classList.add("playing");
+    const token = ++operation;
+    limitTimer = setTimeout(() => {
+      if (token !== operation) return;
+      earData.textContent = esText("Sin resultado. Vuelve a intentar.","No result. Try again.");
+      earStatus.textContent = "POLARIS";
+      endEar();
+    }, 35000);
+    return token;
+  }
+  $("#hearTempo").onclick = $("#vinyl").onclick = async () => {
+    if (mode === "tempo") return cancelEar();
+    const token = beginEar("tempo");
+    try {
+      await listen(earData, () => {
+        if (operation !== token) return;
+        earStatus.textContent = esText("Detectado de oído · estimación","Detected by ear · estimate");
+        endEar();
+      });
+      if (operation === token && !micStream) {
+        earStatus.textContent = "POLARIS";
+        endEar();
+      }
+    } catch {
+      if (operation !== token) return;
+      earData.textContent = t("micNo"); earStatus.textContent = "POLARIS"; endEar();
+    }
+  };
+  async function externalSong(google) {
+    cancelEar();
+    findSong.hidden = true;
+    earStatus.textContent = google ? "GOOGLE" : "SHAZAM";
+    const guidance = document.createElement("div");
+    guidance.textContent = esText("Pega aquí el artista y el título al volver.","Paste artist and title here when you return.");
+    const input = document.createElement("input"), button = document.createElement("button");
+    input.placeholder = esText("Artista y título","Artist and title");
+    input.setAttribute("aria-label", input.placeholder);
+    button.className = "btn gold sm";
+    button.textContent = findSong.textContent;
+    button.onclick = () => {
+      if (!input.value.trim()) return input.focus();
+      $("#q").value = input.value.trim();
+      $("#search").requestSubmit();
+      $("#search").scrollIntoView({block:"start"});
+    };
+    input.onkeydown = e => { if (e.key === "Enter") button.click(); };
+    earData.replaceChildren(guidance,input,button);
+    try {
+      if (google) await pvPlugin.openGoogleSong();
+      else await pvPlugin.openShazam();
+    } catch {
+      guidance.textContent = google
+        ? esText("En Google, toca el micrófono y Buscar una canción. Pega el resultado aquí.","In Google, tap the microphone and Search a song. Paste the result here.")
+        : esText("Shazam no está disponible. Prueba el buscador de Google.","Shazam unavailable. Try Google Song Search.");
+    }
+  }
+  $("#googleSong").onclick = () => externalSong(true);
+  $("#hearSong").onclick = async () => {
+    if (mode === "song") return cancelEar();
+    if (platform === "android") return externalSong(false);
+    if (platform !== "ios") return;
+    const token = beginEar("song");
+    earData.textContent = esText("Identificando la canción…","Identifying the song…");
+    try {
+      const result = await pvPlugin.recognizeSong();
+      if (token !== operation || !result.title) return;
+      earStatus.textContent = esText("Detectado de oído · Shazam","Detected by ear · Shazam");
+      earData.textContent = [result.artist,result.title].filter(Boolean).join(" — ");
+      findSong.hidden = false;
+      findSong.onclick = () => {
+        $("#q").value = [result.artist,result.title].filter(Boolean).join(" ");
+        $("#search").requestSubmit();
+        $("#search").scrollIntoView({block:"start"});
+      };
+    } catch (e) {
+      if (token !== operation) return;
+      earData.textContent = e.message === "noMatch" ? esText("Sin coincidencia. Prueba el estribillo.","No match. Try the chorus.") :
+        esText("Shazam no disponible. Revisa conexión y permiso de micrófono. Requiere iOS 17 o posterior.","Shazam unavailable. Check connection and microphone access. Requires iOS 17 or later.");
+    } finally {
+      if (token === operation) endEar();
+    }
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cancelEar(); });
+  addEventListener("pagehide", cancelEar);
+
   // ------------------------------------------------------------ start
   if (st.storePro && NATIVE) isPro = true;
   (async () => { if (st.licence) isPro = isPro || await S.verifyLicence(st.licence.email, st.licence.key).catch(() => false); paintWords(); route(); })();
   paintWords(); route();
   if (IOS_TRIAL && !st.trialStart && !st.trialOffered && !isPro) setTimeout(() => { st.trialOffered = true; save(); proModal(); }, 1600);
   if (!NATIVE && "serviceWorker" in navigator) {
-    const had = !!navigator.serviceWorker.controller; let once = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !once) { once = true; location.reload(); } });
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {});
   }
 })();

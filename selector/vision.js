@@ -244,5 +244,72 @@
   const canon = (code, format) => { let d = digits(code); if (format === "upc_e") d = upcE(d); if (d.length === 12) d = "0" + d; return d; };
   const variants = (code) => { const c = canon(code); return c.length === 13 && c[0] === "0" ? [c.slice(1), c] : [c]; };
 
-  window.Vision = { describe, ofImage, ofFrame, flatten, rank, sim, enc, dec, gs1, canon, variants, upcE };
+  // FAST_BARCODE
+  // Local EAN-13 / UPC-A fast path. Sample independent rows through the
+  // centre of the printed bars. Leave ambiguous scans to the full detector.
+  const widths = ["3211","2221","2122","1411","1132","1231","1114","1312","1213","3112"];
+  const parity = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+  function decodeRuns(runs) {
+    for (let start = 1; start + 59 < runs.length; start += 2) {
+      const unit = (runs[start] + runs[start+1] + runs[start+2]) / 3;
+      if (unit < 1.5 || runs[start-1] < 4*unit || runs[start+59] < 4*unit) continue;
+      if ([0,1,2,27,28,29,30,31,56,57,58].some(i => Math.abs(runs[start+i]/unit-1) > 0.55)) continue;
+      let pattern = "", value = "";
+      for (let d = 0; d < 12; d++) {
+        const idx = start + 3 + d*4 + (d >= 6 ? 5 : 0);
+        const block = runs.slice(idx,idx+4), scale = block.reduce((a,b)=>a+b,0)/7;
+        if (Math.abs(scale/unit - 1) > 0.35) break;
+        const key = block.map(n => Math.round(n/scale)).join("");
+        let digit = widths.indexOf(key);
+        if (d < 6) {
+          pattern += digit < 0 ? "G" : "L";
+          if (digit < 0) digit = widths.indexOf([...key].reverse().join(""));
+        }
+        if (digit < 0) break;
+        value += digit;
+      }
+      const first = parity.indexOf(pattern);
+      if (first >= 0 && value.length === 12 && gs1(first + value)) return first + value;
+    }
+    return null;
+  }
+  function readRows(rows) {
+    const hits = new Set();
+    for (const row of rows) {
+      let lo = 255, hi = 0;
+      for (const y of row) { lo = Math.min(lo,y); hi = Math.max(hi,y); }
+      if (hi - lo < 42) continue;
+      const mid = (lo+hi)/2, runs = [0];
+      let dark = false;
+      for (const y of row) {
+        if ((y < mid) !== dark) { runs.push(0); dark = !dark; }
+        runs[runs.length-1]++;
+      }
+      if (dark) runs.push(0);
+      if (runs.length < 61) continue;
+      const code = decodeRuns(runs) || decodeRuns(runs.reverse());
+      if (!code) continue;
+      if (hits.has(code)) return code;
+      hits.add(code);
+    }
+    return null;
+  }
+  let strip;
+  function centreBarcode(source, box) {
+    const w = Math.min(1280, Math.floor(box.s));
+    if (w < 190) return null;
+    strip ||= document.createElement("canvas");
+    if (strip.width !== w || strip.height !== 9) { strip.width = w; strip.height = 9; }
+    const ctx = strip.getContext("2d", { willReadFrequently: true });
+    for (let i=0; i<9; i++) {
+      ctx.drawImage(source,box.x,box.y+box.s*(0.38+i*0.03),box.s,2,0,i,w,1);
+    }
+    const pixels = ctx.getImageData(0,0,w,9).data;
+    return readRows(Array.from({length:9},(_,i)=>{
+      const row = new Uint8Array(w);
+      for (let x=0; x<w; x++) row[x]=pixels[(i*w+x)*4+1];
+      return row;
+    }));
+  }
+  window.Vision = { readRows, centreBarcode, describe, ofImage, ofFrame, flatten, rank, sim, enc, dec, gs1, canon, variants, upcE };
 })();

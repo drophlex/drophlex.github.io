@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 import Vision
 import VisionKit
+import ShazamKit
 import AVFoundation
 import WebKit
 import Capacitor
@@ -36,6 +37,8 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "PolarisVisionPlugin"
     public let jsName = "PolarisVision"
     public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "recognizeSong", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopRecognition", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "analyze", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "liveAvailable", returnType: CAPPluginReturnPromise),
@@ -46,6 +49,46 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise)
     ]
     private let queue = DispatchQueue(label: "mx.polarissoundlab.selector.vision", qos: .userInitiated)
+    private var cancelRecognition: (() -> Void)?
+
+    @objc func stopRecognition(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            self.cancelRecognition?()
+            call.resolve()
+        }
+    }
+
+    @objc func recognizeSong(_ call: CAPPluginCall) {
+        guard #available(iOS 17.0, *) else { call.reject("unsupported"); return }
+        Task { @MainActor in
+            self.cancelRecognition?()
+            let session = SHManagedSession()
+            var ended = false
+            self.cancelRecognition = {
+                guard !ended else { return }
+                ended = true
+                session.cancel()
+                self.cancelRecognition = nil
+                call.reject("cancelled")
+            }
+            let result = await session.result()
+            if ended { return }
+            ended = true
+            self.cancelRecognition = nil
+            session.cancel()
+            switch result {
+            case .match(let match):
+                guard let item = match.mediaItems.first, let title = item.title else {
+                    call.reject("noMatch"); return
+                }
+                call.resolve(["title": title, "artist": item.artist ?? ""])
+            case .noMatch: call.reject("noMatch")
+            case .error: call.reject("unavailable")
+            @unknown default: call.reject("unavailable")
+            }
+        }
+    }
+
     static let wanted = ["en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR"]
     private var live: UIViewController?
     private var printer: StickerPrinter?
@@ -274,7 +317,7 @@ final class LiveScanController: UIViewController, DataScannerViewControllerDeleg
         langs = langs.filter { supported.contains($0) }
         scanner = DataScannerViewController(
             recognizedDataTypes: [.text(languages: langs), .barcode(symbologies: [.ean13, .ean8, .upce])],
-            qualityLevel: .accurate,
+            qualityLevel: .balanced,
             recognizesMultipleItems: true,
             isHighFrameRateTrackingEnabled: true,
             isPinchToZoomEnabled: true,
@@ -329,7 +372,12 @@ final class LiveScanController: UIViewController, DataScannerViewControllerDeleg
 
     // MARK: what the camera reads, a few times a second
 
-    func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { items = allItems }
+    func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+        items = allItems
+        for item in addedItems {
+            if case .barcode = item { emit(); break }
+        }
+    }
     func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { items = allItems }
     func dataScanner(_ dataScanner: DataScannerViewController, didRemove removedItems: [RecognizedItem], allItems: [RecognizedItem]) { items = allItems }
     func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
@@ -366,7 +414,7 @@ final class LiveScanController: UIViewController, DataScannerViewControllerDeleg
         }
         let sig = (lines.compactMap { $0["text"] as? String } + codes.compactMap { $0["value"] as? String }).joined(separator: "|")
         // only what changed, plus a heartbeat so the app can count how long a reading has held
-        if sig == lastSig && Date().timeIntervalSince(lastSent) < 0.9 { return }
+        if sig == lastSig && Date().timeIntervalSince(lastSent) < 0.45 { return }
         lastSig = sig; lastSent = Date()
         onRead?(["lines": lines, "codes": codes, "zoom": 1])
     }
