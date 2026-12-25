@@ -12,3 +12,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip3 install -q pyjwt cryptography
       - run: python3 .github/natal-asc.py bundle
+      - run: python3 .github/natal-asc.py iap
