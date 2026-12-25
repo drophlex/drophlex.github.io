@@ -20,18 +20,21 @@ jobs:
           set -o pipefail
           xcodebuild -project $APP/NatalSynth.xcodeproj -scheme NatalSynth -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO build > $RUNNER_TEMP/build.log 2>&1 || { grep -E 'error:' $RUNNER_TEMP/build.log | sort -u | head -12 | while read -r l; do echo "::error title=build::$l"; done; tail -20 $RUNNER_TEMP/build.log; exit 1; }
       - name: Run it on an iPhone simulator
-        timeout-minutes: 14
+        timeout-minutes: 25
         run: |
-          python3 - <<'P'
+          python3 -u - <<'P'
           import json, os, re, subprocess, threading, time
-          T = os.environ["RUNNER_TEMP"]; sh = lambda *a: subprocess.run(a, capture_output=True, text=True)
+          T = os.environ["RUNNER_TEMP"]; t0 = time.time()
+          def sh(*a, limit=400):
+              try: return subprocess.run(a, capture_output=True, text=True, timeout=limit)
+              except subprocess.TimeoutExpired: print("::warning title=natal::timeout " + " ".join(a[:4])); return subprocess.CompletedProcess(a, 1, "", "timeout")
           devs = [d for r in json.loads(sh("xcrun", "simctl", "list", "devices", "available", "-j").stdout)["devices"].values() for d in r]
           pick = next((d for n in ("iPhone 17 Pro Max", "iPhone 16 Pro Max") for d in devs if d["name"] == n), None) or next(d for d in devs if "iPhone" in d["name"])
           u = pick["udid"]; print("::notice title=natal::simulator " + pick["name"])
           sh("xcrun", "simctl", "boot", u); sh("xcrun", "simctl", "bootstatus", u, "-b")
           sh("xcrun", "simctl", "status_bar", u, "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100", "--cellularBars", "4", "--wifiBars", "3")
           app = T + "/dd/Build/Products/Debug-iphonesimulator/NatalSynth.app"
-          r = sh("xcrun", "simctl", "install", u, app); print(r.stderr)
+          print(f"::notice title=natal::booted {time.time()-t0:.0f}s"); r = sh("xcrun", "simctl", "install", u, app); print(f"::notice title=natal::installed {time.time()-t0:.0f}s {r.stderr[:300]}")
           os.makedirs(T + "/shots", exist_ok=True); ok = False
           for lang in ("es", "en"):
               p = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", u, "mx.polarissoundlab.natal", "-AppleLanguages", f"({lang})", "-AppleLocale", "es_MX" if lang == "es" else "en_US"],
@@ -39,8 +42,8 @@ jobs:
               t = threading.Timer(360, p.kill); t.start()
               for l in p.stdout:
                   l = l.strip()
-                  if not l.startswith("NATAL|"): continue
-                  print(f"::notice title=natal::{lang} {l[6:][:700]}")
+                  if not l.startswith("NATAL|"): print("  app:", l[:200]); continue
+                  print(f"::notice title=natal::{lang} {time.time()-t0:.0f}s {l[6:][:700]}")
                   m = re.match(r"NATAL\|SHOT (\w+)", l)
                   if m: time.sleep(1.5); sh("xcrun", "simctl", "io", u, "screenshot", f"{T}/shots/{lang}-{m[1]}.png")
                   if l == "NATAL|END": ok = True; break
@@ -51,7 +54,7 @@ jobs:
       - name: Keep the screenshots
         if: always()
         run: |
-          cd $RUNNER_TEMP/shots 2>/dev/null || exit 0
+          cd $RUNNER_TEMP/shots 2>/dev/null && [ -n "$(ls)" ] || exit 0
           git init -q -b ci/natal-shots; git add .; git -c user.name=ci -c user.email=ci@polarissoundlab.com commit -qm "Simulator screenshots"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci/natal-shots
       - name: Sign and send to TestFlight
