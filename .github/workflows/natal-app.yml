@@ -1,0 +1,14 @@
+name: Natal Synth · iPhone app
+on:
+  push:
+    branches: [main, "natal/**"]
+    paths: ["native/natal/**", ".github/workflows/natal-app.yml", ".github/natal-asc.py"]
+  workflow_dispatch:
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    env: { KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}", P8: "${{ secrets.ASC_KEY_P8 }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip3 install -q pyjwt cryptography
+      - run: python3 .github/natal-asc.py bundle
