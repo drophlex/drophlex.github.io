@@ -1,0 +1,25 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		5E0000000000000000000001 /* NatalSynth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NatalSynth.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E0000000000000000000002 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Info.plist, ); target = 5E0000000000000000000006; };
+		5E0000000000000000000003 /* NatalSynth */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5E0000000000000000000002, ); path = NatalSynth; sourceTree = "<group>"; };
+		5E0000000000000000000004 = {isa = PBXGroup; children = (5E0000000000000000000003, 5E0000000000000000000005, ); sourceTree = "<group>"; };
+		5E0000000000000000000005 /* Products */ = {isa = PBXGroup; children = (5E0000000000000000000001, ); name = Products; sourceTree = "<group>"; };
+		5E0000000000000000000006 /* NatalSynth */ = {isa = PBXNativeTarget; buildConfigurationList = 5E000000000000000000000B; buildPhases = (5E0000000000000000000007, 5E0000000000000000000008, 5E0000000000000000000009, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (5E0000000000000000000003, ); name = NatalSynth; productName = NatalSynth; productReference = 5E0000000000000000000001; productType = "com.apple.product-type.application"; };
+		5E0000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5E0000000000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5E0000000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5E000000000000000000000A = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; }; buildConfigurationList = 5E000000000000000000000C; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, es, Base, ); mainGroup = 5E0000000000000000000004; productRefGroup = 5E0000000000000000000005; projectDirPath = ""; projectRoot = ""; targets = (5E0000000000000000000006, ); };
+		5E000000000000000000000D /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; ENABLE_USER_SCRIPT_SANDBOXING = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+		5E000000000000000000000E /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; ENABLE_USER_SCRIPT_SANDBOXING = YES; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; }; name = Release; };
+		5E000000000000000000000F /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = NatalSynth/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = mx.polarissoundlab.natal; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+		5E0000000000000000000010 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = NatalSynth/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = mx.polarissoundlab.natal; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; }; name = Release; };
+		5E000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (5E000000000000000000000F, 5E0000000000000000000010, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5E000000000000000000000C = {isa = XCConfigurationList; buildConfigurations = (5E000000000000000000000D, 5E000000000000000000000E, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 5E000000000000000000000A;
+}
