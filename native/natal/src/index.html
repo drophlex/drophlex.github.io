@@ -26,7 +26,7 @@
 
 <header class="top">
  <span class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg>Polaris Sound Lab</span>
- <span class="code" aria-hidden="true">PSL—NS / 2.0</span>
+ <span class="code" aria-hidden="true">PSL—NS / 2.1</span>
  <span class="tools">
   <button type="button" id="lang" lang="en">EN</button>
   <button type="button" id="info" class="infobtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="guide"><svg aria-hidden="true"><use href="#i-info"/></svg><span data-en="What’s real?">¿Qué es real?</span></button>
@@ -70,7 +70,14 @@
  <fieldset class="sound">
   <legend><span class="n">B</span><b data-en="Sound">Sonido</b></legend>
   <div class="body">
+   <p class="lab" data-en="Style">Estilo</p>
    <div class="seg" role="radiogroup" aria-label="Estilo" data-en-aria-label="Style" id="style"></div>
+   <p class="lab" id="motorlab" data-en="Engine">Motor</p>
+   <div class="seg four" role="radiogroup" aria-labelledby="motorlab" id="motor"></div>
+   <p class="hint" id="mtext"></p>
+   <div class="sl" id="blendbox" hidden><label for="blend" data-en="Orbits">Órbitas</label><input id="blend" type="range" min="0" max="100" value="25"><output id="blendv" for="blend"></output></div>
+   <p id="mstate" class="readout" role="status"></p>
+   <p class="lab" data-en="Length">Duración</p>
    <div class="seg" role="radiogroup" aria-label="Duración" data-en-aria-label="Length" id="bars">
     <label><input type="radio" name="bars" value="0" checked><span data-en="30 seconds">30 segundos</span></label>
     <label><input type="radio" name="bars" value="32"><span></span></label>
@@ -101,6 +108,8 @@
  <button type="button" id="mid"><svg aria-hidden="true"><use href="#i-down"/></svg><span><b data-en="MIDI for Ableton Live">MIDI para Ableton Live</b><small data-en="One track per voice. Assign your instruments.">Una pista por voz. Asigna tus instrumentos.</small></span></button>
 </section>
 <p id="saved" role="status"></p>
+
+<details id="studio" class="legend"><summary><b data-en="Planetary studio">Estudio planetario</b><small data-en="Eight orbits you can play, tune and connect">Ocho órbitas para tocar, afinar y conectar</small></summary><div id="stu"></div><input type="file" id="pfile" accept=".json,application/json" hidden><p id="ssay" class="say" role="status"></p></details>
 
 <section id="offer" class="offer">
  <div><h2 data-en="Natal Synth Full">Natal Synth Completo</h2><p data-en="Full pieces of 32 and 64 bars, WAV, MIDI, 30-second video and gifts with the whole piece. As many people as you want.">Piezas completas de 32 y 64 compases, WAV, MIDI, video de 30 segundos y regalos con la pieza entera. Para todas las personas que quieras.</p></div>
@@ -146,6 +155,8 @@
 <script>const PLACES=/*CITIES*/,FONT=/*FONTNAME*/,LOGO=/*LOGO*/;
 /*ENGINE*/
 /*DISC*/
+/*ORBITAL*/
 /*GUIDE*/
+/*STUDIO*/
 /*APP*/</script>
 </body></html>

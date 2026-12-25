@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Pruebas de Natal Synth 2.0 en Chrome. pip install playwright mido soundfile numpy pyswisseph; python3 build_web.py; python3 tests/run.py"""
+"""Pruebas de Natal Synth 2.1 en Chrome. pip install playwright mido soundfile numpy pyswisseph; python3 build_web.py; python3 tests/run.py"""
 import io, os, pathlib, struct, sys, tempfile
 from playwright.sync_api import sync_playwright
 import mido, numpy as np, soundfile as sf, swisseph as swe
-R=pathlib.Path(__file__).resolve().parent.parent; URL='file://'+str(R/'dist/NatalSynth-2.0.html'); OUT=pathlib.Path(tempfile.mkdtemp()); log=[]; bad=0
+R=pathlib.Path(__file__).resolve().parent.parent; URL='file://'+str(R/'dist/NatalSynth-2.1.html'); OUT=pathlib.Path(tempfile.mkdtemp()); log=[]; bad=0
 def ok(n,c,i=''):
     global bad; c=bool(c); bad+=not c; s=('OK    ' if c else 'FALLA ')+n+(f' · {i}' if i!='' else ''); print(s,flush=True); log.append(s)
 def ready(g):
@@ -66,6 +66,6 @@ with sync_playwright() as p:
     print('— Pantallas')
     for wd,ht in ((360,740),(390,844),(440,956),(768,1024),(1024,768),(1440,900),(844,390)):
         c=b.new_context(viewport={'width':wd,'height':ht},locale='es-MX',has_touch=wd<1000,is_mobile=wd<1000); g=c.new_page(); g.goto(URL); ready(g); g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelector('[name=duo][value=\"1\"]').checked=true;changed()"); g.wait_for_timeout(120)
-        r=g.evaluate('''()=>{let W=document.documentElement,small=[...document.querySelectorAll('button,summary,input:not([type=radio],[type=checkbox]),.seg label,.check,footer a')].filter(e=>e.offsetParent&&(e.getBoundingClientRect().height<43.5||e.getBoundingClientRect().width<43.5)).map(e=>e.id||e.textContent.slice(0,20));scrollTo(0,1e6);return [W.scrollWidth-W.clientWidth,small,$('player').getBoundingClientRect().top-document.querySelector('footer').getBoundingClientRect().bottom]}'''); ok(f'{wd} × {ht}',r[0]<=0 and not r[1] and r[2]>=0,r[1] or ''); c.close()
+        r=g.evaluate('''()=>{let W=document.documentElement,small=[...document.querySelectorAll('button,summary,input:not([type=radio],[type=checkbox],[type=file]),.seg label,.check,footer a')].filter(e=>e.offsetParent&&(e.getBoundingClientRect().height<43.5||e.getBoundingClientRect().width<43.5)).map(e=>e.id||e.textContent.slice(0,20));scrollTo(0,1e6);return [W.scrollWidth-W.clientWidth,small,$('player').getBoundingClientRect().top-document.querySelector('footer').getBoundingClientRect().bottom]}'''); ok(f'{wd} × {ht}',r[0]<=0 and not r[1] and r[2]>=0,r[1] or ''); c.close()
     b.close()
 print('\nTOTAL',len(log),'pruebas,',bad,'fallas'); sys.exit(bad>0)

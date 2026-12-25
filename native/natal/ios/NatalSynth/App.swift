@@ -77,7 +77,7 @@ final class Studio: UIViewController, WKScriptMessageHandlerWithReply, WKNavigat
         }
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
             guard (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.began.rawValue else { return }
-            MainActor.assumeIsolated { self?.web.evaluateJavaScript("window.NatalPause&&NatalPause()") }
+            MainActor.assumeIsolated { self?.web.evaluateJavaScript("window.NatalPause&&NatalPause()", completionHandler: nil) }
         }
     }
 
@@ -85,6 +85,10 @@ final class Studio: UIViewController, WKScriptMessageHandlerWithReply, WKNavigat
         decisionHandler(a.request.url?.scheme == "natal" ? .allow : .cancel)
     }
     func webViewWebContentProcessDidTerminate(_ v: WKWebView) { v.reload() }
+    #if DEBUG
+    func webView(_ v: WKWebView, didFinish n: WKNavigation!) { print("NATAL|page loaded"); fflush(stdout) }
+    func webView(_ v: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { print("NATAL|page failed \(e)"); fflush(stdout) }
+    #endif
 
     // MARK: messages from the page
     func userContentController(_ u: WKUserContentController, didReceive m: WKScriptMessage, replyHandler reply: @escaping @MainActor (Any?, String?) -> Void) {

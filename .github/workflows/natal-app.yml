@@ -20,7 +20,7 @@ jobs:
           set -o pipefail
           xcodebuild -project $APP/NatalSynth.xcodeproj -scheme NatalSynth -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO build > $RUNNER_TEMP/build.log 2>&1 || { grep -E 'error:' $RUNNER_TEMP/build.log | sort -u | head -12 | while read -r l; do echo "::error title=build::$l"; done; tail -20 $RUNNER_TEMP/build.log; exit 1; }
       - name: Run it on an iPhone simulator
-        timeout-minutes: 25
+        timeout-minutes: 32
         run: |
           python3 -u - <<'P'
           import json, os, re, subprocess, threading, time
@@ -35,19 +35,23 @@ jobs:
           sh("xcrun", "simctl", "status_bar", u, "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100", "--cellularBars", "4", "--wifiBars", "3")
           app = T + "/dd/Build/Products/Debug-iphonesimulator/NatalSynth.app"
           print(f"::notice title=natal::booted {time.time()-t0:.0f}s"); r = sh("xcrun", "simctl", "install", u, app); print(f"::notice title=natal::installed {time.time()-t0:.0f}s {r.stderr[:300]}")
-          os.makedirs(T + "/shots", exist_ok=True); ok = False
+          os.makedirs(T + "/shots", exist_ok=True); ok = False; extra = 0
           for lang in ("es", "en"):
               p = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", u, "mx.polarissoundlab.natal", "-AppleLanguages", f"({lang})", "-AppleLocale", "es_MX" if lang == "es" else "en_US"],
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "SIMCTL_CHILD_NATAL_TEST": "1"})
-              t = threading.Timer(360, p.kill); t.start()
+              t = threading.Timer(600 if lang == 'es' else 300, p.kill); t.start()
               for l in p.stdout:
                   l = l.strip()
-                  if not l.startswith("NATAL|"): print("  app:", l[:200]); continue
+                  if not l.startswith("NATAL|"):
+                      extra += 1
+                      if l and extra < 8: print(f"::notice title=natal::app {l[:250]}")
+                      continue
                   print(f"::notice title=natal::{lang} {time.time()-t0:.0f}s {l[6:][:700]}")
                   m = re.match(r"NATAL\|SHOT (\w+)", l)
                   if m: time.sleep(1.5); sh("xcrun", "simctl", "io", u, "screenshot", f"{T}/shots/{lang}-{m[1]}.png")
                   if l == "NATAL|END": ok = True; break
               t.cancel(); p.kill()
+          for f in sorted(__import__("glob").glob(os.path.expanduser("~/Library/Logs/DiagnosticReports/NatalSynth*")))[-1:]: print("::warning title=natal::crash " + open(f).read()[:900].replace("\n", " "))
           print("::notice title=natal::self test " + ("finished" if ok else "DID NOT FINISH"))
           raise SystemExit(0 if ok else 1)
           P

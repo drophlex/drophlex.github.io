@@ -15,7 +15,7 @@ const degree=x=>signNames()[Math.floor(x/30)]+' '+(Math.floor(x%30*100)/100).toF
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 const cap=s=>s[0].toUpperCase()+s.slice(1),pct=x=>Math.round(x*100)+(EN?'%':' %')
 const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
-let song,example=true,gift=null,applied='',ctx,src,buffer,start=0,pos=0,working=false,busy=false,sel=-1,FULL=false,price='',storeOK=true
+let song,example=true,gift=null,applied='',ctx,src=null,start=0,pos=0,working=false,busy=false,sel=-1,FULL=false,price='',storeOK=true
 
 /* ── voces: qué hace de verdad cada cuerpo en el código ── */
 function voices(s){return s.on??=Array.from({length:11},(_,i)=>s.events.some(e=>e.i===i))}
@@ -155,7 +155,7 @@ addEventListener('focusout',()=>document.body.classList.remove('typing'))
 
 /* ── generar ── */
 async function compose(q,show){let s=score(q);await renderAudio(s,show);return s}
-function adopt(s){halt();buffer=null;song=s;pos=0;sel=-1;describe()}
+function adopt(s,given){halt();song=s;pos=0;sel=-1;adoptBank(s,given);describe();paintStudio();if(need().length||bank.motor!=='natal')apply()}
 async function generate(first){
 if(working||busy)return
 let q;$('msg').textContent='';document.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'))
@@ -204,9 +204,11 @@ const now=()=>src?Math.max(0,Math.min(song.len,ctx.currentTime-start)):pos
 let raf=0,last=0
 function frame(){
 cancelAnimationFrame(raf);if(!song||!lay)return
+if(src&&ctx.currentTime-start>=song.len){halt();return}
 let x=now(),live=src||x>0,r=space($('art'))
 r.save();if(!still.matches)r.rotate(x*T/18);r.drawImage(platterC,-HALF,-HALF,2*HALF,2*HALF);r.restore()
-groove(r,song,live?x/song.len:null);r.drawImage(chartC,-HALF,-HALF,2*HALF,2*HALF);if(src)pulses(r,song,lay,x,still.matches)
+groove(r,song,live?x/song.len:null);r.drawImage(chartC,-HALF,-HALF,2*HALF,2*HALF);if(src&&(bank.motor==='natal'||bank.motor==='hybrid'))pulses(r,song,lay,x,still.matches)
+if(src&&$('studio').open)beatView()
 let c=$('wave'),w=c.getContext('2d'),d=c.width/c.clientWidth||1,n=Math.max(24,Math.floor(c.clientWidth/4)),bw=c.width/n;w.clearRect(0,0,c.width,c.height)
 for(let k=0;k<n;k++){let a=Math.floor(k*song.peaks.length/n),b=Math.max(a+1,Math.floor((k+1)*song.peaks.length/n)),y=Math.max(...song.peaks.slice(a,b))**1.6;w.fillStyle=live&&k/n<x/song.len?C.acid:C.violet;let h=Math.max(d*2,y*c.height);w.fillRect(k*bw,(c.height-h)/2,bw*.55,h)}
 $('clock').textContent=clock(x)+' / '+clock(song.len);c.setAttribute('aria-valuenow',Math.round(x));c.setAttribute('aria-valuetext',clock(x)+' / '+clock(song.len))
@@ -214,17 +216,14 @@ if(src)raf=requestAnimationFrame(function next(t){if(t-last<30){raf=requestAnima
 
 /* ── transporte ── */
 function button(){let on=!!src;$('play').querySelector('use').setAttribute('href',on?'#i-pause':'#i-play');$('play').setAttribute('aria-label',on?L('Pausar','Pause'):L('Reproducir','Play'))}
-function halt(reset=true){if(src){pos=now();src.onended=null;src.stop();src.disconnect();src=null}if(reset)pos=0;button();frame()}
-function run(){
-if(!buffer){buffer=ctx.createBuffer(2,song.L.length,rate);buffer.copyToChannel(song.L,0);buffer.copyToChannel(song.R,1)}
-if(pos>=song.len-.02)pos=0
-src=ctx.createBufferSource();src.buffer=buffer;src.connect(ctx.destination);src.onended=()=>{src.disconnect();src=null;halt()};start=ctx.currentTime-pos;src.start(0,pos);button();frame()}
+function halt(reset=true){if(src){pos=now();src=null;unwire()}if(reset)pos=0;button();frame()}
+function run(){if(pos>=song.len-.02)pos=0;start=ctx.currentTime+.02-pos;src=true;wire(true);button();frame()}
 let starting=false
 /* «playback» hace que en iPhone suene aunque el interruptor esté en silencio */
 async function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ctx??=new AudioContext();if(ctx.state!=='running')await ctx.resume()}
 async function toggle(){
 if(!song||working||starting)return;if(src)return halt(false)
-starting=true;try{await wake();if(!src&&!working)run()}
+starting=true;try{await wake();await ensure();if(!src&&!working)run()}
 catch{$('saved').textContent=L('No se pudo iniciar el audio. Toca reproducir otra vez.','Audio could not start. Tap play again.')}finally{starting=false}}
 function seek(t){if(!song||working)return;let on=!!src;halt(false);pos=Math.max(0,Math.min(song.len-.05,t));if(on)run();else frame()}
 $('play').onclick=toggle;$('stop').onclick=()=>halt()
@@ -248,24 +247,24 @@ return L('Descarga iniciada: ','Download started: ')+name+'. '+L('Búscala en tu
 function exporter(id,ext,paid,make){$(id).onclick=async()=>{
 if(!song||working||busy)return;if(paid&&!FULL)return buy(id)
 busy=true;lock(true);let out=$('saved'),was=!$('dirty').hidden,say=p=>out.textContent=L('Preparando… ','Preparing… ')+pct(p);out.textContent=L('Preparando…','Preparing…')
-try{await new Promise(r=>setTimeout(r,20));let [b,w]=[].concat(await make(say)),m=await save(b,ext,w);out.textContent=m+(was&&m?' '+L('Corresponde a la pieza que escuchas, sin los cambios pendientes.','It matches the piece you hear, without the pending changes.'):'')}
+try{await new Promise(r=>setTimeout(r,20));await ensure();let [b,w]=[].concat(await make(say)),m=await save(b,ext,w);out.textContent=m+(was&&m?' '+L('Corresponde a la pieza que escuchas, sin los cambios pendientes.','It matches the piece you hear, without the pending changes.'):'')}
 catch(e){console.error(e);out.textContent=e.message==='nocodec'?L('Este navegador no puede crear video. Ábrelo en Chrome, Safari o la app de iPhone.','This browser cannot make video. Open it in Chrome, Safari or the iPhone app.'):L('No se pudo guardar. Revisa el espacio libre e inténtalo de nuevo.','Could not save. Check your free space and try again.')}
 busy=false;lock(false)}}
 const trackNames=()=>names().map((n,i)=>String(i+1).padStart(2,'0')+' '+n+' - '+cap(roles()[i])).concat(song.p2?['11 '+L('Sol 2 - Segunda melodia','Sun 2 - Second melody')]:[])
-exporter('wav','wav',true,()=>wavBlob(song))
-exporter('mid','mid',true,()=>midiBlob(song,trackNames()))
+exporter('wav','wav',true,()=>wavBlob(mixed()))
+exporter('mid','mid',true,()=>bank.motor==='classic'&&classic?midiBlob(classic,trackNames()):midiBlob(song,trackNames()))
 exporter('png','png',false,()=>coverBlob(view()))
-exporter('mp4','mp4',false,async say=>{halt();let from=song.plan[0][1]*4*song.beat,secs=Math.min(FULL?30:15,song.len-from-.1);if(FULL&&song.len-from<30){from=0;secs=Math.min(30,song.len)}let b=await makeVideo(view(),from,secs,say);return IOS?[b,wavBlob(song,from,secs)]:b})
+exporter('mp4','mp4',false,async say=>{halt();let from=song.plan[0][1]*4*song.beat,secs=Math.min(FULL?30:15,song.len-from-.1);if(FULL&&song.len-from<30){from=0;secs=Math.min(30,song.len)}let s={...view(),...mixed()},b=await makeVideo(s,from,secs,say);return IOS?[b,wavBlob(s,from,secs)]:b})
 
 /* ── regalo: el enlace lleva posiciones y mensaje después de #, que los navegadores no mandan al servidor ── */
 const HOME='https://polarissoundlab.com/natal/',SHOP='https://licencias.polarissoundlab.com'
-function pack(g){let c=x=>x?[...x.p.map(n=>Math.round(n*100)),x.asc===null?-1:Math.round(x.asc*100),x.seed]:0,s=song
-let j=JSON.stringify([2,c(s.c),c(s.c2),s.style,s.tempo,s.bars,s.mix,titleOf(s),g.to,g.from,g.msg,EN?1:0]);return btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function pack(g){let c=x=>x?[...x.p.map(n=>Math.round(n*100)),x.asc===null?-1:Math.round(x.asc*100),x.seed,...x.h.map(n=>Math.round(n*100)),...x.r.map(n=>Math.round(n*1e4))]:0,s=song
+let j=JSON.stringify([3,c(s.c),c(s.c2),s.style,s.tempo,s.bars,s.mix,titleOf(s),g.to,g.from,g.msg,EN?1:0,Math.min(3,MOTORS.indexOf(bank.motor)%4),bank.mix,bank.set==='jpl'?0:1]);return btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unpack(t){try{
-let [ver,a,b,style,tempo,bars,mix,title,to,from,msg,en]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))
-let I=(x,lo,hi)=>{if(!Number.isInteger(x)||x<lo||x>hi)throw 0;return x},S=(x,n)=>String(x??'').slice(0,n),C=x=>{if(!x)return null;if(x.length!==12)throw 0;return {p:x.slice(0,10).map(n=>I(n,0,35999)/100),asc:x[10]<0?null:I(x[10],0,35999)/100,seed:I(x[11],0,16777215)}}
-if(ver!==2||!a)throw 0
-return {q:{c:C(a),c2:C(b),style:I(style,0,5),tempo:I(tempo,60,150),bars:[0,32,64].includes(bars)?bars:0,mix:mix.slice(0,4).map(n=>I(n,0,100)),title:S(title,42)},to:S(to,40),from:S(from,40),msg:S(msg,180),en:!!en}}catch{return null}}
+let [ver,a,b,style,tempo,bars,mix,title,to,from,msg,en,mo,mx,ds]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))
+let I=(x,lo,hi)=>{if(!Number.isInteger(x)||x<lo||x>hi)throw 0;return x},S=(x,n)=>String(x??'').slice(0,n),C=x=>{if(!x)return null;if(x.length!==28)throw 0;return {p:x.slice(0,10).map(n=>I(n,0,35999)/100),asc:x[10]<0?null:I(x[10],0,35999)/100,seed:I(x[11],0,16777215),h:x.slice(12,20).map(n=>I(n,0,36000)/100),r:x.slice(20).map(n=>I(n,2000,350000)/1e4)}}
+if(ver!==3||!a)throw 0
+return {bank:{motor:MOTORS[I(mo,0,3)],mix:I(mx,0,100),set:I(ds,0,1)?'original':'jpl'},q:{c:C(a),c2:C(b),style:I(style,0,5),tempo:I(tempo,60,150),bars:[0,32,64].includes(bars)?bars:0,mix:mix.slice(0,4).map(n=>I(n,0,100)),title:S(title,42)},to:S(to,40),from:S(from,40),msg:S(msg,180),en:!!en}}catch{return null}}
 $('gift').onclick=()=>{if(!song||working)return;$('giftwhat').textContent='«'+titleOf(song)+'» · '+$('facts').textContent;$('gdone').hidden=true;$('gsay').textContent='';$('giftbox').showModal()}
 $('giftform').addEventListener('input',()=>{$('gdone').hidden=true;$('gsay').textContent=''})
 $('giftform').addEventListener('submit',async e=>{e.preventDefault()
@@ -279,9 +278,9 @@ gift=g;document.body.classList.add('isgift');let en=g.en;if(en!==EN)language(en)
 $('sfor').textContent=g.to?L('Para ','For ')+g.to:L('Para ti','For you');$('sfrom').textContent=[g.from&&L('De ','From ')+g.from,'«'+g.q.title+'»'].filter(Boolean).join(' · ');$('sopen').lastChild.textContent=L('Escuchar','Listen');$('sleeve').hidden=false
 $('sopen').onclick=async()=>{let b=$('sopen');b.disabled=true
 let show=p=>{b.style.setProperty('--p',p);b.lastChild.textContent=L('Preparando ','Getting ready ')+pct(p)};show(0)
-try{let w=wake();let s=await compose(g.q,show);await w.catch(()=>{});example=false;adopt(s);let n=$('note');n.hidden=!g.msg;n.firstChild.textContent=g.msg;n.lastChild.textContent=g.from;if(innerWidth>=1000)document.querySelector('.intro').append(n,$('mine'));$('mine').hidden=false;lock(false)
+try{let w=wake();let s=await compose(g.q,show);await w.catch(()=>{});example=false;adopt(s,{...newBank(s),...g.bank});await ensure();let n=$('note');n.hidden=!g.msg;n.firstChild.textContent=g.msg;n.lastChild.textContent=g.from;if(innerWidth>=1000)document.querySelector('.intro').append(n,$('mine'));$('mine').hidden=false;lock(false)
 $('sleeve').classList.add('go');setTimeout(()=>$('sleeve').hidden=true,750);if(ctx?.state==='running')run()}catch(e){console.error(e);b.disabled=false;b.style.setProperty('--p',0);b.lastChild.textContent=L('Intentar otra vez','Try again')}}}
-$('mine').onclick=()=>{halt();gift=null;history.replaceState(null,'',location.pathname);document.body.classList.remove('isgift');$('note').hidden=$('mine').hidden=true;$('birth').open=true;$('form').scrollIntoView({behavior:'smooth'});generate(true)}
+$('mine').onclick=()=>{halt();gift=null;history.replaceState(null,'',location.pathname);document.body.classList.remove('isgift');bank=null;$('note').hidden=$('mine').hidden=true;$('birth').open=true;$('form').scrollIntoView({behavior:'smooth'});generate(true)}
 
 /* ── versión completa ── */
 function buy(){
@@ -325,13 +324,13 @@ for(let a of ['placeholder','aria-label'])document.querySelectorAll('[data-en-'+
 $('lang').textContent=EN?'ES':'EN';$('lang').lang=EN?'es':'en';$('lang').setAttribute('aria-label',EN?'Cambiar a español':'Switch to English')
 L('Melodías,Atmósfera,Percusión,Bajo','Melodies,Atmosphere,Percussion,Bass').split(',').forEach((t,i)=>document.querySelector('[for=m'+i+']').textContent=t)
 document.querySelectorAll('#style span').forEach((e,i)=>e.textContent=styleName(i))
-$('colophon').textContent=L('Tipografía: ','Typeface: ')+FONT+' · V2.0'
+$('colophon').textContent=L('Tipografía: ','Typeface: ')+FONT+' · V2.1'
 $('site').innerHTML=IOS?'<button type="button" class="linkb">polarissoundlab.com</button>':'<a href="https://polarissoundlab.com/" target="_blank" rel="noopener">polarissoundlab.com</a>';if(IOS)$('site').firstChild.onclick=()=>nat('open',{url:'https://polarissoundlab.com/'})
 if(!IOS)price=EN?'US$9.99':'$199 MXN'
-sel=-1;button();describe();changed()}
+sel=-1;button();describe();changed();paintStudio()}
 $('lang').onclick=()=>language(!EN)
 
-$('birth').open=matchMedia('(min-width:1000px)').matches
+$('birth').open=matchMedia('(min-width:1000px)').matches;buildStudio()
 $('date').value='2000-01-01';$('city').value='Mérida, Yucatán, '+(EN?'Mexico':'México');$('lat').value=20.967;$('lon').value=-89.617;$('tz').value='America/Merida'
 if(IOS)document.body.classList.add('ios')
 language(EN);lock(true)

@@ -3,7 +3,7 @@ const A=Astronomy,pi=Math.PI,T=2*pi,rate=44100,mod=(x,m)=>(x%m+m)%m
 const bodies='Sun Moon Mercury Venus Mars Jupiter Saturn Uranus Neptune Pluto'.split(' ')
 /* deslizador de cada voz: 0 melodías, 1 atmósfera, 2 percusión, 3 bajo. La voz 10 es el Sol de la segunda carta del dúo. */
 const mixOf=[0,1,0,1,2,0,2,2,1,3,0]
-const STYLES=[{n:'Orbital',bpm:108},{n:'Deep Techno',bpm:126},{n:'Ambient',bpm:76},{n:'Lo-fi',bpm:82},{n:'Electro',bpm:132},{n:'Cuna',e:'Lullaby',bpm:72}]
+const STYLES=[{n:'Órbita clásica',e:'Classic orbit',bpm:108},{n:'Deep Techno',bpm:126},{n:'Ambient',bpm:76},{n:'Lo-fi',bpm:82},{n:'Electro',bpm:132},{n:'Cuna',e:'Lullaby',bpm:72}]
 
 function instants(date,time,tz){
 let wall=Date.parse(date+'T'+time+':00Z')
@@ -16,7 +16,7 @@ function chartOf(d,lat,lon,timed=true){
 let p=bodies.map(x=>A.Ecliptic(A.GeoVector(x,d,true)).elon),sky=mod(A.SiderealTime(d)*15+lon,360),r=pi/180
 let e=(23.43929-.0130042*(d-Date.UTC(2000,0,1,12))/3155760e6)*r,asc=null
 if(timed&&Math.abs(lat)<66)asc=mod(Math.atan2(Math.cos(sky*r),-(Math.sin(sky*r)*Math.cos(e)+Math.tan(lat*r)*Math.sin(e)))/r,360)
-return {p:p.map(x=>Math.round(mod(x,360)*100)/100%360),asc:asc===null?null:Math.round(asc*100)/100%360,seed:Math.abs(Math.floor(sky*100+lat*421+p[1]*1200))%16777216}}
+return {when:+d,raw:{p,sky,lat},...helio(d),p:p.map(x=>Math.round(mod(x,360)*100)/100%360),asc:asc===null?null:Math.round(asc*100)/100%360,seed:Math.abs(Math.floor(sky*100+lat*421+p[1]*1200))%16777216}}
 
 const SCALES=[[0,2,4,6,7,9,11],[0,2,3,5,7,9,10],[0,2,4,5,7,9,10],[0,2,3,5,7,8,10]] /* fuego lidio, tierra dórico, aire mixolidio, agua menor */
 const PROG=[
@@ -175,16 +175,16 @@ for(let j=0;j<N;j++){let f=Math.min(1,j/220,(N-1-j)/fadeN);f=f*f*(3-2*f);L[j]=sa
 Object.assign(s,{L,R,peaks})}
 function synth(s){for(const _ of synthSteps(s));}
 
-async function renderAudio(s,progress=()=>{}){
+async function renderAudio(s,progress=()=>{},steps=synthSteps){
 let worker,url
 try{
 if(typeof Worker==='undefined')throw 0
-url=URL.createObjectURL(new Blob(['const rate=44100,pi=Math.PI,T=pi*2;'+synthSteps+';onmessage=e=>{let s=e.data,q=0;for(const p of synthSteps(s))if(p-q>.02)postMessage({p:q=p});postMessage({L:s.L,R:s.R,peaks:s.peaks},[s.L.buffer,s.R.buffer])}'],{type:'text/javascript'}))
+url=URL.createObjectURL(new Blob(['const rate=44100,pi=Math.PI,T=pi*2;'+steps.toString().replace(/^function\* \w+/,'function* synthSteps')+';onmessage=e=>{let s=e.data,q=0;for(const p of synthSteps(s))if(p-q>.02)postMessage({p:q=p});postMessage({L:s.L,R:s.R,peaks:s.peaks},[s.L.buffer,s.R.buffer])}'],{type:'text/javascript'}))
 worker=new Worker(url)
 Object.assign(s,await new Promise((ok,fail)=>{worker.onmessage=e=>e.data.L?ok(e.data):progress(e.data.p);worker.onerror=fail;worker.postMessage(s)}))
 }catch(e){
 let mark=performance.now()
-for(const p of synthSteps(s))if(performance.now()-mark>24){progress(p);await new Promise(r=>setTimeout(r));mark=performance.now()}
+for(const p of steps(s))if(performance.now()-mark>24){progress(p);await new Promise(r=>setTimeout(r));mark=performance.now()}
 }finally{worker?.terminate();if(url)URL.revokeObjectURL(url)}}
 
 /* from y secs recortan un fragmento (video); sin ellos sale la pieza completa */
