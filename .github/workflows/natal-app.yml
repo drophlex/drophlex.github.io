@@ -1,0 +1,94 @@
+name: Natal Synth · iPhone app
+on:
+  push:
+    branches: [main, "natal/**"]
+    paths: ["native/natal/**", ".github/workflows/natal-app.yml", ".github/natal-asc.py"]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  ios:
+    runs-on: macos-26
+    env: { HAS_ASC: "${{ secrets.ASC_KEY_P8 != '' }}", APP: native/natal/ios }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Page into the app
+        run: python3 native/natal/build_web.py
+      - name: Newest Xcode 26
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || xcode-select -p)" || true; xcodebuild -version
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project $APP/NatalSynth.xcodeproj -scheme NatalSynth -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG build > $RUNNER_TEMP/build.log 2>&1 || { grep -E 'error:' $RUNNER_TEMP/build.log | sort -u | head -12 | while read -r l; do echo "::error title=build::$l"; done; tail -20 $RUNNER_TEMP/build.log; exit 1; }
+      - name: Run it on an iPhone simulator
+        timeout-minutes: 40
+        run: |
+          python3 -u - <<'P'
+          import json, os, re, subprocess, threading, time
+          os.environ["SIMCTL_CHILD_NATAL_TEST"] = "1"; T = os.environ["RUNNER_TEMP"]; t0 = time.time()
+          def sh(*a, limit=400):
+              try: return subprocess.run(a, capture_output=True, text=True, timeout=limit)
+              except subprocess.TimeoutExpired: print("::warning title=natal::timeout " + " ".join(a[:4])); return subprocess.CompletedProcess(a, 1, "", "timeout")
+          devs = [d for r in json.loads(sh("xcrun", "simctl", "list", "devices", "available", "-j").stdout)["devices"].values() for d in r]
+          pick = next((d for n in ("iPhone 17 Pro Max", "iPhone 16 Pro Max") for d in devs if d["name"] == n), None) or next(d for d in devs if "iPhone" in d["name"])
+          u = pick["udid"]; print("::notice title=natal::simulator " + pick["name"])
+          sh("xcrun", "simctl", "boot", u); sh("xcrun", "simctl", "bootstatus", u, "-b")
+          sh("xcrun", "simctl", "status_bar", u, "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100", "--cellularBars", "4", "--wifiBars", "3")
+          app = T + "/dd/Build/Products/Debug-iphonesimulator/NatalSynth.app"
+          print(f"::notice title=natal::booted {time.time()-t0:.0f}s"); r = sh("xcrun", "simctl", "install", u, app); print(f"::notice title=natal::installed {time.time()-t0:.0f}s {r.stderr[:300]}")
+          os.makedirs(T + "/shots", exist_ok=True); ok = False; extra = 0
+          for lang in ("es", "en"):
+              out = f"{T}/out-{lang}.txt"; open(out, "w").close()
+              r = sh("xcrun", "simctl", "launch", "--terminate-running-process", f"--stdout={out}", f"--stderr={out}", u, "mx.polarissoundlab.natal", "-AppleLanguages", f"({lang})", "-AppleLocale", "es_MX" if lang == "es" else "en_US",
+                     limit=300)
+              print(f"::notice title=natal::launched {time.time()-t0:.0f}s {(r.stdout+r.stderr).strip()[:300]}")
+              end = time.time() + (900 if lang == "es" else 400); seen = 0; ok = False; snap = False
+              while time.time() < end and not ok:
+                  time.sleep(.5); L = open(out, errors="replace").read().splitlines()
+                  if not snap and time.time() > end - (840 if lang == "es" else 340): snap = True; sh("xcrun", "simctl", "io", u, "screenshot", f"{T}/shots/{lang}-minute1.png")
+                  for l in L[seen:]:
+                      l = l.strip()
+                      if not l.startswith("NATAL|"):
+                          extra += 1
+                          if l and extra < 8: print(f"::notice title=natal::app {l[:250]}")
+                          continue
+                      line = f"{lang} {time.time()-t0:.0f}s {l[6:][:1200]}"; print(line); open(f"{T}/shots/results.txt", "a").write(line + "\n")
+                      m = re.match(r"NATAL\|SHOT (\w+)", l)
+                      if m: time.sleep(1.5); sh("xcrun", "simctl", "io", u, "screenshot", f"{T}/shots/{lang}-{m[1]}.png")
+                      if l == "NATAL|END": ok = True
+                  seen = len(L)
+              if not ok: break
+          if not ok:
+              r = sh("xcrun", "simctl", "spawn", u, "log", "show", "--last", "10m", "--style", "compact", "--predicate", 'process == "NatalSynth" AND messageType >= 17', limit=120)
+              for l in r.stdout.splitlines()[-8:]: print(f"::warning title=natal::log {l[:400]}")
+          for f in sorted(__import__("glob").glob(os.path.expanduser("~/Library/Logs/DiagnosticReports/NatalSynth*")))[-1:]: print("::warning title=natal::crash " + open(f).read()[:900].replace("\n", " "))
+          print("::notice title=natal::self test " + ("finished" if ok else "DID NOT FINISH"))
+          raise SystemExit(0 if ok else 1)
+          P
+      - name: Keep the screenshots
+        if: always()
+        run: |
+          cd $RUNNER_TEMP/shots 2>/dev/null && [ -n "$(ls)" ] || exit 0
+          git init -q -b ci/natal-shots; git add .; git -c user.name=ci -c user.email=ci@polarissoundlab.com commit -qm "Simulator screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci/natal-shots
+      - name: Sign and send to TestFlight
+        if: env.HAS_ASC == 'true' && github.ref == 'refs/heads/main'
+        env: { TEAM: "${{ secrets.APPLE_TEAM_ID }}", KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}", P8: "${{ secrets.ASC_KEY_P8 }}", APP_NAME: Natal Synth }
+        run: |
+          set -eo pipefail
+          KID=$(printf '%s' "$KID" | tr -d '[:space:]'); ISS=$(printf '%s' "$ISS" | tr -d '[:space:]')
+          mkdir -p ~/.appstoreconnect/private_keys; printf '%s\n' "$P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_$KID.p8"
+          xcodebuild -project $APP/NatalSynth.xcodeproj -scheme NatalSynth -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive archive \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} | tail -8
+          pip3 install -q --break-system-packages pyjwt cryptography 2>/dev/null || pip3 install -q pyjwt cryptography
+          python3 .github/ios-sign-upload.py $RUNNER_TEMP/App.xcarchive mx.polarissoundlab.natal 2>&1 | tee $RUNNER_TEMP/up.log || { tail -5 $RUNNER_TEMP/up.log | while read -r l; do echo "::error title=upload::$l"; done; exit 1; }
+          echo "::notice title=natal::build ${{ github.run_number }} uploaded"
+  store:
+    needs: ios
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env: { KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}", P8: "${{ secrets.ASC_KEY_P8 }}", BUILD: "${{ github.run_number }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip3 install -q pyjwt cryptography
+      - run: python3 .github/natal-asc.py iap
+      - run: python3 .github/natal-asc.py test
