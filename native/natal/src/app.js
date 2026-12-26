@@ -125,12 +125,13 @@ t.hidden=!(list?.length>1);t.replaceChildren()
 if(!t.hidden)list.forEach((x,i)=>{let h=(wall-x)/3600000,b=document.createElement('button');b.type='button';b.textContent=L(i?'La segunda vez':'La primera vez',i?'The second time':'The first time')+' ('+sign(h)+')';b.setAttribute('aria-pressed',q('offset').value!==''&&+q('offset').value===h);b.onclick=()=>{q('offset').value=h;auto=true;changed();$('msg').textContent='';t.children[i]?.focus()};t.append(b)})
 let d=q('date').value?new Date(q('date').value+'T12:00Z').toLocaleDateString(L('es-MX','en-US'),{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}):'—'
 return [c.value.trim().split(',')[0]||'—',d,q('nohour').checked?'':q('time').value].filter(Boolean).join(' · ')}
-return {when,preview,choose,open:()=>q('geo').open=true,snap:()=>['date','time','lat','lon','tz','offset','city'].map(x=>q(x).value).concat(q('nohour').checked)}}
+return {when,preview,choose,open:()=>q('geo').open=true,empty:()=>!q('date').value&&!c.value.trim(),clear:()=>{for(let x of ['date','city','lat','lon','tz','offset'])q(x).value='';q('time').value='12:00';q('zone').textContent='';q('nohour').checked=false;q('time').disabled=false;box.querySelectorAll('details').forEach(d=>d.open=false)},day:()=>{let x=q('date').value;return x?new Date(x+'T12:00Z').toLocaleDateString(L('es-MX','en-US'),{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).replace(/\./g,'').replace(/ de /g,' '):''},snap:()=>['date','time','lat','lon','tz','offset','city'].map(x=>q(x).value).concat(q('nohour').checked)}}
+let who0=()=>[{name:'',date:''},{name:'',date:''}]
 const PA=Person($('pa'),''),PB=Person($('pb'),'b')
 
 /* ── formulario ── */
 const checked=n=>+document.querySelector('[name='+n+']:checked').value,isDuo=()=>checked('duo')===1
-const snap=()=>JSON.stringify([PA.snap(),isDuo()?PB.snap():0,...['title','speed','m0','m1','m2','m3'].map(v),checked('style'),checked('bars')])
+const snap=()=>JSON.stringify([PA.snap(),isDuo()?PB.snap():0,...['speed','m0','m1','m2','m3'].map(v),checked('style'),checked('bars')])
 const padlock='<svg class="lock" aria-hidden="true"><use href="#i-lock"/></svg>'
 let touched=false
 $('style').innerHTML=STYLES.map((s,i)=>`<label><input type="radio" name="style" value="${i}" ${i?'':'checked'}><span></span></label>`).join('')
@@ -138,16 +139,17 @@ $('mix').innerHTML=[0,1,2,3].map(i=>`<div class="sl"><label for="m${i}"></label>
 function changed(){
 $('speed').style.setProperty('--v',(v('speed')-60)/.9+'%');$('bpm').textContent=v('speed')+' BPM'
 for(let i=0;i<4;i++){$('m'+i).style.setProperty('--v',v('m'+i)+'%');$('m'+i).nextSibling.textContent=pct(v('m'+i)/100)}
-document.querySelectorAll('#bars span').forEach((e,i)=>{if(i){let n=[0,32,64][i];e.innerHTML='<span></span>';e.firstChild.outerHTML=n+' '+L('compases','bars');let s=document.createElement('small');s.textContent=clock(Math.round(n*240/v('speed')+3.5));e.append(s);if(!FULL)e.insertAdjacentHTML('beforeend',padlock)}})
-let duo=isDuo();$('pb').hidden=$('duohint').hidden=!duo;$('pa').querySelector('h3').hidden=!duo
+document.querySelectorAll('#bars span').forEach((e,i)=>{if(i){let n=[0,32,64][i];e.innerHTML='<span></span>';e.firstChild.outerHTML=n+' '+L('compases','bars');let s=document.createElement('small');s.textContent=clock(Math.round(n*240/v('speed')+3.5));e.append(s);if(!FULL)IOS?e.insertAdjacentHTML('beforeend',padlock):s.textContent+=L(' · adelanto',' · preview')}})
+let duo=isDuo();$('form').classList.toggle('duo',duo&&!invited);$('pb').hidden=$('duohint').hidden=!duo;$('pa').querySelector('h3').hidden=!duo;$('pa').hidden=!!invited
 let d=applied&&snap()!==applied;$('dirty').hidden=!d||working;touched=touched||d
 if(!working)$('generate').lastChild.textContent=d&&!example?L('Actualizar mi pieza','Update my piece'):L('Generar mi pieza','Generate my piece')
-let a=PA.preview(),b=PB.preview();$('birthsum').textContent=(example&&!touched?L('Ejemplo: ','Example: '):'')+(duo?a.split(' · ').slice(0,2).join(' · ')+' + '+b.split(' · ').slice(0,2).join(' · '):a)
-let ex=$('mp4s');ex.textContent=FULL?L('30 segundos para historias y reels.','30 seconds for stories and reels.'):L('15 segundos para historias y reels.','15 seconds for stories and reels.')
-for(let x of ['wav','mid']){$(x).querySelector('.lock')?.remove();if(!FULL)$(x).insertAdjacentHTML('beforeend',padlock)}
-$('offer').hidden=FULL;$('offerbtn').textContent=L('Desbloquear','Unlock')+(price?' · '+price:'')}
+let a=PA.preview(),b=PB.preview();$('birthsum').textContent=!invited&&PA.empty()||duo&&PB.empty()?L('Fecha, hora y ciudad','Date, time and city'):invited?L('Carta de ','Chart from ')+(invited.name||L('quien te invitó','who invited you'))+' + '+b:(duo?a.split(' · ').slice(0,2).join(' · ')+' + '+b.split(' · ').slice(0,2).join(' · '):a)
+let ex=$('mp4s');ex.textContent=FULL||song?.bars&&owned(song)?L('30 segundos para historias y reels.','30 seconds for stories and reels.'):L('15 segundos para historias y reels.','15 seconds for stories and reels.')
+for(let x of ['wav','mid']){$(x).querySelector('.lock')?.remove();if(!(FULL||x==='wav'&&song?.bars&&owned(song)))$(x).insertAdjacentHTML('beforeend',padlock)}
+$('offer').hidden=FULL;$('offerbtn').textContent=L('Desbloquear','Unlock')+(price?' · '+price:'');offer()}
 $('form').addEventListener('input',e=>{
-if(e.target.name==='bars'&&!FULL&&+e.target.value){document.querySelector('[name=bars][value="0"]').checked=true;changed();buy('bars');return}
+if(e.target.name==='duo')setStep(1)
+if(e.target.name==='bars'&&IOS&&!FULL&&+e.target.value){document.querySelector('[name=bars][value="0"]').checked=true;changed();buy('bars');return}
 if(e.target.name==='style')$('speed').value=STYLES[checked('style')].bpm
 e.target.removeAttribute('aria-invalid');$('msg').textContent='';changed()})
 addEventListener('focusin',e=>document.body.classList.toggle('typing',matchMedia('(pointer:coarse)').matches&&e.target.matches('textarea,input:not([type=range],[type=radio],[type=checkbox])')))
@@ -156,27 +158,38 @@ addEventListener('focusout',()=>document.body.classList.remove('typing'))
 /* ── generar ── */
 async function compose(q,show){let s=score(q);await renderAudio(s,show);return s}
 function adopt(s,given){halt();song=s;pos=0;sel=-1;adoptBank(s,given);describe();paintStudio();if(need().length||bank.motor!=='natal')apply()}
-async function generate(first){
+let step=1;const setStep=n=>{step=n;$('form').classList.toggle('st2',n===2)}
+$('next').onclick=()=>{$('msg').textContent='';try{PA.when()}catch(e){return failed(e)}setStep(2);$('dateb').focus();$('birth').scrollIntoView({block:'start'})};$('back').onclick=()=>{setStep(1);$('date').focus()}
+async function generate(first,sample){
 if(working||busy)return
 let q;$('msg').textContent='';document.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'))
-try{let ch=P=>{let w=P.when();return chartOf(w.d,w.lat,w.lon,w.timed)};q={c:ch(PA),c2:isDuo()?ch(PB):null,style:checked('style'),tempo:+v('speed'),bars:FULL?checked('bars'):0,mix:[0,1,2,3].map(i=>+v('m'+i)),title:v('title').trim()}}
+try{let ch=P=>{let w=P.when();return chartOf(w.d,w.lat,w.lon,w.timed)},eg=sample&&PA.empty();q={c:eg?song.c:invited?invited.c:ch(PA),c2:eg?song.c2:isDuo()?ch(PB):null,style:checked('style'),tempo:+v('speed'),bars:FULL||!IOS?checked('bars'):0,mix:[0,1,2,3].map(i=>+v('m'+i)),title:''}}
 catch(e){return failed(e)}
-halt();working=true;let shot=snap();$('form').inert=true;$('dirty').hidden=true;lock(true)
+halt();working=true;let shot=snap();$('form').inert=true;$('dirty').hidden=true;lock(true);if(!first)wake().catch(()=>{})
 let btn=$('generate'),show=p=>{btn.style.setProperty('--p',p);btn.lastChild.textContent=L('Componiendo ','Composing ')+pct(p)}
 show(0)
-try{await new Promise(r=>setTimeout(r,20));let s=await compose(q,show);applied=shot;example=!!first;touched=!first;adopt(s)
+try{await new Promise(r=>setTimeout(r,20));let s=await compose(q,show),was=example;applied=shot;example=!!first||!!sample&&was;touched=!example;s.who=example?who0():[{name:invited?invited.name:song?.who?.[0]?.name||'',date:invited?'':PA.day()},{name:song?.who?.[1]?.name||'',date:isDuo()?PB.day():''}];adopt(s);if(!example)fillLook()
 if(!first){$('saved').textContent='';if(innerWidth<1000){$('birth').open=false;document.querySelector('.stage').scrollIntoView({block:'start',behavior:'smooth'})}if(IOS)nat('tap')}
 }catch(e){console.error(e);failed(e)}
 working=false;$('form').inert=false;btn.style.setProperty('--p',0);lock(false);changed()}
 const lock=x=>{for(let i of ['play','stop','gift','mp4','png','wav','mid','generate'])$(i).disabled=x||i!=='generate'&&!song}
 function failed(e){
-let el=e.id&&$(e.id);if(el){$('birth').open=true;if(/^(lat|lon|tz|offset)/.test(e.id))el.closest('details').open=true;el.setAttribute('aria-invalid',true);el.focus()}
+let el=e.id&&$(e.id);if(el){$('birth').open=true;if($('form').classList.contains('duo'))setStep(/b$/.test(e.id)?2:1);if(/^(lat|lon|tz|offset)/.test(e.id))el.closest('details').open=true;el.setAttribute('aria-invalid',true);el.focus()}
 $('msg').textContent=(e.id?e.message:L('No se pudo componer la pieza. Prueba con menos compases o cierra otras apps.','The piece could not be composed. Try fewer bars or close other apps.'))+(song?' '+L('Sigue disponible la anterior: ','Still available: ')+'«'+titleOf(song)+'».':'')}
-const titleOf=s=>s.title||(s.p2?L('Nuestra órbita','Our orbit'):L('Mi órbita','My orbit')),view=()=>({...song,title:titleOf(song)})
+const nameOf=k=>v(k?'nb':'na').trim(),titleOf=s=>s!==song||example?s.title||(s.p2?L('Nuestra órbita','Our orbit'):L('Mi órbita','My orbit')):v('title').trim()||s.title||(s.p2&&nameOf(0)&&nameOf(1)?nameOf(0)+' & '+nameOf(1):!s.p2&&nameOf(0))||(s.p2?L('Nuestra órbita','Our orbit'):L('Mi órbita','My orbit')),look=()=>example?{}:{names:[nameOf(0),nameOf(1)],dates:$('sdates').checked?[v('da').trim(),v('db').trim()]:[],ours:v('ours').trim()},view=()=>({...song,title:titleOf(song),look:look()})
+/* panel de nombres y video: cambia la tarjeta, nunca la música */
+function fillLook(){let w=song.who;for(let [a,b] of [['da',w[0].date],['db',w[1].date]])$(a).value=b;if(w[0].name)$('na').value=w[0].name;if(!v('nb')&&w[1].name)$('nb').value=w[1].name;mini()}
+let kit=null,miniT=0
+function mini(){if(!song||!$('look').open)return;clearTimeout(miniT);miniT=setTimeout(()=>{let s=view(),c=$('mini'),q=mini.c??=document.createElement('canvas'),r=q.getContext('2d');q.width=1080;q.height=1920;if(kit?.s!==song||kit.en!==EN)kit={s:song,en:EN,k:storyKit(s)}
+let at=song.plan[0][1]*4*song.beat+(song.p2?9:4);storyFrame(r,s,...kit.k,at,at-5,15);c.getContext('2d').drawImage(q,0,0,540,960)},120)}
+$('look').ontoggle=mini
+$('look').addEventListener('input',()=>{let d=$('sdates').checked;$('ddw').hidden=$('dwarn').hidden=!d;if(song?.who){song.who[0].name=nameOf(0);song.who[1].name=nameOf(1)}let own=!example&&OWN.get(songCode(song));if(own){own.t=titleOf(song);keepSongs()}head();mini();changed()})
+$('mp4b').onclick=()=>$('mp4').click()
+function head(){let n=$('name'),a=nameOf(0),b=nameOf(1);n.replaceChildren();if(song.p2&&!example&&!v('title').trim()&&!song.title&&a&&b)[[a,'ca'],['& ',''],[b,'cb']].forEach(([t,k],i)=>{let e=document.createElement('span');e.className=k;e.textContent=t+(i===0?' ':'');n.append(e)});else n.textContent=titleOf(song);$('nbw').hidden=$('dbw').hidden=!song.p2}
 $('form').addEventListener('submit',e=>{e.preventDefault();generate()})
 function describe(){
 if(!song)return
-$('name').textContent=titleOf(song);$('badge').hidden=!example;$('badge').textContent=L('Ejemplo: Mérida, 1 ene 2000, 12:00','Example: Mérida, Jan 1, 2000, 12:00')
+head();$('badge').hidden=!example;$('badge').textContent=song.p2?L('Ejemplo de dúo','Duet example'):L('Ejemplo: Mérida, 1 ene 2000, 12:00','Example: Mérida, Jan 1, 2000, 12:00')
 $('facts').textContent=[keyName(song),song.tempo+' BPM',styleName(song.style),...(song.p2?[L('Dúo','Duet')]:[]),clock(song.len)].join(' · ')
 $('keyline').textContent=keyName(song)+' · '+song.tempo
 $('art').setAttribute('aria-label',L('Carta natal: ','Birth chart: ')+song.p.map((x,i)=>names()[i]+' '+degree(x)).join(', '))
@@ -204,20 +217,20 @@ const now=()=>src?Math.max(0,Math.min(song.len,ctx.currentTime-start)):pos
 let raf=0,last=0
 function frame(){
 cancelAnimationFrame(raf);if(!song||!lay)return
-if(src&&ctx.currentTime-start>=song.len){halt();return}
+let [lo,hi]=span(song);if(src&&ctx.currentTime-start>=hi){let cut=hi<song.len-.1;halt();if(cut){$('saved').textContent=L('Hasta aquí llega el adelanto. La canción completa dura ','That’s the end of the preview. The full song is ')+clock(song.len)+'.';buySong.paint?.()}return}
 let x=now(),live=src||x>0,r=space($('art'))
 r.save();if(!still.matches)r.rotate(x*T/18);r.drawImage(platterC,-HALF,-HALF,2*HALF,2*HALF);r.restore()
 groove(r,song,live?x/song.len:null);r.drawImage(chartC,-HALF,-HALF,2*HALF,2*HALF);if(src&&(bank.motor==='natal'||bank.motor==='hybrid'))pulses(r,song,lay,x,still.matches)
 if(src&&$('studio').open)beatView()
 let c=$('wave'),w=c.getContext('2d'),d=c.width/c.clientWidth||1,n=Math.max(24,Math.floor(c.clientWidth/4)),bw=c.width/n;w.clearRect(0,0,c.width,c.height)
-for(let k=0;k<n;k++){let a=Math.floor(k*song.peaks.length/n),b=Math.max(a+1,Math.floor((k+1)*song.peaks.length/n)),y=Math.max(...song.peaks.slice(a,b))**1.6;w.fillStyle=live&&k/n<x/song.len?C.acid:C.violet;let h=Math.max(d*2,y*c.height);w.fillRect(k*bw,(c.height-h)/2,bw*.55,h)}
+for(let k=0;k<n;k++){let a=Math.floor(k*song.peaks.length/n),b=Math.max(a+1,Math.floor((k+1)*song.peaks.length/n)),y=Math.max(...song.peaks.slice(a,b))**1.6;w.fillStyle=(k+.5)/n*song.len<lo-.2||(k+.5)/n*song.len>hi+.2?'#3a3b45':song.p2?duoTone(song,(k+.5)/n*song.len)[k%2]||duoTone(song,(k+.5)/n*song.len)[0]:live&&k/n<x/song.len?C.acid:C.violet;w.globalAlpha=song.p2&&live&&k/n>=x/song.len?.45:1;let h=Math.max(d*2,y*c.height);w.fillRect(k*bw,(c.height-h)/2,bw*.55,h)}w.globalAlpha=1
 $('clock').textContent=clock(x)+' / '+clock(song.len);c.setAttribute('aria-valuenow',Math.round(x));c.setAttribute('aria-valuetext',clock(x)+' / '+clock(song.len))
 if(src)raf=requestAnimationFrame(function next(t){if(t-last<30){raf=requestAnimationFrame(next);return}last=t;frame()})}
 
 /* ── transporte ── */
-function button(){let on=!!src;$('play').querySelector('use').setAttribute('href',on?'#i-pause':'#i-play');$('play').setAttribute('aria-label',on?L('Pausar','Pause'):L('Reproducir','Play'))}
+function button(){let on=!!src;$('play').querySelector('use').setAttribute('href',on?'#i-pause':'#i-play');$('play').setAttribute('aria-label',on?L('Pausar','Pause'):L('Reproducir','Play'));$('hear').hidden=on||!song||example||!!gift;$('hear').lastChild.textContent=song?.p2?L('Escuchar nuestro dúo','Hear our duet'):L('Escuchar mi pieza','Hear my piece')}
 function halt(reset=true){if(src){pos=now();src=null;unwire()}if(reset)pos=0;button();frame()}
-function run(){if(pos>=song.len-.02)pos=0;start=ctx.currentTime+.02-pos;src=true;wire(true);button();frame()}
+function run(){let [lo,hi]=span(song);if(pos<lo||pos>=hi-.05)pos=lo;start=ctx.currentTime+.02-pos;src=true;wire(true);button();frame()}
 let starting=false
 /* «playback» hace que en iPhone suene aunque el interruptor esté en silencio */
 async function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ctx??=new AudioContext();if(ctx.state!=='running')await ctx.resume()}
@@ -225,8 +238,8 @@ async function toggle(){
 if(!song||working||starting)return;if(src)return halt(false)
 starting=true;try{await wake();await ensure();if(!src&&!working)run()}
 catch{$('saved').textContent=L('No se pudo iniciar el audio. Toca reproducir otra vez.','Audio could not start. Tap play again.')}finally{starting=false}}
-function seek(t){if(!song||working)return;let on=!!src;halt(false);pos=Math.max(0,Math.min(song.len-.05,t));if(on)run();else frame()}
-$('play').onclick=toggle;$('stop').onclick=()=>halt()
+function seek(t){if(!song||working)return;let on=!!src;halt(false);let [lo,hi]=span(song);pos=Math.max(lo,Math.min(hi-.1,t));if(on)run();else frame()}
+$('play').onclick=toggle;$('hear').onclick=toggle;$('stop').onclick=()=>halt()
 let drag=false;const at=e=>{let b=$('wave').getBoundingClientRect();seek(song.len*(e.clientX-b.left)/b.width)}
 $('wave').addEventListener('pointerdown',e=>{if(!song)return;drag=true;$('wave').setPointerCapture(e.pointerId);at(e)})
 $('wave').addEventListener('pointermove',e=>drag&&at(e));for(let x of ['pointerup','pointercancel'])$('wave').addEventListener(x,()=>drag=false)
@@ -243,9 +256,9 @@ if(IOS){await send(blob,name);if(wav){await send(wav,'audio.wav');await nat('mux
 let r=await nat('share',{name});return r.done?L('Listo.','Done.'):''}
 let f=new File([blob],name,{type:blob.type});if(ext!=='wav'&&ext!=='mid'&&matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f],title:titleOf(song)});return ''}catch(e){if(e.name==='AbortError')return ''}
 let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-return L('Descarga iniciada: ','Download started: ')+name+'. '+L('Búscala en tu carpeta de descargas.','Look in your downloads folder.')}
+return L('Descarga iniciada: ','Download started: ')+name+'. '+(INAPP?L('Si no aparece, abre esta página en tu navegador: menú ··· y «Abrir en el navegador».','If it doesn’t show up, open this page in your browser: menu ··· and “Open in browser”.'):L('Búscala en tu carpeta de descargas.','Look in your downloads folder.'))}
 function exporter(id,ext,paid,make){$(id).onclick=async()=>{
-if(!song||working||busy)return;if(paid&&!FULL)return buy(id)
+if(!song||working||busy)return;if(paid&&!FULL&&(IOS||id==='mid'||!song.bars||!owned(song)))return IOS?buy():buySong()
 busy=true;lock(true);let out=$('saved'),was=!$('dirty').hidden,say=p=>out.textContent=L('Preparando… ','Preparing… ')+pct(p);out.textContent=L('Preparando…','Preparing…')
 try{await new Promise(r=>setTimeout(r,20));await ensure();let [b,w]=[].concat(await make(say)),m=await save(b,ext,w);out.textContent=m+(was&&m?' '+L('Corresponde a la pieza que escuchas, sin los cambios pendientes.','It matches the piece you hear, without the pending changes.'):'')}
 catch(e){console.error(e);out.textContent=e.message==='nocodec'?L('Este navegador no puede crear video. Ábrelo en Chrome, Safari o la app de iPhone.','This browser cannot make video. Open it in Chrome, Safari or the iPhone app.'):L('No se pudo guardar. Revisa el espacio libre e inténtalo de nuevo.','Could not save. Check your free space and try again.')}
@@ -254,12 +267,11 @@ const trackNames=()=>names().map((n,i)=>String(i+1).padStart(2,'0')+' '+n+' - '+
 exporter('wav','wav',true,()=>wavBlob(mixed()))
 exporter('mid','mid',true,()=>bank.motor==='classic'&&classic?midiBlob(classic,trackNames()):midiBlob(song,trackNames()))
 exporter('png','png',false,()=>coverBlob(view()))
-exporter('mp4','mp4',false,async say=>{halt();let from=song.plan[0][1]*4*song.beat,secs=Math.min(FULL?30:15,song.len-from-.1);if(FULL&&song.len-from<30){from=0;secs=Math.min(30,song.len)}let s={...view(),...mixed()},b=await makeVideo(s,from,secs,say);return IOS?[b,wavBlob(s,from,secs)]:b})
+exporter('mp4','mp4',false,async say=>{halt();let from=song.plan[0][1]*4*song.beat,long=IOS?FULL:FULL||song.bars&&owned(song),secs=Math.min(long?30:15,song.len-from-.1);if(long&&song.len-from<30){from=0;secs=Math.min(30,song.len)}if(song.p2){let k=0;for(let [n,l] of song.plan){if(n==='b'){from=Math.max(0,Math.min(song.len-secs-.1,(k+l/2)*4*song.beat-secs*.68));break}k+=l}}let s={...view(),...mixed()},b=await makeVideo(s,from,secs,say);return IOS?[b,wavBlob(s,from,secs)]:b})
 
 /* ── regalo: el enlace lleva posiciones y mensaje después de #, que los navegadores no mandan al servidor ── */
-const HOME='https://polarissoundlab.com/natal/',SHOP='https://licencias.polarissoundlab.com'
 function pack(g){let c=x=>x?[...x.p.map(n=>Math.round(n*100)),x.asc===null?-1:Math.round(x.asc*100),x.seed,...x.h.map(n=>Math.round(n*100)),...x.r.map(n=>Math.round(n*1e4))]:0,s=song
-let j=JSON.stringify([3,c(s.c),c(s.c2),s.style,s.tempo,s.bars,s.mix,titleOf(s),g.to,g.from,g.msg,EN?1:0,Math.min(3,MOTORS.indexOf(bank.motor)%4),bank.mix,bank.set==='jpl'?0:1]);return btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+let j=JSON.stringify([3,c(s.c),c(s.c2),s.style,s.tempo,whole(s)?s.bars:0,s.mix,titleOf(s),g.to,g.from,g.msg,EN?1:0,Math.min(3,MOTORS.indexOf(bank.motor)%4),bank.mix,bank.set==='jpl'?0:1]);return btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unpack(t){try{
 let [ver,a,b,style,tempo,bars,mix,title,to,from,msg,en,mo,mx,ds]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))
 let I=(x,lo,hi)=>{if(!Number.isInteger(x)||x<lo||x>hi)throw 0;return x},S=(x,n)=>String(x??'').slice(0,n),C=x=>{if(!x)return null;if(x.length!==28)throw 0;return {p:x.slice(0,10).map(n=>I(n,0,35999)/100),asc:x[10]<0?null:I(x[10],0,35999)/100,seed:I(x[11],0,16777215),h:x.slice(12,20).map(n=>I(n,0,36000)/100),r:x.slice(20).map(n=>I(n,2000,350000)/1e4)}}
@@ -278,9 +290,9 @@ gift=g;document.body.classList.add('isgift');let en=g.en;if(en!==EN)language(en)
 $('sfor').textContent=g.to?L('Para ','For ')+g.to:L('Para ti','For you');$('sfrom').textContent=[g.from&&L('De ','From ')+g.from,'«'+g.q.title+'»'].filter(Boolean).join(' · ');$('sopen').lastChild.textContent=L('Escuchar','Listen');$('sleeve').hidden=false
 $('sopen').onclick=async()=>{let b=$('sopen');b.disabled=true
 let show=p=>{b.style.setProperty('--p',p);b.lastChild.textContent=L('Preparando ','Getting ready ')+pct(p)};show(0)
-try{let w=wake();let s=await compose(g.q,show);await w.catch(()=>{});example=false;adopt(s,{...newBank(s),...g.bank});await ensure();let n=$('note');n.hidden=!g.msg;n.firstChild.textContent=g.msg;n.lastChild.textContent=g.from;if(innerWidth>=1000)document.querySelector('.intro').append(n,$('mine'));$('mine').hidden=false;lock(false)
+try{let w=wake();let s=await compose(g.q,show);s.gift=true;await w.catch(()=>{});example=false;adopt(s,{...newBank(s),...g.bank});await ensure();let n=$('note');n.hidden=!g.msg;n.firstChild.textContent=g.msg;n.lastChild.textContent=g.from;if(innerWidth>=1000)document.querySelector('.intro').append(n,$('mine'));$('mine').hidden=false;lock(false)
 $('sleeve').classList.add('go');setTimeout(()=>$('sleeve').hidden=true,750);if(ctx?.state==='running')run()}catch(e){console.error(e);b.disabled=false;b.style.setProperty('--p',0);b.lastChild.textContent=L('Intentar otra vez','Try again')}}}
-$('mine').onclick=()=>{halt();gift=null;history.replaceState(null,'',location.pathname);document.body.classList.remove('isgift');bank=null;$('note').hidden=$('mine').hidden=true;$('birth').open=true;$('form').scrollIntoView({behavior:'smooth'});generate(true)}
+$('mine').onclick=()=>{halt();gift=null;song=null;history.replaceState(null,'',location.pathname);document.body.classList.remove('isgift');bank=null;$('note').hidden=$('mine').hidden=true;$('birth').open=true;$('form').scrollIntoView({behavior:'smooth'});first()}
 
 /* ── versión completa ── */
 function buy(){
@@ -304,11 +316,11 @@ let b=BigInt('0x'+hex),m=LIC_N,r=1n,e=65537n;if(b>=m)return false;while(e>0n){if
 let d=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('NATAL|1|'+mail)))].map(x=>x.toString(16).padStart(2,'0')).join('')
 if(r!==BigInt('0x'+d))return false;mem.set('ns_lic',JSON.stringify([mail,key]));return true}
 function unlock(){FULL=true;changed();if($('buy').open){$('buy').close()}$('saved').textContent=L('Versión completa activada. Ya puedes elegir 32 o 64 compases.','Full version active. You can now choose 32 or 64 bars.');$('saved').scrollIntoView({block:'center',behavior:'smooth'})}
-$('offerbtn').onclick=()=>buy()
+$('offerbtn').onclick=()=>IOS?buy():buySong()
 window.NatalOwned=()=>{if(!FULL)unlock()}
 async function store(){
 if(IOS){let r=await nat('store').catch(()=>({}));price=r.price||'';if(r.owned)FULL=true}
-else{price=EN?'US$9.99':'$199 MXN';try{let l=JSON.parse(mem.get('ns_lic'));if(l&&await redeem(...l))FULL=true}catch{}}
+else{price='';await loadSongs();try{let l=JSON.parse(mem.get('ns_lic'));if(l&&await redeem(...l))FULL=true}catch{}}
 changed()}
 
 /* ── guía y diálogos ── */
@@ -324,15 +336,40 @@ for(let a of ['placeholder','aria-label'])document.querySelectorAll('[data-en-'+
 $('lang').textContent=EN?'ES':'EN';$('lang').lang=EN?'es':'en';$('lang').setAttribute('aria-label',EN?'Cambiar a español':'Switch to English')
 L('Melodías,Atmósfera,Percusión,Bajo','Melodies,Atmosphere,Percussion,Bass').split(',').forEach((t,i)=>document.querySelector('[for=m'+i+']').textContent=t)
 document.querySelectorAll('#style span').forEach((e,i)=>e.textContent=styleName(i))
-$('colophon').textContent=L('Tipografía: ','Typeface: ')+FONT+' · V2.1'
+$('colophon').textContent=L('Tipografía: ','Typeface: ')+FONT+' · V2.3'
 $('site').innerHTML=IOS?'<button type="button" class="linkb">polarissoundlab.com</button>':'<a href="https://polarissoundlab.com/" target="_blank" rel="noopener">polarissoundlab.com</a>';if(IOS)$('site').firstChild.onclick=()=>nat('open',{url:'https://polarissoundlab.com/'})
-if(!IOS)price=EN?'US$9.99':'$199 MXN'
+hero();faq()
 sel=-1;button();describe();changed();paintStudio()}
 $('lang').onclick=()=>language(!EN)
 
 $('birth').open=matchMedia('(min-width:1000px)').matches;buildStudio()
-$('date').value='2000-01-01';$('city').value='Mérida, Yucatán, '+(EN?'Mexico':'México');$('lat').value=20.967;$('lon').value=-89.617;$('tz').value='America/Merida'
 if(IOS)document.body.classList.add('ios')
+/*SHOP*/
+/* ── entrada: tres rutas, una lista cerrada de valores ── */
+const PARAM=new URLSearchParams(location.search),INAPP=/Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent)
+let MODE=['duo','solo','regalo'].includes(PARAM.get('modo'))?PARAM.get('modo'):'solo'
+function hero(){
+let t=invited?[L('¿Cómo sonamos tú y yo?','How do we sound together?'),L((invited.name||'Alguien')+' ya puso su carta. Falta la tuya.',(invited.name||'Someone')+' has added their chart. Yours is missing.'),L('Poner mis datos','Add my details'),'']
+:{duo:[L('¿Cómo sonamos tú y yo?','How do we sound together?'),L('Dos cartas natales. Dos melodías que se encuentran en una sola pieza.','Two birth charts. Two melodies that meet in a single piece.'),L('Crear nuestro dúo gratis','Create our duet for free'),L('Hacer solo la mía','Just mine')],
+solo:[L('¿A qué suenas?','What do you sound like?'),L('Convierte el cielo del día que naciste en música.','Turn the sky of the day you were born into music.'),L('Escuchar mi música gratis','Hear my music for free'),L('Crear un dúo','Create a duet')],
+regalo:[L('¿A quién le regalarías una canción?','Who would you give a song to?'),L('Convierte su carta natal en música y envíasela con tus palabras.','Turn their birth chart into music and send it with your own words.'),L('Crear un regalo','Create a gift'),L('Regalar un dúo','Give a duet')]}[MODE]
+$('ask').textContent=t[0];$('lead').textContent=t[1];$('start').textContent=t[2];$('swap').textContent=t[3];$('swap').hidden=!t[3];$('sample').textContent=L('Escuchar un ejemplo','Hear an example')
+$('oh').textContent=MODE==='duo'?L('Regala la pieza completa','Give the whole piece'):L('Llévate la canción completa','Take the whole song')
+$('op').textContent=L('Ya oíste 30 segundos gratis. La canción completa dura de 1 a 3 minutos y cuesta '+PRICE+', una sola vez. Incluye WAV, video de 30 segundos con nombres y un regalo que se oye entero.','You’ve heard 30 seconds for free. The full song runs 1 to 3 minutes and costs '+PRICE+', once. It includes WAV, a 30-second video with names and a gift that plays in full.')}
+const pickDuo=on=>{document.querySelector('[name=duo][value="'+(on?1:0)+'"]').checked=true;setStep(1)}
+function begin(){$('birth').open=true;changed();let f=$(invited?'dateb':'date');$('form').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'});f.focus({preventScroll:true})}
+$('start').onclick=begin;$('sample').onclick=()=>{if(example&&!src)document.querySelector('.stage').scrollIntoView({block:'nearest',behavior:'smooth'});toggle()}
+$('swap').onclick=async()=>{if(working||busy)return;MODE=MODE==='duo'?'solo':'duo';pickDuo(MODE==='duo');hero();if(example)await first();changed()}
+/* ejemplo de cada ruta: el formulario queda vacío para la persona */
+async function first(){
+let two=MODE==='duo'&&!invited,a=chartOf(new Date('2000-01-01T18:00:00Z'),20.967,-89.617),b=two?chartOf(new Date('1994-07-09T09:20:00Z'),20.6668,-103.392):null
+$('speed').value=STYLES[checked('style')].bpm;working=true;lock(true);try{let s=await compose({c:a,c2:b,style:checked('style'),tempo:+v('speed'),bars:0,mix:[0,1,2,3].map(i=>+v('m'+i)),title:''},()=>{});s.who=who0();example=true;touched=false;applied=snap();adopt(s)}catch(e){console.error(e);failed(e)}
+working=false;lock(false);changed()}
+function faq(){
+$('faqs').innerHTML=L([['¿Y si no sé la hora?','Marca «No sé la hora». Usamos el mediodía y dejamos fuera el ascendente. La Luna puede variar unos 7 grados.'],['¿Tengo que pagar para escuchar?','No. Los 30 segundos, la portada, el video de 15 segundos y el regalo corto son gratis. La canción completa cuesta '+PRICE+'.'],['¿Es una suscripción?','No. Pagas una vez por esa canción. Otra carta, otro estilo, otro tempo u otra duración es otra canción.'],['¿Quien recibe el regalo paga?','No. Abre el enlace y la escucha.'],['Pagué y no veo mi canción','No pagues otra vez. Abre «Recuperar mis canciones» con tu correo de PayPal y el ID de transacción de su recibo.'],['Estoy en Instagram y no descarga','Toca el menú ··· y elige «Abrir en el navegador».'],['¿Qué guardan de mí?','La carta se calcula en tu teléfono. Si compras, guardamos las posiciones de esa canción para poder devolvértela, sin nombres, fechas ni ciudades. No usamos rastreadores.'],['¿Dice si somos compatibles?','No. Es música hecha con dos cartas; no predice nada.']],
+[['What if I don’t know the time?','Tick “I don’t know the time”. We use noon and leave out the ascendant. The Moon may be off by about 7 degrees.'],['Do I have to pay to listen?','No. The 30 seconds, the cover, the 15-second video and the short gift are free. The full song costs '+PRICE+'.'],['Is it a subscription?','No. You pay once for that song. Another chart, style, tempo or length is another song.'],['Does the person who gets the gift pay?','No. They open the link and listen.'],['I paid and can’t see my song','Don’t pay again. Open “Recover my songs” with your PayPal e-mail and the transaction ID on its receipt.'],['I’m on Instagram and it won’t download','Tap the ··· menu and choose “Open in browser”.'],['What do you keep about me?','The chart is calculated on your phone. If you buy, we store that song’s positions so we can give it back to you, without names, dates or cities. We use no trackers.'],['Does it say if we’re compatible?','No. It’s music made from two charts; it doesn’t predict anything.']]).map(([a,b])=>`<details><summary>${a}</summary><p>${b}</p></details>`).join('')+`<div class="links"><a href="${SHOP}/song/recover${EN?'?l=en':''}" target="_blank" rel="noopener">${L('Recuperar mis canciones','Recover my songs')}</a><a href="mailto:hola@polarissoundlab.com">hola@polarissoundlab.com</a></div>`}
+let hash=location.hash,gk=/^#g=([\w-]+)$/.exec(hash),gi=/^#i=([\w-]+)$/.exec(hash);gk=gk&&unpack(gk[1]);invited=gi?readInvite(gi[1]):null
+if(invited){MODE='duo';if(invited.en!==EN)EN=invited.en}if(MODE==='duo')pickDuo(true)
 language(EN);lock(true)
-;(async()=>{await Promise.all([fontsReady().catch(()=>{}),store()]);let g=/^#g=([\w-]+)$/.exec(location.hash);g=g&&unpack(g[1]);if(g)sleeve(g);else await generate(true)
+;(async()=>{await Promise.all([fontsReady().catch(()=>{}),store()]);if(gk)sleeve(gk);else if(!await arrive())await first()
 addEventListener('hashchange',()=>location.reload())})()

@@ -52,7 +52,7 @@ keep??=JSON.stringify([bank,backing]);let b=JSON.parse(keep)[0],n=newBank(song);
 if(id==='beat'){Object.assign(b,n,{motor:'orbital',set:b.set,play:'cont',same:true});b.ch.forEach((c,i)=>Object.assign(c,{pan:0,gain:80,mute:!pair.includes(i)}))}
 if(id==='four'){Object.assign(b,n,{motor:'orbital',set:b.set,play:'cont'});b.ch.forEach((c,i)=>c.mute=![2,3,5,4].includes(i))}
 if(id==='deep'||id==='calm'){Object.assign(b,n,{motor:'hybrid',mix:25,filter:true,rate:id==='deep'?.5:1,gate:95});b.ch.forEach((c,i)=>{c.gain=[60,60,70,70,70,70,55,55][i]})
-bank=b;let st=id==='deep'?1:2;if(song.style!==st){document.querySelector('[name=style][value="'+st+'"]').checked=true;$('speed').value=STYLES[st].bpm;let k=keep;changed();generate().then(()=>{bank=b;keep=k;apply(true)});return}}
+bank=b;let st=id==='deep'?1:2;if(song.style!==st){document.querySelector('[name=style][value="'+st+'"]').checked=true;$('speed').value=STYLES[st].bpm;let k=keep;changed();generate(false,true).then(()=>{bank=b;keep=k;apply(true)});return}}
 bank=b;apply(true)}
 function restore(){if(!keep)return;[bank,backing]=JSON.parse(keep);keep=null;apply(true)}
 

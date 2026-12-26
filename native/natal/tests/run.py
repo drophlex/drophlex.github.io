@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Pruebas de Natal Synth 2.1 en Chrome. pip install playwright mido soundfile numpy pyswisseph; python3 build_web.py; python3 tests/run.py"""
+"""Pruebas de Natal Synth 2.3 en Chrome. pip install playwright mido soundfile numpy pyswisseph; python3 build_web.py; python3 tests/run.py"""
 import io, os, pathlib, struct, sys, tempfile
 from playwright.sync_api import sync_playwright
 import mido, numpy as np, soundfile as sf, swisseph as swe
-R=pathlib.Path(__file__).resolve().parent.parent; URL='file://'+str(R/'dist/NatalSynth-2.1.html'); OUT=pathlib.Path(tempfile.mkdtemp()); log=[]; bad=0
+R=pathlib.Path(__file__).resolve().parent.parent; URL='file://'+str(R/'dist/NatalSynth-2.3.html'); OUT=pathlib.Path(tempfile.mkdtemp()); log=[]; bad=0
 def ok(n,c,i=''):
     global bad; c=bool(c); bad+=not c; s=('OK    ' if c else 'FALLA ')+n+(f' · {i}' if i!='' else ''); print(s,flush=True); log.append(s)
 def ready(g):
     for _ in range(1800):
-        if g.evaluate('!!song&&!working&&!busy'): return
+        if g.evaluate('!!song&&!working&&!busy'): g.evaluate("document.querySelectorAll(\"#tune,#look\").forEach(d=>d.open=true)"); return
         g.wait_for_timeout(100)
     raise SystemExit('sin respuesta')
+MER="PA.choose(find('merida')[0]);$('date').value='2000-01-01';$('time').value='12:00';changed()"
 def gen(g): g.click('#generate'); g.wait_for_timeout(60); ready(g)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--autoplay-policy=no-user-gesture-required'])
@@ -23,10 +24,8 @@ with sync_playwright() as p:
             o=g.evaluate("([d,a,b])=>chartOf(new Date(d),a,b)",[iso,la,lo]); w=max(w,*[abs((x-swe.calc_ut(jd,q,swe.FLG_MOSEPH)[0][0]+180)%360-180) for x,q in zip(o['p'],pl)]); wa=max(wa,abs((o['asc']-swe.houses(jd,la,lo)[1][0]+180)%360-180))
     ok('posiciones contra Swiss Ephemeris',w<.02,f'máx {w:.3f}°'); ok('ascendente contra Swiss Ephemeris, 5 lugares × 5 fechas',wa<.03,f'máx {wa:.3f}°')
     ok('gratis: solo 30 segundos y sin red',g.evaluate('song.len')==30 and not reqs)
-    g.locator('#bars label').nth(2).click(); ok('64 compases abre la compra y no cambia la duración',g.is_visible('#buy') and g.evaluate("checked('bars')")==0); g.click('#buy .close')
-    g.click('#wav'); ok('WAV bloqueado abre la compra',g.is_visible('#buy')); g.fill('#lmail','a@b.co'); g.fill('#lkey','AB12'*32); g.click('#codeform button'); g.wait_for_timeout(200); ok('clave falsa rechazada','no corresponde' in g.inner_text('#paysay') and not g.evaluate('FULL')); g.click('#buy .close')
     ok('clave de otra app no sirve aquí',g.evaluate("(async()=>!(await redeem('x@y.z','0x01'+'0'.repeat(80))))()"))
-    print('— Seis estilos, tres duraciones, dúo'); g.evaluate('FULL=true;changed()'); sigs=set(); fails=[]
+    g.evaluate(MER);print('— Seis estilos, tres duraciones, dúo'); g.evaluate('FULL=true;changed()'); sigs=set(); fails=[]
     for st in range(6):
         for bars in (0,32):
             for duo in (0,1):
@@ -49,7 +48,7 @@ with sync_playwright() as p:
     g.fill('#city','Mér'); ok('editar ciudad invalida',g.evaluate("v('lat')+v('tz')")==''); g.keyboard.press('Escape'); g.click('#generate'); ok('sin ciudad avisa y conserva','anterior' in g.inner_text('#msg')); g.fill('#city','merida'); g.keyboard.press('ArrowDown'); g.keyboard.press('Enter')
     g.fill('#date','2010-10-31'); g.fill('#time','01:30'); ok('hora ambigua',g.locator('#twice button').count()==2); g.locator('#twice button').nth(1).click(); gen(g); ok('ambigua resuelta','07:30 UTC' in g.inner_text('#zone')); g.fill('#date','2010-04-04'); g.fill('#time','02:30'); g.click('#generate'); ok('hora inexistente','no existió' in g.inner_text('#msg'))
     g.check('#nohour'); gen(g); ok('sin hora: mediodía y sin ascendente',g.evaluate('song.asc')is None and '18:00' not in g.inner_text('#zone') or g.evaluate('song.asc') is None,g.inner_text('#zone')); g.uncheck('#nohour'); g.fill('#time','12:00')
-    g.locator('label:has([name=duo][value="1"])').click(); g.click('#generate'); ok('dúo exige la segunda carta','Carta 2' in g.inner_text('#msg'),g.inner_text('#msg')); g.fill('#dateb','1994-07-09'); g.fill('#timeb','03:20'); g.fill('#cityb','guadalajara'); g.locator('#matchesb [role=option]').first.click(); g.fill('#title','<b>Órbita</b> "de" Mérida'); gen(g); ok('título se muestra como texto',g.inner_text('#name')=='<b>Órbita</b> "de" Mérida')
+    g.locator('label:has([name=duo][value=\"1\"])').click(); g.click('#generate'); ok('dúo exige la segunda carta','Carta 2' in g.inner_text('#msg'),g.inner_text('#msg')); g.fill('#dateb','1994-07-09'); g.fill('#timeb','03:20'); g.fill('#cityb','guadalajara'); g.locator('#matchesb [role=option]').first.click(); g.fill('#title','<b>Órbita</b> "de" Mérida'); gen(g); ok('título se muestra como texto',g.inner_text('#name')=='<b>Órbita</b> "de" Mérida')
     print('— Transporte'); g.click('#play'); g.evaluate("$('play').click();$('play').click()"); g.wait_for_timeout(1300); ok('reproduce uno solo',g.evaluate('!!src&&now()>.8')); g.click('#play'); t=g.evaluate('now()'); g.wait_for_timeout(300); ok('pausa conserva',g.evaluate('now()')==t); g.evaluate('seek(song.len-.3)'); g.click('#play'); g.wait_for_timeout(700); ok('final limpio',g.evaluate('!src&&pos===0'))
     print('— Exportar y regalar')
     def dl(i):

@@ -3,12 +3,12 @@
 import base64, hashlib, io, json, os, pathlib, sys, tempfile, zipfile
 from playwright.sync_api import sync_playwright
 import mido, numpy as np
-R=pathlib.Path(__file__).resolve().parent.parent; URL='file://'+str(R/'dist/NatalSynth-2.1.html'); bad=0; n=0
+R=pathlib.Path(__file__).resolve().parent.parent; URL='file://'+str(R/'dist/NatalSynth-2.3.html'); bad=0; n=0
 def ok(t,c,i=''):
     global bad,n; n+=1; bad+=not c; print(('OK    ' if c else 'FALLA ')+t+(f' · {i}' if i!='' else ''),flush=True)
 def ready(g):
     for _ in range(900):
-        if g.evaluate('!!song&&!working&&!busy&&!bankBusy&&!need().length'): return
+        if g.evaluate('!!song&&!working&&!busy&&!bankBusy&&!need().length'): g.evaluate("$('tune').open=$('look').open=true"); return
         g.wait_for_timeout(100)
     raise SystemExit('sin respuesta')
 F32="async a=>{let r=new FileReader;r.readAsDataURL(new Blob([a]));await new Promise(k=>r.onload=k);return r.result.split(',')[1]}"

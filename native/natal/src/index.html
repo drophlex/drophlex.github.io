@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Natal Synth · Polaris Sound Lab</title>
 <meta name="theme-color" content="#090a0c">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' blob:;worker-src blob:;style-src 'unsafe-inline';font-src data:;img-src 'self' data: blob:;media-src blob:;connect-src 'none';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' blob:;worker-src blob:;style-src 'unsafe-inline';font-src data:;img-src 'self' data: blob:;media-src blob:;connect-src 'none';base-uri 'none';form-action https://licencias.polarissoundlab.com">
 <!--HEAD-->
 <style>/*FONTS*/
 /*CSS*/</style>
@@ -26,7 +26,7 @@
 
 <header class="top">
  <span class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg>Polaris Sound Lab</span>
- <span class="code" aria-hidden="true">PSL—NS / 2.1</span>
+ <span class="code" aria-hidden="true">PSL—NS / 2.3</span>
  <span class="tools">
   <button type="button" id="lang" lang="en">EN</button>
   <button type="button" id="info" class="infobtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="guide"><svg aria-hidden="true"><use href="#i-info"/></svg><span data-en="What’s real?">¿Qué es real?</span></button>
@@ -35,9 +35,12 @@
 
 <main>
 <div class="intro">
- <h1>Natal <span>Synth</span></h1>
- <p class="lead" data-en="Listen to your birth chart">Escucha tu carta natal</p>
- <p class="sub" data-en="A musical interpretation of astronomical positions.">Una interpretación musical de posiciones astronómicas.</p>
+ <p class="tag">Natal Synth</p>
+ <h1 id="ask"></h1>
+ <p class="lead" id="lead"></p>
+ <p class="sub" data-en="30 seconds free · No sign-up · Nothing to install">30 segundos gratis · Sin registro · Sin instalar nada</p>
+ <button type="button" class="primary" id="start"></button>
+ <div class="links"><button type="button" id="sample"></button><button type="button" id="swap"></button></div>
 </div>
 
 <figure class="stage">
@@ -46,6 +49,7 @@
   <span id="badge" class="chip" hidden></span>
   <h2 id="name"></h2>
   <p id="facts" aria-live="polite"></p>
+  <button type="button" id="hear" class="primary" hidden><svg aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
   <p id="callout" hidden></p>
   <blockquote id="note" hidden><p></p><cite></cite></blockquote>
   <button type="button" id="mine" class="primary" hidden data-en="Make yours">Haz la tuya</button>
@@ -61,10 +65,10 @@
     <label><input type="radio" name="duo" value="1"><span data-en="Duet: two charts">Dúo: dos cartas</span></label>
    </div>
    <p id="duohint" class="hint" hidden data-en="Two melodies that answer each other and end up playing together.">Dos melodías que se contestan y terminan tocando juntas.</p>
-   <label for="title"><span data-en="Name of the piece <i>optional</i>">Nombre de la pieza <i>opcional</i></span></label>
-   <input id="title" maxlength="42" placeholder="Mi órbita" data-en-placeholder="My orbit">
    <div id="pa" class="person"></div>
+   <button type="button" class="ghost stepb" id="next" data-en="Next: the other person">Siguiente: la otra persona</button>
    <div id="pb" class="person" hidden></div>
+   <button type="button" class="ghost stepb" id="back" data-en="Back to the first person">Volver a la primera persona</button>
   </div>
  </details>
  <fieldset class="sound">
@@ -72,6 +76,7 @@
   <div class="body">
    <p class="lab" data-en="Style">Estilo</p>
    <div class="seg" role="radiogroup" aria-label="Estilo" data-en-aria-label="Style" id="style"></div>
+   <details id="tune"><summary data-en="Customize the sound">Personalizar sonido</summary>
    <p class="lab" id="motorlab" data-en="Engine">Motor</p>
    <div class="seg four" role="radiogroup" aria-labelledby="motorlab" id="motor"></div>
    <p class="hint" id="mtext"></p>
@@ -84,7 +89,8 @@
     <label><input type="radio" name="bars" value="64"><span></span></label>
    </div>
    <div class="sl"><label for="speed">Tempo</label><input id="speed" type="range" min="60" max="150" value="108"><output id="bpm" for="speed"></output></div>
-   <details id="mixbox"><summary data-en="Mix">Mezcla</summary><div id="mix"></div></details>
+   <details id="mixbox" open><summary data-en="Mix">Mezcla</summary><div id="mix"></div></details>
+   </details>
   </div>
  </fieldset>
  <p id="dirty" class="dirty" hidden data-en="Changes not applied yet. You’re still hearing the previous piece.">Cambios sin aplicar. Sigues escuchando la pieza anterior.</p>
@@ -104,24 +110,41 @@
  <button type="button" id="gift" class="wide"><svg aria-hidden="true"><use href="#i-gift"/></svg><span><b data-en="Give it as a gift">Regalar esta pieza</b><small data-en="A link with your message. They open it and it plays.">Un enlace con tu mensaje. Lo abren y suena.</small></span></button>
  <button type="button" id="mp4"><svg aria-hidden="true"><use href="#i-film"/></svg><span><b data-en="Vertical video">Video vertical</b><small id="mp4s"></small></span></button>
  <button type="button" id="png"><svg aria-hidden="true"><use href="#i-down"/></svg><span><b data-en="Cover art">Portada</b><small data-en="PNG, 2000 × 2000 px, ready for a single.">PNG de 2000 × 2000 px, lista para un sencillo.</small></span></button>
- <button type="button" id="wav"><svg aria-hidden="true"><use href="#i-down"/></svg><span><b data-en="WAV audio">Audio WAV</b><small data-en="Stereo, 16-bit, 44.1 kHz. The mix you hear.">Estéreo, 16 bits, 44.1 kHz. La mezcla que escuchas.</small></span></button>
+ <button type="button" id="wav"><svg aria-hidden="true"><use href="#i-down"/></svg><span><b data-en="WAV audio">Audio WAV</b><small data-en="The full song, studio quality.">La canción completa, en calidad de estudio.</small></span></button>
  <button type="button" id="mid"><svg aria-hidden="true"><use href="#i-down"/></svg><span><b data-en="MIDI for Ableton Live">MIDI para Ableton Live</b><small data-en="One track per voice. Assign your instruments.">Una pista por voz. Asigna tus instrumentos.</small></span></button>
 </section>
 <p id="saved" role="status"></p>
+<button type="button" id="invite" class="ghost"><span data-en="You’ve heard your chart. Shall we make a duet?">Ya escuchaste tu carta. ¿Hacemos un dúo?</span></button>
+
+<details id="look" class="legend"><summary><b data-en="Names, dates and video">Nombres, fechas y video</b><small data-en="Make it look like you two">Que se vea de quién es</small></summary>
+<div class="lookg"><canvas id="mini" width="540" height="960" role="img" aria-label="Vista previa del video" data-en-aria-label="Video preview"></canvas>
+<div>
+ <label for="title" data-en="Name of the piece">Nombre de la pieza</label><input id="title" maxlength="42" placeholder="Mi órbita" data-en-placeholder="My orbit">
+ <div class="two"><div><label for="na" id="nal" data-en="Name">Nombre</label><input id="na" maxlength="24"></div><div id="nbw"><label for="nb" data-en="The other person">La otra persona</label><input id="nb" maxlength="24"></div></div>
+ <label class="check"><input type="checkbox" id="sdates"><span data-en="Show birth dates">Mostrar fechas de nacimiento</span></label>
+ <p id="dwarn" class="hint" hidden data-en="Name and birth date together are personal details. Ask the other person before posting it.">Nombre y fecha de nacimiento juntos son datos personales. Pregúntale a la otra persona antes de publicarlo.</p>
+ <div class="two" id="ddw" hidden><div><label for="da" data-en="Date">Fecha</label><input id="da" maxlength="16"></div><div id="dbw"><label for="db" data-en="Date">Fecha</label><input id="db" maxlength="16"></div></div>
+ <label for="ours" data-en="Your own date or phrase <i>optional</i>">Una fecha o frase de ustedes <i>opcional</i></label><input id="ours" maxlength="30" placeholder="Juntos desde 14.02.2019" data-en-placeholder="Together since 02.14.2019">
+ <button type="button" class="primary" id="mp4b" data-en="Download video">Descargar video</button>
+</div></div></details>
 
 <details id="studio" class="legend"><summary><b data-en="Planetary studio">Estudio planetario</b><small data-en="Eight orbits you can play, tune and connect">Ocho órbitas para tocar, afinar y conectar</small></summary><div id="stu"></div><input type="file" id="pfile" accept=".json,application/json" hidden><p id="ssay" class="say" role="status"></p></details>
 
 <section id="offer" class="offer">
- <div><h2 data-en="Natal Synth Full">Natal Synth Completo</h2><p data-en="Full pieces of 32 and 64 bars, WAV, MIDI, 30-second video and gifts with the whole piece. As many people as you want.">Piezas completas de 32 y 64 compases, WAV, MIDI, video de 30 segundos y regalos con la pieza entera. Para todas las personas que quieras.</p></div>
+ <div><h2 id="oh"></h2><p id="op"></p></div>
  <button type="button" id="offerbtn" class="primary"></button>
 </section>
+
+<details id="mysongs" class="legend" hidden><summary><b data-en="My songs">Mis canciones</b><small data-en="Saved in this browser">Guardadas en este navegador</small></summary><ul id="songlist"></ul></details>
 
 <details id="legend" class="legend">
  <summary><b data-en="How your chart sounds">Cómo suena tu carta</b><small data-en="Ten bodies, ten voices">Diez cuerpos, diez voces</small></summary>
  <ol id="tracks"></ol>
 </details>
 
-<footer><span>Polaris Sound Lab<br>Mérida, Yucatán, México</span><span id="site"></span><span id="colophon"></span></footer>
+<details id="faq" class="legend"><summary><b data-en="Questions">Preguntas</b><small data-en="Time, payment and recovery">Hora, pago y recuperación</small></summary><div id="faqs"></div></details>
+
+<footer><span data-en="Made by Polaris Sound Lab<br>Mérida, Mexico">Hecho por Polaris Sound Lab<br>Mérida, México</span><span id="site"></span><span id="colophon"></span></footer>
 
 <dialog id="guide" aria-labelledby="gt">
  <div class="gh"><h2 id="gt" data-en="What’s real and how it works">Qué es real y cómo funciona</h2><button type="button" class="close" aria-label="Cerrar" data-en-aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -144,6 +167,18 @@
   <div id="gdone" hidden><input id="glink" readonly aria-label="Enlace" data-en-aria-label="Link"><button type="button" class="ghost" id="gcopy" data-en="Copy link">Copiar enlace</button></div>
   <p id="gsay" role="status"></p>
   <p class="hint" data-en="The link carries the positions, your message and the sound settings. It doesn’t carry the date, time or city.">El enlace lleva las posiciones, tu mensaje y los ajustes de sonido. No lleva la fecha, la hora ni la ciudad.</p>
+ </form>
+</dialog>
+
+<dialog id="invitebox" aria-labelledby="ibt">
+ <div class="gh"><h2 id="ibt" data-en="Invite someone to a duet">Invitar a un dúo</h2><button type="button" class="close" aria-label="Cerrar" data-en-aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <form class="db" id="inviteform" autocomplete="off">
+  <p data-en="The other person opens your link, adds their own details on their phone and hears how you sound together. You won’t see their details.">La otra persona abre tu enlace, pone sus datos en su teléfono y escucha cómo suenan juntos. Tú no verás sus datos.</p>
+  <label for="iname" data-en="Your name <i>optional</i>">Tu nombre <i>opcional</i></label><input id="iname" maxlength="24">
+  <button class="primary" data-en="Create invitation">Crear invitación</button>
+  <div id="idone" hidden><input id="ilink" readonly aria-label="Enlace" data-en-aria-label="Link"><button type="button" class="ghost" id="icopy" data-en="Copy link">Copiar enlace</button></div>
+  <p id="isay" class="say" role="status"></p>
+  <p class="hint" data-en="The link carries your name, if you write it, and the positions of your chart. Someone who knows astronomy could work out your birth date from them.">El enlace lleva tu nombre, si lo escribes, y las posiciones de tu carta. Alguien que sepa de astronomía podría deducir de ahí tu fecha de nacimiento.</p>
  </form>
 </dialog>
 
