@@ -1,0 +1,9 @@
+es 383s start natal://localhost/ loading=true p=0.1
+es 392s after 8s loading=true p=0.1 title=
+es 398s page loaded
+es 403s ready {"secure":true,"ve":"function","ae":"function","utc":9,"full":false,"price":"$9.99","lang":"es","font":true,"inset":"62px","over":0}
+es 403s SHOT home
+es 418s play ["running",2.06]
+es 421s duo [214,true,""]
+es 421s SHOT duet
+es 430s SHOT gift [true,0,0,440,956,440,956]
