@@ -34,6 +34,11 @@ function natalPattern(h){
 let hits=[6,5,4,3,2,2,1,1];return h.map((lon,i)=>{let row=Array(16).fill(0),n=hits[i],first=Math.floor(lon/22.5)
 let near=Math.min(...h.filter((_,j)=>j!==i).map(x=>Math.abs(mod(x-lon+180,360)-180)))
 for(let k=0;k<n;k++)row[(first+Math.round(k*16/n))%16]=k?70:near<15?100:85;return row})}
+/* Separación angular → relación: los ángulos heliocéntricos de tu fecha conectan pares de planetas. El rápido mueve al lento */
+function angleRoutes(h){
+let rel=[[0,'amp',60],[60,'cut',45],[90,'fm',30],[120,'pan',55],[180,'pan',-80]],out=[]
+h.forEach((a,i)=>h.forEach((b,j)=>{if(j<=i)return;let d=Math.abs(mod(a-b+180,360)-180);for(let [x,dst,amt] of rel){let o=Math.abs(d-x);if(o<=8)out.push({o,x,r:{on:true,src:i,to:j,dst,amt}})}}))
+return out.sort((a,b)=>a.o-b.o).slice(0,4)}
 function newBank(s){return {motor:'natal',set:'jpl',mix:25,quant:'chromatic',play:'seq',filter:false,same:false,rate:.5,gate:80,
 ch:ORB.years.map((_,i)=>({mute:false,solo:false,gain:80,pan:Math.round(60*Math.sin(s.c.h[i]*pi/180)),oct:0,wave:'sine'})),pat:natalPattern(s.c.h),routes:[]}}
 

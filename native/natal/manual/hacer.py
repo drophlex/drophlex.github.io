@@ -33,7 +33,7 @@ section{break-before:page}.last .item{padding:5.5pt 0 0}.last .item p{margin-bot
 .truth h3{font:700 11pt/1.3 M;margin:0 0 5pt}.truth>div{padding:9pt 0 5pt;border-top:1.2pt solid #0b0c0f}.truth>.real{background:#ceff59;border:0;padding:10pt 11pt 6pt;margin-bottom:11pt}.truth ul{margin:0;padding-left:12pt}.truth li{margin-bottom:4pt}
 .item{break-inside:avoid;border-top:.6pt solid #c9c8d0;padding:8pt 0 2pt}.item p{orphans:3;widows:3}
 .voices{list-style:none;margin:0;padding:0}.voices li{display:grid;grid-template-columns:13mm 1fr;border-top:.6pt solid #c9c8d0;padding:2.7pt 0;break-inside:avoid;font-size:8.8pt;line-height:1.27}.voices b{font-weight:700}.voices i{font:900 14pt/1 M;color:#6d45e0}
-.ptab svg,.voices svg,.item svg{width:.62em!important;height:.95em!important;display:inline-block;vertical-align:-.08em}.ptab{break-inside:avoid;display:block;margin:2pt 0 6pt}.ptab>span{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:.6pt solid #c9c8d0;padding:3.6pt 0}.crop{height:112mm;overflow:hidden;background:#08090b;padding:3mm 4mm 0}.crop img{width:100%;display:block}.item{break-inside:avoid}.pre{display:grid;grid-template-columns:1fr 1fr;gap:9pt 14pt;margin:0 0 13pt}
+.ptab svg,.voices svg,.item svg{width:.62em!important;height:.95em!important;display:inline-block;vertical-align:-.08em}.ptab{break-inside:avoid;display:block;margin:2pt 0 6pt}.ptab>span{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:.6pt solid #c9c8d0;padding:3.6pt 0}.item:has(.ptab){break-inside:auto}.crop{height:112mm;overflow:hidden;background:#08090b;padding:3mm 4mm 0}.crop img{width:100%;display:block}.item{break-inside:avoid}.pre{display:grid;grid-template-columns:1fr 1fr;gap:9pt 14pt;margin:0 0 13pt}
 table{width:100%;border-collapse:collapse;margin:0 0 11pt}td,th{text-align:left;padding:6pt 6pt;border-bottom:.6pt solid #c9c8d0}th{font-weight:700}td:first-child,th:first-child{padding-left:0}td:last-child,th:last-child{background:#ceff59;font-weight:700}'''
 esc=lambda s:s
 with sync_playwright() as p:
@@ -55,8 +55,8 @@ with sync_playwright() as p:
         vo=''.join(f'<li><i>{v[0]}</i><span><b>{v[1]}</b><br>{" · ".join(v[2:])}</span></li>' for v in voices)
         H=f'''<!doctype html><html lang="{k}"><meta charset="utf-8"><title>Natal Synth 2.1 · {t['sub']}</title><style>{STY}</style><div class="cover">{LOGO}<h1>NATAL<br>SYNTH</h1><img src="{disc}"><div class="b"><b>{t['sub']} · 2.1</b><span>{t['lead']}</span></div></div>
 <section><h2>{t['s1']}</h2><div class="phone"><img src="{ph}">{two(t['st'],'steps')}</div></section>
-<section><h2>{t['s2']}</h2>{guide[0]}</section><section><h2>{t['s3']}</h2><p>{t['s3p']}</p><ul class="voices">{vo}</ul></section>
-<section><h2>{t['s4']}</h2><img class="shot" src="{wide}">{it(guide[1])}</section><section><h2>{t['s5']}</h2>{it([x for x in guide[2] if x[0] not in('Créditos','Credits','Fuentes','Sources')])}</section>
+<section><h2>{t['s2']}</h2>{guide[0]}</section><section><h2>{t['s5']}</h2>{it(guide[1])}</section><section><h2>{t['s3']}</h2><p>{t['s3p']}</p><ul class="voices">{vo}</ul></section>
+<section><h2>{t['s4']}</h2><img class="shot" src="{wide}">{it([x for x in guide[2] if x[0] not in('Créditos','Credits','Fuentes','Sources')])}</section>
 <section><h2>{t['s6']}</h2><p>{t['s6p']}</p>{two(t['pre'],'pre')}<div class="crop"><img src="{stu}"></div></section><section class="ab"><h2>{t['s7']}</h2>{it([(a,'<p>'+c+'</p>') for a,c in t['ab']])}</section>
 <section class="flow"><h2>{t['s8']}</h2><table><tr><th></th><th>{t['free']}</th><th>{t['full']}</th></tr>{''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>'%c for c in t['cmp'])}</table><p>{t['buy']}</p><p>{t['web']}</p><p>{t['ios']}</p></section>
 <section class="last"><h2>{t['s9']}</h2>{it([(a,'<p>'+c+'</p>') for a,c in t['faq']])}{it([x for x in guide[2] if x[0] in('Créditos','Credits','Fuentes','Sources')])}<p style="margin-top:12pt"><b>{t['foot']}</b></p></section></html>'''

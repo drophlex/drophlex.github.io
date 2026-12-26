@@ -3,7 +3,7 @@ const PN=()=>L('Mercurio Venus Tierra Marte Júpiter Saturno Urano Neptuno','Mer
 const noteOf=m=>(EN?'C C♯ D E♭ E F F♯ G A♭ A B♭ B':'Do Do♯ Re Mi♭ Mi Fa Fa♯ Sol La♭ La Si♭ Si').split(' ')[mod(m,12)]+(Math.floor(m/12)-1)
 const acc=t=>t.replace('♯','<svg class="ac" viewBox="0 0 10 16" role="img" aria-label="'+L('sostenido','sharp')+'"><path d="M2.300 3.500h1.300v11H2.300zM6.400 2h1.300v11H6.400zM.8 6.600l8.400-2.200v2L.8 8.600zM.8 11.200l8.400-2.200v2L.8 13.200z"/></svg>').replace('♭','<svg class="ac" viewBox="0 0 10 16" role="img" aria-label="'+L('bemol','flat')+'"><path fill-rule="evenodd" d="M2 1h1.300v7.200C5.500 6.600 8.300 7.400 8.300 9.600 8.300 12 5 13.800 2 15.500zM3.300 9.600v3.500c1.700-1 3.400-2.100 3.400-3.500 0-1.300-2-1.300-3.400 0z"/></svg>')
 const num=(x,d=2)=>x.toFixed(d),cent=x=>(x<0?'−':'+')+Math.abs(x).toFixed(2)
-let secs=new Set(['tune']),bank=null,backing=false,layers={},dirtyBank=0,bankBusy=null,classic=null,keep=null,helioT=0,helioOn=false,helioRaf=0,pair=[3,5]
+let angleSay='',secs=new Set(['tune']),bank=null,backing=false,layers={},dirtyBank=0,bankBusy=null,classic=null,keep=null,helioT=0,helioOn=false,helioRaf=0,pair=[3,5]
 
 /* ── capas y mezcla: la reproducción, la onda, el WAV y el video usan los mismos pesos ── */
 const gainNow=()=>{let w=weights(bank,backing),sum=0;for(let k in w)sum+=w[k]*(layers[k]?.peak||0);let m=Math.min(1,.97/Math.max(.001,sum));for(let k in w)w[k]*=m;return w}
@@ -73,6 +73,7 @@ else if(a==='restore')return restore()
 else if(a==='case'){let c=b.dataset.a.split(':')[1];if(!keep||bank.play!=='cont'||!bank.same)preset('beat');bank.motor=c==='tempered'?'harmonic':'orbital';bank.quant='chromatic';if(c!=='tempered')bank.set=c;return apply(true)}
 else if(a==='reset'){bank={...newBank(song),motor:bank.motor,set:bank.set,mix:bank.mix};keep=null}
 else if(a==='addroute'){if(bank.routes.length<6)bank.routes.push({on:true,src:3,to:5,dst:'amp',amt:50})}
+else if(a==='angles'){let g=angleRoutes(song.c.h);bank.routes=g.map(x=>x.r);angleSay=g.length?g.map(x=>PN()[x.r.src]+' '+x.x+'° '+PN()[x.r.to]).join(' · '):L('Tu fecha no tiene ángulos exactos entre planetas.','Your date has no exact angles between planets.')}
 else if(a==='delroute')bank.routes.splice(i,1)
 else if(a==='classic'){bank.motor=bank.motor==='classic'?'natal':'classic';return apply()}
 else if(a==='accel'){helioOn=!helioOn;helioFrame()}
@@ -127,7 +128,7 @@ $('stu').innerHTML=`
 <div class="opts"><label>${L('Cada paso dura','Each step lasts')}${sel2('rate',[[.25,L('un cuarto de tiempo','a quarter of a beat')],[.5,L('medio tiempo','half a beat')],[1,L('un tiempo','one beat')]],bank.rate,L('Duración del paso','Step length'))}</label><label class="r"><span>${L('Largo de nota','Note length')}</span>${rng('gate',bank.gate,10,100,L('Largo de nota','Note length'))}</label></div>
 <div class="seqr ${bank.play==='cont'?'dim':''}">${seq}</div></div></details>
 <details class="sec" data-s="mod" ${secs.has('mod')?'open':''}><summary>${L('Modulación','Modulation')}</summary><div><p class="hint">${L('Un planeta mueve a otro. La velocidad sale de su rotación y la profundidad, de su inclinación. A la izquierda del centro, el movimiento se invierte.','One planet moves another. The speed comes from its rotation and the depth from its axial tilt. Left of center, the movement is inverted.')}</p>
-${routes}<button type="button" class="ghost" data-a="addroute" ${bank.routes.length>5?'disabled':''}>${L('Agregar conexión','Add connection')}</button></div></details>
+${routes}<button type="button" class="ghost" data-a="angles">${L('Conectar según mis ángulos','Connect by my angles')}</button><p class="hint" role="status">${angleSay}</p><button type="button" class="ghost" data-a="addroute" ${bank.routes.length>5?'disabled':''}>${L('Agregar conexión','Add connection')}</button></div></details>
 <details class="sec" data-s="orb" ${secs.has('orb')?'open':''}><summary>${L('Órbitas','Orbits')}</summary><div><p class="hint">${L('Vista desde arriba del Sol. No está a escala.','Seen from above the Sun. Not to scale.')}</p>
 <canvas id="orbits" role="img" aria-label="${L('Posiciones heliocéntricas','Heliocentric positions')}"></canvas><p id="hdate" class="readout"></p>
 <div class="opts"><button type="button" class="ghost" data-a="accel">${helioOn?L('Detener el tiempo','Stop time'):L('Acelerar el tiempo','Speed up time')}</button><button type="button" class="ghost" data-a="birth">${L('Volver al nacimiento','Back to birth')}</button></div><label class="r"><span id="hspeed">${speedText()}</span>${rng('speed',$('hs')?.value||40,0,100,L('Velocidad del tiempo','Time speed')).replace('<input','<input id="hs"')}</label></div></details>
