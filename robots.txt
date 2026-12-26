@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /native/
+
+Sitemap: https://polarissoundlab.com/sitemap.xml
