@@ -18,7 +18,7 @@ jobs:
       - name: Build for the simulator
         run: |
           set -o pipefail
-          xcodebuild -project $APP/NatalSynth.xcodeproj -scheme NatalSynth -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO build > $RUNNER_TEMP/build.log 2>&1 || { grep -E 'error:' $RUNNER_TEMP/build.log | sort -u | head -12 | while read -r l; do echo "::error title=build::$l"; done; tail -20 $RUNNER_TEMP/build.log; exit 1; }
+          xcodebuild -project $APP/NatalSynth.xcodeproj -scheme NatalSynth -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG build > $RUNNER_TEMP/build.log 2>&1 || { grep -E 'error:' $RUNNER_TEMP/build.log | sort -u | head -12 | while read -r l; do echo "::error title=build::$l"; done; tail -20 $RUNNER_TEMP/build.log; exit 1; }
       - name: Run it on an iPhone simulator
         timeout-minutes: 32
         run: |
