@@ -1,8 +1,5 @@
 name: Natal Synth · iPhone app
 on:
-  push:
-    branches: [main, "natal/**"]
-    paths: ["native/natal/**", ".github/workflows/natal-app.yml", ".github/natal-asc.py"]
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
