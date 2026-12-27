@@ -6,7 +6,7 @@ on:
   schedule: [{ cron: "23 9 6 * *" }]
   push:
     branches: [main]
-    paths: [".github/workflows/selector-catalog.yml", "workers/selector/catalog/**"]
+    paths: [".github/workflows/selector-catalog.yml"]
 permissions: { contents: write }
 concurrency: selector-catalog
 jobs:

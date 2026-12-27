@@ -52,12 +52,12 @@
       night: "Night mode", day: "Day mode", manual: "Manual", buyStore: (p) => `Get Pro${p ? " · " + p : ""}`, restore: "Restore purchases", storeErr: "The store didn't answer. Check your connection and try again.", nothingRestored: "No earlier purchase found on this account.",
       trialH: "30 days of Pro, free", trialGo: "Start the free 30-day trial", trialOn: "Your 30 days of Pro start now.", tryFree: "Try Pro free",
       trialNone: "You're on the free plan.", trialTerms: (r, sl, se, li) => `Everything unlocked for 30 days, no charge. When the trial ends you keep the free plan: up to ${r} records, sets of up to ${sl}, ${se} saved sets and ${li} listens a month. Pro is a single purchase; nothing is charged automatically.`,
-      "dg.btn": "Import from Discogs", dgH: "Bring your <em>Discogs</em> collection.", dgL: "Type your Discogs username: your records come in with covers, label and year, then the tracklists load in the background.",
-      dgUser: "Discogs username", dgToken: "Personal token for search or private collections", dgTokenHow: "discogs.com › Settings › Developers › Generate new token. Used only for this session and sent only to Discogs.",
+      "dg.btn": "Import from Discogs", dgH: "Bring your <em>Discogs</em> collection.", dgL: "Your records come in with cover, label, year and tracks. You need your username and a token you create on Discogs, or the CSV file below.",
+      dgUser: "Discogs username", dgToken: "Your Discogs token", dgTokenHow: "On discogs.com: Settings › Developers › Generate new token. It is used only now, sent only to Discogs and never saved.",
       dgGo: "Import my collection", dgCsv: "Or upload the CSV you exported from Discogs (Collection › Export)", dgReading: (n, t) => `Reading your collection… ${n}${t ? " / " + t : ""}`,
       dgDone: (n, k) => `${n} records added${k ? `, ${k} were already here` : ""}. Tracklists are loading in the background.`, dgNone: "Nothing new: every record is already in your crate.",
-      dgNoUser: "That username doesn't exist on Discogs.", dgPrivate: "That collection is private. Add your personal token below and try again.", dgBusy: "Discogs asked us to slow down. Wait a minute and try again.",
-      dgErr: "Couldn't reach Discogs. Check your connection, or upload the CSV.", dgLimit: (n) => `Free plan: only the first ${n} fit. Pro brings the whole collection.`, dgTracks: (n) => `Loading tracklists… ${n} to go`, dgSync: "Sync again", dgPickL: (n) => `${n} records from your Discogs aren’t in Selector yet. Tick the ones you still own: only those go into your Selector crate. Discogs is never changed.`, dgAddN: (n) => `Add ${n} to my crate`, dgAll: "All", dgNoneSel: "None", dgFilter: "Filter: artist, title, label…", dgGone: "you removed it before", dgOwn: "Your Selector crate is yours: importing copies the records you choose, once. Deleting a record here never touches Discogs, and Sync again won’t bring it back.", dgData: "Data provided by", dgNot: "This app uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs.", dgFree: "Discogs search and import are free and work without a subscription. Pro pays for Selector’s own DJ tools, never for Discogs data.",
+      dgNoUser: "That username doesn't exist on Discogs.", dgPrivate: "Discogs now asks for your own token to read a collection. Create it with the steps below and try again.", dgBusy: "Discogs asked us to slow down. Wait a minute and try again.",
+      dgErr: "Couldn't reach Discogs. Check your connection, or upload the CSV.", dgLimit: (n) => `Free plan: only the first ${n} fit. Pro brings the whole collection.`, dgTracks: (n) => `Loading tracklists… ${n} to go`, dgSync: "Sync again", dgPickL: (n) => `${n} records from your Discogs aren’t in Selector yet. Tick the ones you still own: only those go into your Selector crate. Discogs is never changed.`, dgAddN: (n) => `Add ${n} to my crate`, dgAll: "All", dgNoneSel: "None", dgFilter: "Filter: artist, title, label…", dgGone: "you removed it before", dgOwn: "Your Selector crate is yours: importing copies the records you choose, once. Deleting a record here never touches Discogs, and Sync again won’t bring it back.", dgData: "Vinyl catalogue built from the open data (CC0) of", dgNot: "Selector is not affiliated with, sponsored or endorsed by Discogs.", dgFree: "Search is free.",
       venues: { restaurant: "Restaurant", cafe: "Café", gym: "Gym", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Warm", dark: "Dark", euphoric: "Euphoric", deep: "Deep", groovy: "Groovy", dreamy: "Dreamy" },
       trial: (d) => `Trial · ${d} days`, free: "Free · Go Pro", pro: "Pro ✦",
@@ -112,12 +112,12 @@
       night: "Modo noche", day: "Modo día", manual: "Manual", buyStore: (p) => `Obtener Pro${p ? " · " + p : ""}`, restore: "Restaurar compras", storeErr: "La tienda no respondió. Revisa tu conexión e intenta otra vez.", nothingRestored: "No hay compras anteriores en esta cuenta.",
       trialH: "30 días de Pro, gratis", trialGo: "Empezar la prueba gratis de 30 días", trialOn: "Tus 30 días de Pro empiezan ahora.", tryFree: "Prueba Pro gratis",
       trialNone: "Estás en el plan gratis.", trialTerms: (r, sl, se, li) => `Todo desbloqueado durante 30 días, sin costo. Al terminar la prueba conservas el plan gratis: hasta ${r} discos, sets de hasta ${sl}, ${se} sets guardados y ${li} escuchas al mes. Pro es una sola compra; no se cobra nada automáticamente.`,
-      "dg.btn": "Importar de Discogs", dgH: "Trae tu colección de <em>Discogs</em>.", dgL: "Escribe tu usuario de Discogs: tus discos llegan con portada, sello y año, y luego las canciones se cargan en segundo plano.",
-      dgUser: "Usuario de Discogs", dgToken: "Token personal para búsquedas o colecciones privadas", dgTokenHow: "discogs.com › Settings › Developers › Generate new token. Solo se usa en esta sesión y se envía únicamente a Discogs.",
+      "dg.btn": "Importar de Discogs", dgH: "Trae tu colección de <em>Discogs</em>.", dgL: "Tus discos llegan con portada, sello, año y canciones. Necesitas tu usuario y un token que creas en Discogs, o el archivo CSV de abajo.",
+      dgUser: "Usuario de Discogs", dgToken: "Tu token de Discogs", dgTokenHow: "En discogs.com: Settings › Developers › Generate new token. Solo se usa ahora, se envía únicamente a Discogs y no se guarda.",
       dgGo: "Importar mi colección", dgCsv: "O sube el CSV que exportaste de Discogs (Collection › Export)", dgReading: (n, t) => `Leyendo tu colección… ${n}${t ? " / " + t : ""}`,
       dgDone: (n, k) => `${n} discos agregados${k ? `; ${k} ya estaban` : ""}. Las canciones se cargan en segundo plano.`, dgNone: "Nada nuevo: todos los discos ya están en tu colección.",
-      dgNoUser: "Ese usuario no existe en Discogs.", dgPrivate: "Esa colección es privada. Agrega tu token personal abajo e inténtalo otra vez.", dgBusy: "Discogs pidió ir más despacio. Espera un minuto e inténtalo otra vez.",
-      dgErr: "No pude conectar con Discogs. Revisa tu conexión o sube el CSV.", dgLimit: (n) => `Plan gratis: solo caben los primeros ${n}. Pro trae toda la colección.`, dgTracks: (n) => `Cargando canciones… faltan ${n}`, dgSync: "Sincronizar otra vez", dgPickL: (n) => `${n} discos de tu Discogs todavía no están en Selector. Marca los que todavía tienes: solo esos entran a tu colección de Selector. Discogs nunca se modifica.`, dgAddN: (n) => `Agregar ${n} a mi colección`, dgAll: "Todos", dgNoneSel: "Ninguno", dgFilter: "Filtra: artista, título, sello…", dgGone: "lo quitaste antes", dgOwn: "Tu colección de Selector es tuya: importar copia una sola vez los discos que elijas. Borrar un disco aquí nunca toca tu Discogs, y Sincronizar otra vez no lo regresa.", dgData: "Datos proporcionados por", dgNot: "Esta app usa la API de Discogs, pero no está afiliada, patrocinada ni avalada por Discogs.", dgFree: "Buscar e importar desde Discogs es gratis y funciona sin suscripción. Pro paga las herramientas de DJ de Selector, nunca los datos de Discogs.",
+      dgNoUser: "Ese usuario no existe en Discogs.", dgPrivate: "Discogs ahora pide tu propio token para leer una colección. Créalo con los pasos de abajo e inténtalo otra vez.", dgBusy: "Discogs pidió ir más despacio. Espera un minuto e inténtalo otra vez.",
+      dgErr: "No pude conectar con Discogs. Revisa tu conexión o sube el CSV.", dgLimit: (n) => `Plan gratis: solo caben los primeros ${n}. Pro trae toda la colección.`, dgTracks: (n) => `Cargando canciones… faltan ${n}`, dgSync: "Sincronizar otra vez", dgPickL: (n) => `${n} discos de tu Discogs todavía no están en Selector. Marca los que todavía tienes: solo esos entran a tu colección de Selector. Discogs nunca se modifica.`, dgAddN: (n) => `Agregar ${n} a mi colección`, dgAll: "Todos", dgNoneSel: "Ninguno", dgFilter: "Filtra: artista, título, sello…", dgGone: "lo quitaste antes", dgOwn: "Tu colección de Selector es tuya: importar copia una sola vez los discos que elijas. Borrar un disco aquí nunca toca tu Discogs, y Sincronizar otra vez no lo regresa.", dgData: "Catálogo de vinilos hecho con los datos abiertos (CC0) de", dgNot: "Selector no está afiliada, patrocinada ni avalada por Discogs.", dgFree: "Buscar es gratis.",
       venues: { restaurant: "Restaurante", cafe: "Cafetería", gym: "Gimnasio", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Cálido", dark: "Oscuro", euphoric: "Eufórico", deep: "Profundo", groovy: "Groovy", dreamy: "Onírico" },
       trial: (d) => `Prueba · ${d} días`, free: "Gratis · Hazte Pro", pro: "Pro ✦",
@@ -325,12 +325,28 @@
     list.filter((c) => c.id).forEach((c) => { c._s = score(c); const k = c.rg || c.src + c.id; const o = seen.get(k); if (!o || c._s > o._s) seen.set(k, c); });
     return [...seen.values()].sort((x, y) => y._s - x._s).slice(0, 12);
   }
+  const sameRec = (a, b) => { const x = RD.squash(a.title), y = RD.squash(b.title), m = RD.squash(a.artist), n = RD.squash(b.artist); return (x === y || x.length > 5 && y.length > 5 && (x.startsWith(y) || y.startsWith(x))) && (m.includes(n) || n.includes(m)); };
+  const lendCovers = (list, from) => { for (const c of list) if (!c.thumb) { const o = from.find((z) => z.thumb && sameRec(c, z)); if (o) c.thumb = c.cover = o.thumb; } return list; };
+  /** records without a cover (or with your own photo) look for the official one, slowly, in the open cover archive */
+  let coverBusy = false;
+  async function findCovers() {
+    if (coverBusy || !navigator.onLine) return; coverBusy = true;
+    try {
+      for (;;) {
+        const r = st.records.find((x) => !x.demo && !x.noCover && (!x.cover || x.cover.startsWith("data:")) && x.title && x.artist); if (!r) break;
+        const q = (z) => z.replace(/["\\]/g, " "), j = await mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(`artist:"${q(r.artist)}" AND releasegroup:"${q(r.title)}"`)}&fmt=json&limit=6`, 2).catch(() => null);
+        if (!j) return void setTimeout(findCovers, 90000);
+        let ok = ""; for (const g of (j["release-groups"] || []).map(fromRG).filter((g) => sameRec(r, g)).slice(0, 2)) { if (await imgLoad(g.thumb).then(() => true, () => false)) { ok = g.thumb; break; } }
+        if (ok) r.cover = ok; else r.noCover = 1; save(); if (ok) renderCrate(); await new Promise((n) => setTimeout(n, 1300));
+      }
+    } finally { coverBusy = false; learnCovers(); }
+  }
   async function textOnline(q, fromCover) {
     const clean = q.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").replace(/\s+/g, " ").trim();
     const query = fromCover ? `releasegroup:(${clean}) OR artist:(${clean})` : `(artist:(${clean}) AND releasegroup:(${clean})) OR (${clean})`;
-    const [dg, mbr] = await Promise.all([dgSearch(`q=${encodeURIComponent(clean)}`),
-      mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=50`).then((j) => (j["release-groups"] || []).map(fromRG)).catch((e) => { if (e.message === "busy" && !hasToken()) throw e; return []; })]);
-    return rankCands([...dg, ...mbr], clean);
+    const mbP = mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=50`, 2).then((j) => (j["release-groups"] || []).map(fromRG)).catch(() => []);
+    const dg = await dgSearch(`q=${encodeURIComponent(clean)}`); if (!dg.length) return rankCands(await mbP, clean);
+    return lendCovers(dg, await within(mbP, 1300, []));
   }
   function showLocal(list, out) {
     if (!list.length) return;
@@ -342,9 +358,9 @@
     const have = st.records.find((r) => (c.src === "mb" ? r.mbid === c.id : r.discogsId === c.id)); if (have) { toast(t("haveIt")); return have; }
     if (!canAddRecord()) return null;
     if (c.src === "mb") return addFromMB(c.id, extra, quiet);
-    if (c.src === "ph") { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; st.records.push(rec); save(); renderCrate(); return rec; }
+    if (c.src === "ph") { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; st.records.push(rec); save(); renderCrate(); setTimeout(findCovers, 800); return rec; }
     const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, labels: [{ name: c.label }], cover_image: c.cover, styles: c.styles, genres: c.genres }, extra);
-    st.records.push(rec); save(); if (!quiet) toast(t("added")); renderCrate(); dgFill(); learnCovers(); return rec;
+    st.records.push(rec); save(); if (!quiet) toast(t("added")); renderCrate(); dgFill(); learnCovers(); setTimeout(findCovers, 800); return rec;
   }
 
   /** search while you type; every row adds with one tap and the list stays, ready for the next record */
@@ -408,7 +424,7 @@
   }
   /** a confirmed real photo of the sleeve teaches the crate how it looks under your lights */
   function teach(id, f) { if (!f) return; const e = fpStore[id] || { u: "", b: "" }; e.l = [V.enc(f), ...(e.l || [])].slice(0, 3); fpStore[id] = e; fpSave(); fpLib = null; }
-  setTimeout(learnCovers, 4000); addEventListener("online", learnCovers);
+  setTimeout(learnCovers, 4000); setTimeout(findCovers, 6000); addEventListener("online", learnCovers);
 
   // ------------------------------------------------------------ scan · one reader for everything: barcode, catalogue number, cover words, your own covers
   const RETAIL = ["ean_13", "ean_8", "upc_a", "upc_e"], RD = window.Reader;
@@ -524,13 +540,13 @@
         <button class="cside" id="typeIt"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>${t("typeIt")}</span></button></div>
       <div id="scanOut" class="sheet" hidden></div></div>`, async (m) => {
       const v = $("video", m), still = $(".still", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m), frameEl = $(".frame", m), shot = $("#shot", m), undo = $("#sUndo", m), count = $("#sCount", m);
-      let run = 0, paused = false, det = null, votes = [], frame = null, lastCode = "", lastCodeAt = 0, lastRead = 0, reading = false, session = 0, rest = { id: "", until: 0 }, camOk = false, undoT = 0;
+      let shotPic = null, run = 0, paused = false, det = null, votes = [], frame = null, lastCode = "", lastCodeAt = 0, lastRead = 0, reading = false, session = 0, rest = { id: "", until: 0 }, camOk = false, undoT = 0;
       const reject = new Set(), resting = (id) => id === rest.id && Date.now() < rest.until, alive = (n) => m.contains(cam) && n === run;
       $("#sClose", m).onclick = closeModal;
       const type = (q) => { closeModal(); const i = $("#q"); if (q) i.value = q; i.focus(); i.scrollIntoView({ block: "center" }); if (q) $("#search").requestSubmit(); };
       $("#typeIt", m).onclick = () => type("");
       const sheet = (html) => { out.innerHTML = html; out.hidden = false; out.scrollTop = 0; };
-      const freeze = (pic) => { paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = ""; if (pic) { still.src = pic.toDataURL("image/jpeg", 0.8); still.hidden = false; } };
+      const freeze = (pic) => { shotPic = pic || null; paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = ""; if (pic) { still.src = pic.toDataURL("image/jpeg", 0.8); still.hidden = false; } };
       const resume = () => { run++; out.hidden = true; out.innerHTML = ""; still.hidden = true; still.removeAttribute("src"); votes = []; frame = null; cam.classList.remove("hit"); if (!camOk) { msg.innerHTML = t("camNo"); return; } paused = false; shot.disabled = false; msg.textContent = t("scanTip"); v.play().catch(() => {}); clearTimeout(camLoop); camLoop = setTimeout(tick, 80); };
       /** what is inside the guide, in camera pixels */
       const box = () => { const vr = v.getBoundingClientRect(), fr = frameEl.getBoundingClientRect(), W = v.videoWidth, H = v.videoHeight, k = Math.max(vr.width / W, vr.height / H);
@@ -552,7 +568,7 @@
       const mineOf = (c) => st.records.find((r) => c.src === "dg" ? r.discogsId === c.id : c.src === "mb" ? r.mbid === c.id : false);
       const add = async (c, code, f, btn) => {
         if (btn) { btn.disabled = true; btn.textContent = t("adding"); }
-        const n = run, had = mineOf(c), rec = await addCand(c, code ? { barcode: code } : {}, true);
+        const n = run, had = mineOf(c), rec = await addCand(c, { ...(code ? { barcode: code } : {}), ...(!c.cover && !c.thumb && c.src === "dg" && shotPic && f ? { cover: small(shotPic) } : {}) }, true);
         if (!rec) { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = t("addIt"); } return; }
         if (f && f[0]) teach(rec.id, f[0]); buzz("ok"); if (!alive(n)) return;
         rest = { id: rec.id, until: Date.now() + 6000 }; resume(); if (had) return;
@@ -564,7 +580,7 @@
       const answer = (list, sure, ev, f, q) => {
         const c = list[0], mine = mineOf(c); if (mine) return found(mine, f && f[0], list.length > 1 ? () => answer(list.slice(1), false, ev, f, q) : () => nothing("readNo", q));
         buzz(sure ? "ok" : "soft"); const code = ev.codes[0] || "", others = list.slice(1, 6);
-        sheet(`<p class="skick${sure ? " ok" : ""}">${t(sure ? "sureH" : "isThis")}</p><div class="sone">${cov(c.cover || c.thumb)}<div><b>${esc(c.title)}</b><span>${esc(c.artist)}</span><small>${esc(meta(c))}</small></div></div>
+        sheet(`<p class="skick${sure ? " ok" : ""}">${t(sure ? "sureH" : "isThis")}</p><div class="sone">${cov(c.cover || c.thumb || (f && shotPic ? small(shotPic) : ""))}<div><b>${esc(c.title)}</b><span>${esc(c.artist)}</span><small>${esc(meta(c))}</small></div></div>
           <button class="btn gold big wide" data-a="add">${t("addIt")}</button>
           ${others.length ? `<p class="skick">${t("others")}</p><div class="slist">${others.map((o, i) => `<div class="srow">${cov(o.thumb || o.cover)}<div><b>${esc(o.title)}</b><small>${esc([o.artist, o.year, o.catno].filter(Boolean).join(" · "))}</small></div><button class="plus" data-n="${i}" aria-label="${t("addIt")}">+</button></div>`).join("")}</div>` : ""}
           ${foot()}${list.some((x) => x.src === "dg") ? dgCredit() : ""}`);
@@ -625,7 +641,7 @@
         if (res && res.ranked.length && res.ranked[0]._s >= 30) return answer(res.ranked, res.verdict.sure, ev, f, q);
         nothing(busy || (j && j.err === "busy") ? "busy" : navigator.onLine ? "readNo" : "offline", q);
       };
-      const small = (pic) => { const c = document.createElement("canvas"); c.width = c.height = 240; const s = Math.min(pic.width, pic.height); c.getContext("2d").drawImage(pic, (pic.width - s) / 2, (pic.height - s) / 2, s, s, 0, 0, 240, 240); return c.toDataURL("image/jpeg", 0.7); };
+      const small = (pic) => { const c = document.createElement("canvas"); c.width = c.height = 200; const s = Math.min(pic.width, pic.height); c.getContext("2d").drawImage(pic, (pic.width - s) / 2, (pic.height - s) / 2, s, s, 0, 0, 200, 200); return c.toDataURL("image/jpeg", 0.62); };
 
       // while you aim: barcodes and the covers you already own are recognised by themselves
       const tick = async () => {
@@ -683,11 +699,10 @@
     const direct = () => { const headers = { Accept: "application/vnd.discogs.v2.discogs+json" }; if (sessionToken) headers.Authorization = "Discogs token=" + sessionToken;
       return fetch(target.href, { headers, credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" }); };
     if (sessionToken) return direct();
-    const p = target.pathname, col = p.match(/^\/users\/([^/]+)\/collection\//), rel = p.match(/^\/releases\/(\d+)$/);
-    const via = p === "/database/search" ? "/s" + target.search : rel ? "/r/" + rel[1] : col ? `/c/${col[1]}?page=${target.searchParams.get("page") || 1}` : "";
+    const p = target.pathname, rel = p.match(/^\/releases\/(\d+)$/);
+    const via = p === "/database/search" ? "/s" + target.search : rel ? "/r/" + rel[1] : "";
     if (!via) return direct();
-    // releases and public collections are also open to everyone, straight from Discogs
-    return fetch(API + via).then((r) => { if (r.status === 503) { srv.discogs = false; if (rel || col) return direct(); } return r; }, (e) => { if (rel || col) return direct(); throw e; });
+    return fetch(API + via);
   }
   async function dgGet(url) {
     for (let i = 0; i < 4; i++) {
@@ -725,7 +740,7 @@
           if (!r.cover && j.images && j.images[0]) r.cover = j.images[0].uri150 || j.images[0].uri || ""; const bc = (j.identifiers || []).find((x) => x.type === "Barcode"); if (bc) r.barcode = bc.value.replace(/\D/g, "");
         } catch (e) { if (e.message === "net" || e.message === "busy") { setTimeout(() => { dgRunning = false; dgFill(); }, 60000); return; } }
         delete r.dgPending; save();
-        await new Promise((ok) => setTimeout(ok, hasToken() ? 1100 : 2600));
+        await new Promise((ok) => setTimeout(ok, sessionToken ? 1100 : 250));
       }
       renderCrate(); learnCovers();
     } finally { dgRunning = false; }
@@ -741,7 +756,7 @@
     const d = st.discogs || {};
     modal(`<div class="pro"><h2>${t("dgH")}</h2><p class="lede">${t("dgL")}</p><p class="lede" style="font-size:13px">${t("dgOwn")}</p>
       <form id="dgF" class="keyform" style="border:0;padding-top:0"><label class="mono" style="font-size:10.5px;letter-spacing:.12em">${t("dgUser")}<input id="dgU" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(d.user || "")}" required></label>
-      <details${sessionToken ? " open" : ""}><summary class="mono" style="font-size:10.5px;letter-spacing:.12em;cursor:pointer">${t("dgToken")}</summary><input id="dgT" type="password" autocomplete="off" spellcheck="false" style="margin-top:6px"><p class="lede" style="font-size:12.5px;margin:6px 0 0">${t("dgTokenHow")}</p></details>
+      <details open><summary class="mono" style="font-size:10.5px;letter-spacing:.12em;cursor:pointer">${t("dgToken")}</summary><input id="dgT" type="password" autocomplete="off" spellcheck="false" style="margin-top:6px"><p class="lede" style="font-size:12.5px;margin:6px 0 0">${t("dgTokenHow")}</p></details>
       <button class="btn gold big">${d.user ? t("dgSync") : t("dgGo")}</button><p id="dgM" class="lede" role="status"></p></form>${dgCredit()}
       <label class="btn ghost sm" style="margin-top:6px;white-space:normal;text-align:left;line-height:1.3">${t("dgCsv")}<input type="file" id="dgCsv" accept=".csv,text/csv" hidden></label></div>`, (m) => {
       $("#dgT", m).value = sessionToken;

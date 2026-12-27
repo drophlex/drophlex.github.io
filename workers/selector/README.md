@@ -1,7 +1,6 @@
 # Polaris Selector · server
 
-Cloudflare Worker `selector`. It keeps the Discogs key out of the app and names records from a photo.
+Cloudflare Worker `selector`. It searches the Polaris vinyl catalogue and names records from a photo. No keys, no secrets.
 
-- Secret `DISCOGS_AUTH`: a Discogs personal token (or `key=…, secret=…`). Set it in the Cloudflare dashboard. Never in this repository.
-- Binding `AI`: Workers AI.
-- Answers from Discogs are kept six hours at most.
+- **Catalogue:** 8.1 million vinyl pressings from the Discogs monthly data dump (CC0), packed by `catalog/build.py` into one file and published as the `selector-catalog` release by the workflow `selector-catalog.yml` on the 6th of every month. The Worker reads only the small blocks it needs.
+- **Photos:** Workers AI (binding `AI`), inside the free daily quota. Photos are not stored.
