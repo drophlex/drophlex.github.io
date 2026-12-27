@@ -23,10 +23,10 @@
   const W = {
     en: {
       "nav.crate": "Crate", "nav.oracle": "Oracle", "nav.booth": "Booth", "nav.journal": "Journal", "nav.tools": "Tools",
-      "crate.eye": "Your crate", recsL: "RECORDS", "crate.h": "Every record you own, <em>read like a star chart.</em>",
-      "crate.lede": "Scan the barcode or the cover and the tracks load by themselves. Then let the needle play: Polaris reads the tempo and the key by ear.",
+      "crate.eye": "Your crate", recsL: "RECORDS", "crate.h": "Your records, <em>ready to play.</em>",
+      "crate.lede": "Point the camera at a sleeve, a centre label or a barcode. Cover, year and tracks come in by themselves.",
       "crate.ph": "Artist, album, or barcode…", "crate.find": "Find", "crate.manual": "Add by hand", "crate.filter": "Filter: artist, title, genre, 8A, 120…",
-      "crate.stickers": "BPM stickers", "crate.export": "Back up", "crate.import": "Restore", "crate.empty": "Your crate is empty. Find your first record above – or try the demo crate.", "crate.demo": "Load the demo crate",
+      "crate.stickers": "BPM stickers", "crate.export": "Back up", "crate.import": "Restore", "crate.empty": "Your crate is empty. Add your first record above, or bring your Discogs collection.", "crate.demo": "Load the demo crate",
       "sort.added": "Newest", "sort.artist": "Artist", "sort.bpm": "Tempo",
       "oracle.eye": "The oracle", "oracle.h": "Tell it the room. <em>It reads the set.</em>", "oracle.where": "Where are you playing?", "oracle.mood": "What should it feel like?",
       "oracle.count": "Records", "oracle.range": "Pitch range", "oracle.keylock": "Key lock / master tempo", "oracle.go": "Consult the oracle",
@@ -35,19 +35,19 @@
       "tools.listenGo": "Listen", "tools.tap": "Tap tempo", "tools.tapL": "tap with the kick", "tools.reset": "Reset", "tools.pitch": "Pitch", "tools.from": "Record BPM", "tools.to": "Target BPM",
       "tools.wheel": "Camelot wheel", "tools.wheelL": "Tap a key: the bright ones mix with it.",
       "foot.more": "More from the lab", "foot.pro": "Polaris Selector Pro",
-      "crate.scan": "Scan a record", "crate.scanL": "Cover or barcode · finds it in a second", "crate.or": "or type it",
-      scanH: "Point at the <em>record.</em>", scanHint: "Both read by themselves. A record from your crate shows up in a second; for one you don't have yet, press the shutter.",
+      "crate.scan": "Scan a record", "crate.scanL": "Cover, centre label or barcode", "crate.or": "or type it",
+      close: "Close", photo: "Photo", shoot: "Take the photo", scanTip: "Cover, centre label or barcode", adding: "Adding…", undo: "Undo", notFoundH: "Not found", readingSlow: "Reading the words…", offline: "No connection. You can add it by hand and complete it later.", scanH: "Point at the <em>record.</em>", scanHint: "Both read by themselves. A record from your crate shows up in a second; for one you don't have yet, press the shutter.",
       live: "LIVE", learning: (n, k) => `Learning your covers ${n}/${k}`, knows: (n) => `Knows ${n} cover${n === 1 ? "" : "s"}`, torch: "Light", inCrate: "In your crate", byCode: "barcode", byCover: "cover",
       codeHave: "That barcode is already in your crate.", openRec: "Open it", scanNext: "Scan another", notThis: "Not this one", songsN: "tracks", mine: "yours", online: "Online",
       fix: "Words read on the sleeve – fix them if needed", search: "Search", dgTip: "Tip: link Discogs with your personal token (Import from Discogs) and searches use Discogs too – it knows far more vinyl.",
-      shot: "Search online", nativeCode: "Barcode", nativeHint: "Point at the barcode on the back of the sleeve", typeIt: "Type it", byHand: "Add by hand", camNo: "No camera here, or it's blocked. Allow the camera in the browser – or type it.",
-      camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: (c) => `Barcode <b>${c}</b> isn't in the open archive yet.`,
-      reading: "Reading the cover…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't read that cover. Try the barcode on the back, or type it.",
-      isThis: "Is it one of these? Tap it.", match: "match", notIt: "None of these", onDiscogs: "Look it up on Discogs ↗", retry: "Try again", read: (w) => `Read on the cover: <b>${w}</b>`,
+      shot: "Search online", nativeCode: "Barcode", nativeHint: "Point at the barcode on the back of the sleeve", typeIt: "Type it", byHand: "Add by hand", camNo: "The camera is off. Allow it in Settings, or pick a photo below.",
+      camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: "That barcode isn't in the archives. Try a photo of the cover or the centre label.",
+      reading: "Looking for your record…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't tell which record it is. Try the centre label, with no glare, or type the artist.",
+      isThis: "Is it this one?", match: "match", notIt: "None of these", onDiscogs: "Look it up on Discogs ↗", retry: "Try again", read: (w) => `Read on the cover: <b>${w}</b>`,
       scanHintN: "Barcode, catalogue number and the words on the sleeve or the label are read by themselves, on your phone. Hold the record still for a second.",
-      shotN: "Read it now", scanHintL: "Apple's Live Text camera reads the barcode, the catalogue number and the words on the sleeve or the label, on your phone. Hold the record still for a second.", camOpen: "Open the camera", liveGuess: "Is it this one? Tap the card · or press the shutter to check the cover", liveKeep: "Still looking · tilt it out of the glare, or show the barcode", liveOn: "The camera is open. Point at the record.", gotCodeP: "Barcode read · looking it up", liveErr: "The camera stopped. Open it again.", chipCode: "Barcode", chipCat: "Cat. no.", chipWords: "Words", chipLook: "Looking it up in the archives…",
-      sure: "Found it.", sureH: "Identified", matchOn: "Matches", proofCode: "barcode", proofCat: "catalogue no.", proofText: "cover words", proofCover: "artwork",
-      addIt: "Add to my crate", addKeep: "Add & scan next", addedN: (n) => `Added · ${n} this session. Next record.`, haveIt: "Already in your crate.", picked: "Check it and add it.", pickedH: "Your pick", others: "Other matches", editions: (n) => `${n} pressings of this album in the archive`, seeAll: "See",
+      shotN: "Read it now", scanHintL: "Apple's Live Text camera reads the barcode, the catalogue number and the words on the sleeve or the label, on your phone. Hold the record still for a second.", camOpen: "Open the camera", liveGuess: "Is it this one? Tap the card · or press the shutter to check the cover", liveKeep: "Still looking · tilt it out of the glare, or show the barcode", liveOn: "The camera is open. Point at the record.", gotCodeP: "Barcode read · looking it up", liveErr: "The camera stopped. Open it again.", chipCode: "Barcode", chipCat: "Cat. no.", chipWords: "Words", chipLook: "Searching…",
+      sure: "Found it.", sureH: "Found it", matchOn: "Matches", proofCode: "barcode", proofCat: "catalogue no.", proofText: "cover words", proofCover: "artwork",
+      addIt: "Add", addKeep: "Add & scan next", addedN: (n) => `${n} added`, haveIt: "Already in your crate.", picked: "Check it and add it.", pickedH: "Your pick", others: "Or one of these", editions: (n) => `${n} pressings of this album in the archive`, seeAll: "See",
       aiBtn: "Identify with AI", aiWork: "Looking at the cover with AI…", aiNo: "The AI couldn't name it either. Try the barcode or the centre label.", aiPro: "AI identification is part of Pro.",
       night: "Night mode", day: "Day mode", manual: "Manual", buyStore: (p) => `Get Pro${p ? " · " + p : ""}`, restore: "Restore purchases", storeErr: "The store didn't answer. Check your connection and try again.", nothingRestored: "No earlier purchase found on this account.",
       trialH: "30 days of Pro, free", trialGo: "Start the free 30-day trial", trialOn: "Your 30 days of Pro start now.", tryFree: "Try Pro free",
@@ -83,10 +83,10 @@
     },
     es: {
       "nav.crate": "Discos", "nav.oracle": "Oráculo", "nav.booth": "Cabina", "nav.journal": "Bitácora", "nav.tools": "Herramientas",
-      "crate.eye": "Tu colección", recsL: "DISCOS", "crate.h": "Cada disco que tienes, <em>leído como un mapa de estrellas.</em>",
-      "crate.lede": "Escanea el código de barras o la portada y las canciones se cargan solas. Luego deja correr la aguja: Polaris lee el tempo y el tono de oído.",
+      "crate.eye": "Tu colección", recsL: "DISCOS", "crate.h": "Tus discos, <em>listos para tocar.</em>",
+      "crate.lede": "Apunta la cámara a la portada, a la galleta o al código de barras. La portada, el año y las canciones llegan solos.",
       "crate.ph": "Artista, disco o código de barras…", "crate.find": "Buscar", "crate.manual": "Agregar a mano", "crate.filter": "Filtra: artista, título, género, 8A, 120…",
-      "crate.stickers": "Stickers de BPM", "crate.export": "Respaldar", "crate.import": "Restaurar", "crate.empty": "Tu colección está vacía. Busca tu primer disco arriba, o prueba la colección demo.", "crate.demo": "Cargar la colección demo",
+      "crate.stickers": "Stickers de BPM", "crate.export": "Respaldar", "crate.import": "Restaurar", "crate.empty": "Tu colección está vacía. Agrega tu primer disco arriba o trae tu colección de Discogs.", "crate.demo": "Cargar la colección demo",
       "sort.added": "Recientes", "sort.artist": "Artista", "sort.bpm": "Tempo",
       "oracle.eye": "El oráculo", "oracle.h": "Dile el lugar. <em>Él lee el set.</em>", "oracle.where": "¿Dónde vas a tocar?", "oracle.mood": "¿Cómo debe sentirse?",
       "oracle.count": "Discos", "oracle.range": "Rango del pitch", "oracle.keylock": "Key lock / master tempo", "oracle.go": "Consultar al oráculo",
@@ -95,19 +95,19 @@
       "tools.listenGo": "Escuchar", "tools.tap": "Tap tempo", "tools.tapL": "toca con el bombo", "tools.reset": "Reiniciar", "tools.pitch": "Pitch", "tools.from": "BPM del disco", "tools.to": "BPM objetivo",
       "tools.wheel": "Rueda Camelot", "tools.wheelL": "Toca una tonalidad: las que brillan mezclan con ella.",
       "foot.more": "Más del laboratorio", "foot.pro": "Polaris Selector Pro",
-      "crate.scan": "Escanear un disco", "crate.scanL": "Portada o código · lo encuentra en un segundo", "crate.or": "o escríbelo",
-      scanH: "Apunta al <em>disco.</em>", scanHint: "Las dos se leen solas. Un disco de tu colección aparece en un segundo; para uno que aún no tienes, pulsa el disparador.",
+      "crate.scan": "Escanear un disco", "crate.scanL": "Portada, galleta o código de barras", "crate.or": "o escríbelo",
+      close: "Cerrar", photo: "Foto", shoot: "Tomar la foto", scanTip: "Portada, galleta o código de barras", adding: "Agregando…", undo: "Deshacer", notFoundH: "No lo encontré", readingSlow: "Leyendo el texto…", offline: "Sin conexión. Puedes agregarlo a mano y completarlo después.", scanH: "Apunta al <em>disco.</em>", scanHint: "Las dos se leen solas. Un disco de tu colección aparece en un segundo; para uno que aún no tienes, pulsa el disparador.",
       live: "EN VIVO", learning: (n, k) => `Aprendiendo tus portadas ${n}/${k}`, knows: (n) => `Conoce ${n} portada${n === 1 ? "" : "s"}`, torch: "Luz", inCrate: "En tu colección", byCode: "código", byCover: "portada",
       codeHave: "Ese código ya está en tu colección.", openRec: "Abrirlo", scanNext: "Escanear otro", notThis: "No es este", songsN: "canciones", mine: "tuyo", online: "En línea",
       fix: "Palabras leídas en la portada: corrígelas si hace falta", search: "Buscar", dgTip: "Consejo: vincula Discogs con tu token personal (Importar de Discogs) y las búsquedas usarán también Discogs, que conoce muchos más viniles.",
-      shot: "Buscar en línea", nativeCode: "Código de barras", nativeHint: "Apunta al código de barras de la contraportada", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "No hay cámara o está bloqueada. Permite la cámara en el navegador, o escríbelo.",
-      camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: (c) => `El código <b>${c}</b> aún no está en el archivo abierto.`,
-      reading: "Leyendo la portada…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude leer esa portada. Prueba el código de barras de atrás, o escríbelo.",
-      isThis: "¿Es alguno de estos? Tócalo.", match: "parecido", notIt: "Ninguno", onDiscogs: "Buscarlo en Discogs ↗", retry: "Otra vez", read: (w) => `Leí en la portada: <b>${w}</b>`,
+      shot: "Buscar en línea", nativeCode: "Código de barras", nativeHint: "Apunta al código de barras de la contraportada", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "La cámara está apagada. Permítela en Ajustes o elige una foto aquí abajo.",
+      camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: "Ese código no está en los archivos. Prueba con una foto de la portada o la galleta.",
+      reading: "Buscando tu disco…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude reconocerlo. Prueba con la galleta del centro, sin reflejo, o escribe el artista.",
+      isThis: "¿Es este?", match: "parecido", notIt: "Ninguno", onDiscogs: "Buscarlo en Discogs ↗", retry: "Otra vez", read: (w) => `Leí en la portada: <b>${w}</b>`,
       scanHintN: "El código de barras, el número de catálogo y las palabras de la portada o de la galleta se leen solos, en tu teléfono. Deja el disco quieto un segundo.",
-      shotN: "Leerlo ya", scanHintL: "La cámara Live Text de Apple lee el código de barras, el número de catálogo y las palabras de la portada o la galleta, en tu teléfono. Deja el disco quieto un segundo.", camOpen: "Abrir la cámara", liveGuess: "¿Es este? Toca la tarjeta · o el disparador para comparar la portada", liveKeep: "Sigo buscando · quítale el reflejo o enseña el código de barras", liveOn: "La cámara está abierta. Apunta al disco.", gotCodeP: "Código leído · buscando", liveErr: "La cámara se detuvo. Ábrela otra vez.", chipCode: "Código", chipCat: "Catálogo", chipWords: "Palabras", chipLook: "Buscándolo en los archivos…",
-      sure: "Lo encontré.", sureH: "Identificado", matchOn: "Coincide", proofCode: "código de barras", proofCat: "catálogo", proofText: "texto de la portada", proofCover: "portada",
-      addIt: "Agregar a mi colección", addKeep: "Agregar y seguir", addedN: (n) => `Agregado · ${n} en esta sesión. Siguiente disco.`, haveIt: "Ya está en tu colección.", picked: "Revísalo y agrégalo.", pickedH: "Tu elección", others: "Otras coincidencias", editions: (n) => `${n} ediciones de este álbum en el archivo`, seeAll: "Ver",
+      shotN: "Leerlo ya", scanHintL: "La cámara Live Text de Apple lee el código de barras, el número de catálogo y las palabras de la portada o la galleta, en tu teléfono. Deja el disco quieto un segundo.", camOpen: "Abrir la cámara", liveGuess: "¿Es este? Toca la tarjeta · o el disparador para comparar la portada", liveKeep: "Sigo buscando · quítale el reflejo o enseña el código de barras", liveOn: "La cámara está abierta. Apunta al disco.", gotCodeP: "Código leído · buscando", liveErr: "La cámara se detuvo. Ábrela otra vez.", chipCode: "Código", chipCat: "Catálogo", chipWords: "Palabras", chipLook: "Buscando…",
+      sure: "Lo encontré.", sureH: "Lo encontré", matchOn: "Coincide", proofCode: "código de barras", proofCat: "catálogo", proofText: "texto de la portada", proofCover: "portada",
+      addIt: "Agregar", addKeep: "Agregar y seguir", addedN: (n) => `${n} agregado${n === 1 ? "" : "s"}`, haveIt: "Ya está en tu colección.", picked: "Revísalo y agrégalo.", pickedH: "Tu elección", others: "O alguno de estos", editions: (n) => `${n} ediciones de este álbum en el archivo`, seeAll: "Ver",
       aiBtn: "Identificar con IA", aiWork: "Mirando la portada con IA…", aiNo: "La IA tampoco pudo nombrarlo. Prueba el código de barras o la galleta.", aiPro: "La identificación con IA es parte de Pro.",
       night: "Modo noche", day: "Modo día", manual: "Manual", buyStore: (p) => `Obtener Pro${p ? " · " + p : ""}`, restore: "Restaurar compras", storeErr: "La tienda no respondió. Revisa tu conexión e intenta otra vez.", nothingRestored: "No hay compras anteriores en esta cuenta.",
       trialH: "30 días de Pro, gratis", trialGo: "Empezar la prueba gratis de 30 días", trialOn: "Tus 30 días de Pro empiezan ahora.", tryFree: "Prueba Pro gratis",
@@ -184,15 +184,6 @@
   const full = () => isPro || trialDays() > 0;
   const toast = (m) => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2800); };
 
-  // ------------------------------------------------------------ print grid (registration marks)
-  (() => {
-    const c = $("#sky"), g = c.getContext("2d");
-    const size = () => { const d = devicePixelRatio, w = c.width = innerWidth * d, h = c.height = innerHeight * d, s = 48 * d;
-      g.clearRect(0, 0, w, h); g.strokeStyle = document.documentElement.dataset.theme === "night" ? "rgba(242,239,230,.12)" : "rgba(11,11,13,.13)"; g.lineWidth = d;
-      for (let x = s / 2; x < w; x += s) for (let y = s / 2; y < h; y += s) { g.beginPath(); g.moveTo(x - 3 * d, y); g.lineTo(x + 3 * d, y); g.moveTo(x, y - 3 * d); g.lineTo(x, y + 3 * d); g.stroke(); } };
-    size(); addEventListener("resize", size); addEventListener("themechange", size);
-  })();
-
   // ------------------------------------------------------------ chrome
   function paintWords() {
     document.documentElement.lang = st.lang;
@@ -207,7 +198,7 @@
     p.textContent = isPro ? t("pro") : trialDays() > 0 ? t("trial", trialDays()) : IOS_TRIAL && !st.trialStart ? t("tryFree") : t("free");
   }
   const night = () => document.documentElement.dataset.theme === "night";
-  function setTheme(n) { document.documentElement.dataset.theme = n ? "night" : "day"; $('meta[name="theme-color"]').content = n ? "#0e0e10" : "#f2efe6"; sysBars(n); window.dispatchEvent(new Event("themechange")); }
+  function setTheme(n) { document.documentElement.dataset.theme = n ? "night" : "day"; $('meta[name="theme-color"]').content = n ? "#161617" : "#f6f5f1"; sysBars(n); window.dispatchEvent(new Event("themechange")); }
   /* phone app: clock and battery always readable – dark on the day paper, light at night */
   function sysBars(n) {
     if (!NATIVE) return; const P = window.Capacitor.Plugins || {}, style = n ? "DARK" : "LIGHT";
@@ -229,7 +220,7 @@
   $$("#nav button").forEach((b) => b.onclick = () => { location.hash = b.dataset.v; });
   addEventListener("hashchange", route);
 
-  function modal(html, onOpen) { stopCamSafe(); $("#mbody").innerHTML = html; $("#modal").hidden = false; onOpen && onOpen($("#mbody")); }
+  function modal(html, onOpen) { stopCamSafe(); $("#modal").classList.remove("full"); $("#mbody").innerHTML = html; $("#modal").hidden = false; onOpen && onOpen($("#mbody")); }
   const closeModal = () => { $("#modal").hidden = true; const secretField = $("#dgT"); if (secretField) secretField.value = ""; stopListen(); stopCamSafe(); };
   $("#mclose").onclick = closeModal; $("#modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
@@ -249,7 +240,7 @@
     const wide = `<svg class="wide" viewBox="0 0 1024 300"><rect width="1024" height="300" fill="${IC.o}"/>${stripe(1024)}<g transform="translate(-30 -14) scale(.37)">${markSvg(false)}</g>
       ${bars(310, 610, 150, 70, IC.k)}<text x="310" y="250" style="${M}" font-size="20" letter-spacing="4" fill="${IC.k}">PSL·SEL—01 / POLARIS</text><text x="668" y="66" style="${J}" font-size="38" fill="${IC.c}" writing-mode="tb" letter-spacing="2">セレクター</text>
       <text x="990" y="225" text-anchor="end" style="${T}" font-size="140" fill="${IC.c}">${n}</text><text x="990" y="262" text-anchor="end" style="${M}" font-size="20" letter-spacing="5" fill="${IC.k}">${lab}</text></svg>`;
-    const id = $("#ident"); if (id) id.innerHTML = sq + wide;
+    
     const em = $("#emark"); if (em && !em.firstChild) em.innerHTML = `<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="${IC.o}"/>${stripe(1024)}<g transform="translate(512 512) scale(1.08) translate(-472 -512)">${markSvg(true)}</g></svg>`;
     const fm = $("#fmark"); if (fm && !fm.firstChild) fm.innerHTML = `<svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="${IC.o}"/>${stripe(1024)}<g transform="translate(512 512) scale(1.08) translate(-472 -512)">${markSvg(false)}</g></svg>`;
   }
@@ -269,7 +260,7 @@
     list = list.sort(sort === "artist" ? (a, b) => (a.artist || "").localeCompare(b.artist || "") : sort === "bpm" ? (a, b) => avgBpm(a) - avgBpm(b) : (a, b) => (b.added || 0) - (a.added || 0));
     $("#crateGrid").innerHTML = list.map((r, i) => `<div class="card" data-id="${r.id}" style="animation-delay:${Math.min(i, 20) * 25}ms">${coverHtml(r)}<div class="meta"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small><div class="tags">${recTags(r)}</div></div></div>`).join("");
     $$("#crateGrid .card").forEach((c) => c.onclick = () => editRecord(st.records.find((r) => r.id === c.dataset.id)));
-    $("#crateEmpty").style.display = st.records.length ? "none" : "";
+    $("#crateEmpty").style.display = st.records.length ? "none" : ""; $("#v-crate").classList.toggle("has", !!st.records.length);
     $("#crateMeter").innerHTML = full() ? `<b>${st.records.length}</b> ${st.lang === "es" ? "discos" : "records"}` : `<b>${st.records.length}</b>${ownCount() < st.records.length ? "" : " / " + FREE.records}`;
   }
   const avgBpm = (r) => { const b = (r.tracks || []).map((x) => x.bpm).filter(Boolean); return b.length ? b.reduce((a, c) => a + c, 0) / b.length : 999; };
@@ -298,7 +289,7 @@
       thumb: x.thumb || x.cover_image || "", cover: x.cover_image || x.thumb || "", codes: (x.barcode || []).map((b) => V.canon(b)).filter((b) => b.length >= 8 && b.length <= 13), styles: x.style || [], genres: x.genre || [],
       catno: x.catno && x.catno !== "none" ? x.catno : "", master: x.master_id || 0, country: x.country || "" }; };
   const isVinyl = (c) => /vinyl|\blp\b|12"|10"|7"/i.test(c.fmt);
-  const hasToken = () => !!dgAuth();
+  const hasToken = () => !!dgAuth() || srv.discogs;
   const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => []) : Promise.resolve([]);
   const tidy = (list) => { const seen = new Set(); return list.filter((c) => { const k = c.src + c.id; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => isVinyl(b) - isVinyl(a)); };
   /** a barcode online: Discogs (knows most vinyl) and MusicBrainz at the same time, only exact matches */
@@ -341,26 +332,6 @@
       mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=50`).then((j) => (j["release-groups"] || []).map(fromRG)).catch((e) => { if (e.message === "busy" && !hasToken()) throw e; return []; })]);
     return rankCands([...dg, ...mbr], clean);
   }
-  /** catalogue-number candidates read off a centre label or a spine */
-  function catNos(text) {
-    const found = new Set();
-    String(text || "").toUpperCase().replace(/[|•·]/g, " ").split(/\n/).forEach((line) => {
-      for (const m of line.matchAll(/\b([A-Z]{1,6})[\s.-]?(\d{2,6}(?:[\s.-]?[A-Z0-9]{1,3})?)\b/g)) {
-        const c = (m[1] + " " + m[2]).replace(/\s+/g, " ").trim(); if (/^(SIDE|LADO|RPM|STEREO|MONO|TIME|A|B) /.test(c)) continue; found.add(c); }
-    });
-    return [...found].slice(0, 3);
-  }
-  /** Discogs knows the catalogue number of almost every pressing: an exact catno hit beats any guess from words */
-  async function catOnline(cats) {
-    if (!cats.length || !hasToken()) return [];
-    const lists = await Promise.all(cats.map((c) => dgSearch(`catno=${encodeURIComponent(c)}`).then((l) => l.length ? l : dgSearch(`catno=${encodeURIComponent(c.replace(/\s/g, ""))}`))));
-    return lists.flat().slice(0, 8).map((c) => ({ ...c, _cat: true }));
-  }
-  function showCands(list, out, onPick, scores = {}) {
-    out.innerHTML = list.map((c, i) => `<div class="res" data-i="${i}"><img src="${esc(c.thumb)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">
-      <div><b>${esc(c.title)}</b><small>${esc([c.artist, c.year, c.label, c.fmt].filter(Boolean).join(" · "))}</small></div>${scores[c.src + c.id] != null ? `<span class="pct"><b>${scores[c.src + c.id]}%</b>${t("match")}</span>` : ""}</div>`).join("") + (list.some((c) => c.src === "dg") ? dgCredit() : "");
-    $$(".res", out).forEach((el) => el.onclick = () => onPick(list[+el.dataset.i]));
-  }
   function showLocal(list, out) {
     if (!list.length) return;
     out.insertAdjacentHTML("afterbegin", `<p class="mono found-h">${t("inCrate")}</p>` + list.map((r) => `<div class="res mine" data-id="${r.id}">${coverHtml(r, "ph cov")}<div><b>${esc(r.title)}</b><small>${esc([r.artist, r.year, r.label].filter(Boolean).join(" · "))}</small></div><span class="pct"><b>✓</b>${t("mine")}</span></div>`).join("") + `<p class="mono found-h">${t("online")}</p>`);
@@ -368,24 +339,33 @@
   }
   /** add a found record to the crate (or open it if it's already there) */
   async function addCand(c, extra = {}, quiet = false) {
-    const have = st.records.find((r) => (c.src === "mb" ? r.mbid === c.id : r.discogsId === c.id)); if (have) { if (quiet) toast(t("haveIt")); else editRecord(have); return have; }
+    const have = st.records.find((r) => (c.src === "mb" ? r.mbid === c.id : r.discogsId === c.id)); if (have) { toast(t("haveIt")); return have; }
     if (!canAddRecord()) return null;
     if (c.src === "mb") return addFromMB(c.id, extra, quiet);
+    if (c.src === "ph") { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; st.records.push(rec); save(); renderCrate(); return rec; }
     const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, labels: [{ name: c.label }], cover_image: c.cover, styles: c.styles, genres: c.genres }, extra);
-    st.records.push(rec); save(); $("#results").innerHTML = ""; $("#q").value = ""; toast(t("added")); renderCrate(); dgFill(); learnCovers(); return rec;
+    st.records.push(rec); save(); if (!quiet) toast(t("added")); renderCrate(); dgFill(); learnCovers(); return rec;
   }
 
-  $("#search").onsubmit = async (e) => {
-    e.preventDefault(); const q = $("#q").value.trim(); if (!q) return;
-    const out = $("#results"), mine = localFind(q), digits = q.replace(/[\s-]/g, "");
-    out.innerHTML = `<p class="lede">${t("searching")}</p>`;
-    try {
-      const list = /^\d{8,14}$/.test(digits) ? await codeOnline(V.canon(digits)) : await textOnline(q, false);
-      if (!list.length && !mine.length) { out.innerHTML = `<p class="lede">${t("noRes")}</p>`; return; }
-      showCands(list, out, (c) => addCand(c, /^\d{8,14}$/.test(digits) ? { barcode: digits } : {})); showLocal(mine, out);
-      if (!hasToken()) out.insertAdjacentHTML("beforeend", `<p class="lede tip">${t("dgTip")}</p>`);
-    } catch (e) { out.innerHTML = `<p class="lede">${e.message === "busy" ? t("busy") : t("noRes")}</p>`; showLocal(mine, out); }
-  };
+  /** search while you type; every row adds with one tap and the list stays, ready for the next record */
+  let qRun = 0, qTimer = 0, qLast = "";
+  async function findNow(force) {
+    clearTimeout(qTimer); const q = $("#q").value.trim(), out = $("#results"); if (!force && q === qLast) return; qLast = q; const n = ++qRun;
+    if (q.length < 2) { out.innerHTML = ""; return; }
+    const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits), mine = localFind(q);
+    out.innerHTML = `<p class="lookw"><span></span>${t("searching")}</p>`; showLocal(mine, out);
+    let list = [], err = "";
+    try { await within(server(), 2500); list = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch (e) { err = e.message; }
+    if (n !== qRun) return;
+    const have = (c) => st.records.some((r) => c.src === "mb" ? r.mbid === c.id : r.discogsId === c.id);
+    out.innerHTML = list.length ? list.map((c, i) => `<div class="res" data-i="${i}"><img src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))"><div><b>${esc(c.title)}</b><small>${esc([c.artist, c.year, c.label, c.catno].filter(Boolean).join(" · "))}</small></div><button class="plus${have(c) ? " on" : ""}" aria-label="${t("addIt")}">${have(c) ? "✓" : "+"}</button></div>`).join("") + (list.some((c) => c.src === "dg") ? dgCredit() : "")
+      : mine.length ? "" : `<p class="lede">${t(err === "busy" ? "busy" : "noRes")}</p>`;
+    showLocal(mine, out);
+    $$(".res[data-i]", out).forEach((el) => el.onclick = async () => { const b = $(".plus", el); if (b.classList.contains("on") || b.disabled) return; b.disabled = true; b.textContent = "…";
+      const rec = await addCand(list[+el.dataset.i], code ? { barcode: digits } : {}); b.disabled = false; b.textContent = rec ? "✓" : "+"; b.classList.toggle("on", !!rec); });
+  }
+  $("#search").onsubmit = (e) => { e.preventDefault(); findNow(true); $("#q").blur(); };
+  $("#q").oninput = () => { clearTimeout(qTimer); const q = $("#q").value.trim(); if (q.length < 3) { if (!q) findNow(true); return; } qTimer = setTimeout(findNow, 550); };
   async function addFromMB(id, extra = {}, quiet = false) {
     if (!canAddRecord()) return null;
     try {
@@ -395,7 +375,7 @@
       (j.media || []).forEach((m, mi) => (m.tracks || []).forEach((tr) => tracks.push({ pos: tr.number || `${mi + 1}.${tr.position}`, title: tr.title, bpm: 0, key: "", energy: 0 })));
       const rec = { id: uid(), mbid: id, artist: (j["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join(""), title: j.title, label: ((j["label-info"] || [])[0] || {}).label?.name || "",
         year: (j.date || "").slice(0, 4), genre, cover: `https://coverartarchive.org/release/${id}/front-250`, tracks, added: Date.now(), ...(j.barcode ? { barcode: j.barcode } : {}), ...extra };
-      st.records.push(rec); save(); $("#results").innerHTML = ""; $("#q").value = ""; toast(t("added")); renderCrate(); if (!quiet) editRecord(rec); learnCovers(); return rec;
+      st.records.push(rec); save(); if (!quiet) toast(t("added")); renderCrate(); learnCovers(); return rec;
     } catch { toast(t("noRes")); return null; }
   }
 
@@ -437,18 +417,8 @@
   const pvPlugin = (() => { try { return NATIVE && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin("PolarisVision") : null; } catch { return null; } })();
   if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); pvLive = !!(r && r.live); }, () => { pvOk = false; }); else pvOk = false;
   const PV = () => (pvOk ? pvPlugin : null);
-  /** iPhone: Apple's Live Text camera, full screen, reading all the time (falls back to the page camera if it can't start) */
-  const LIVE = () => !!(PV() && pvLive && !st.webCam);
   /** a picture (data URL) on a canvas */
   const imgCanvas = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); ok(c); }; im.onerror = no; im.src = src; });
-  /** the older full-screen barcode reader, only where the native reader isn't in the build */
-  const NATIVE_BC = () => !PV() && !!(NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorBarcodeScanner);
-  async function nativeCode() {
-    const r = await window.Capacitor.Plugins.CapacitorBarcodeScanner.scanBarcode({ hint: 17, scanInstructions: t("nativeHint"), scanButton: false, cameraDirection: 1, scanOrientation: 3 });
-    const raw = String((r && r.ScanResult) || "").replace(/\D/g, ""); if (!raw) return null;
-    for (const f of raw.length === 8 ? ["ean_8", "upc_e"] : [undefined]) { const c = V.canon(raw, f); if ((c.length === 13 || c.length === 8) && V.gs1(c)) return c; }
-    return null;
-  }
   async function detector() {
     if (detector.d) return detector.d;
     try { if ("BarcodeDetector" in window) { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes("ean_13")) return (detector.d = new window.BarcodeDetector({ formats: RETAIL.filter((x) => f.includes(x)) })); } } catch {}
@@ -486,12 +456,18 @@
 
   /* --- the AI layer: a vision model looks at the photo when the phone's own reading isn't enough (Pro). It only names the record;
      the archives still confirm it, so it never invents a pressing. Off until the Polaris endpoint is live. */
-  const AI_URL = "";
-  const aiOn = () => !!AI_URL && navigator.onLine;
+  /** the Polaris server: holds the Discogs key (never in the app) and looks at photos. Asked once per visit what is switched on */
+  const API = "https://selector.polarissoundlab.workers.dev";
+  let srvP = null; const srv = { discogs: true, ai: true };
+  const server = () => (srvP ||= fetch(API + "/").then((r) => r.json()).then((j) => Object.assign(srv, { discogs: !!j.discogs, ai: !!j.ai }), () => { srvP = null; return { discogs: true, ai: navigator.onLine }; }));
   async function aiName(pic) {
-    const r = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: b64(pic, 0.8), lang: st.lang, app: "selector", device: (st.dev ||= uid()) }) });
-    if (!r.ok) throw new Error(r.status === 429 ? "busy" : "ai"); save();
-    const j = await r.json(); if (!j || (!j.artist && !j.title && !j.catno && !j.barcode)) return null; return j;
+    const k = Math.min(1, 640 / Math.max(pic.width, pic.height)), c = document.createElement("canvas"); c.width = Math.round(pic.width * k); c.height = Math.round(pic.height * k);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(pic, 0, 0, c.width, c.height);
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
+    try {
+      const r = await fetch(API + "/ai", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: b64(c, 0.8) }) });
+      if (!r.ok) throw new Error(r.status === 429 ? "busy" : "ai"); return await r.json();
+    } finally { clearTimeout(tm); }
   }
 
   /** a real tap in the hand on iPhone and Android (the browser's vibration where there's no app) */
@@ -511,6 +487,7 @@
 
   /** search the archives with everything read, weigh each answer, and say how sure we are */
   async function identify(ev, f, live) {
+    await within(server(), 3000);
     const plan = hasToken() ? RD.plan(ev) : [];
     if (live && budget() < plan.filter((x) => !lookCache.has(x.qs)).length + 8) return { ranked: [], verdict: { sure: false }, skipped: true };
     const jobs = plan.map((x) => dgCached(x.qs).catch((e) => { if (e.message === "busy") throw e; return []; }));
@@ -535,276 +512,164 @@
   function stopCam() { clearTimeout(camLoop); if (camStream) camStream.getTracks().forEach((x) => x.stop()); camStream = null; if (liveOff) { const f = liveOff; liveOff = null; f(); } }
   function scanModal() {
     if (!st.records.length && !canAddRecord()) return;
-    const native = !!PV(); let nat = LIVE();
-    modal(`<div class="scan${nat ? " nat" : ""}"><h2>${t("scanH")}</h2><p class="lede">${t(nat ? "scanHintL" : native ? "scanHintN" : "scanHint")}</p>
-      <div class="cam"><video playsinline muted autoplay></video><svg class="quad" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points=""/></svg>
-        <div class="frame"><i></i><i></i><i></i><i></i><span class="laser"></span></div>
-        <div class="hud mono"><span class="live">● ${t("live")}</span><span id="hudR"></span></div>
-        <button class="torch" id="torch" hidden aria-label="${t("torch")}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 2h10v4l-3 4v12h-4V10L7 6z" fill="currentColor"/></svg></button>
-        <button class="guess" id="guess" hidden></button>
-        <div class="chips mono" id="chips"><span data-c="code"><i></i>${t("chipCode")}<b></b></span><span data-c="cat"><i></i>${t("chipCat")}<b></b></span><span data-c="words"><i></i>${t("chipWords")}<b></b></span></div>
-        <div class="camMsg" id="camMsg">${t("camLoad")}</div></div>
-      <div class="scanbar"><button class="btn gold big" id="shot"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="shotL">${t(nat ? "camOpen" : native ? "shotN" : "shot")}</span></button>
-      ${NATIVE_BC() ? `<button class="btn" id="natCode"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>${t("nativeCode")}</button>` : ""}<button class="btn ghost" id="typeIt">${t("typeIt")}</button><button class="btn ghost" id="handIt">${t("byHand")}</button></div>
-      <div id="scanOut" class="scanOut"></div></div>`, async (m) => {
-      const v = $("video", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m), frameEl = $(".frame", m), poly = $(".quad polygon", m), guessEl = $("#guess", m), hudR = $("#hudR", m), chips = $("#chips", m);
-      $("#typeIt", m).onclick = () => { stopCam(); closeModal(); $("#q").focus(); $("#q").scrollIntoView({ block: "center" }); };
-      $("#handIt", m).onclick = () => { stopCam(); closeModal(); $("#manual").click(); };
-      let paused = false, det = null, lastCode = "", lastCodeAt = 0, frame = null, votes = [], reading = false, lastRead = 0, lastSig = "", seen = 0, looking = "", shown = null, shownEv = null;
-      const reject = new Set(), tried = [];
-      const toks = (ev) => new Set([...ev.codes, ...ev.cats.map((c) => c.key), ...ev.big.flatMap((b) => RD.words(b.text)).filter((w) => w.length > 1)]);
-      const alike = (a, b) => { if (!a || !b || !a.size || !b.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return n / (a.size + b.size - n); };
-      let lastToks = null;
-      const hud = () => { if (!hudR.isConnected) return removeEventListener("covers", hud); const s = coverStats(); hudR.textContent = !s.t ? "" : s.n < s.t ? t("learning", s.n, s.t) : t("knows", s.n); };
-      hud(); addEventListener("covers", hud); learnCovers();
-      const chip = (k, val) => { const el = $(`[data-c="${k}"]`, chips); if (!el) return; el.classList.toggle("on", !!val); $("b", el).textContent = val || ""; };
-      const chipsFrom = (ev) => { chip("code", ev.codes[0] || ""); chip("cat", ev.cats[0] ? ev.cats[0].text : ""); chip("words", ev.big.slice(0, 2).map((b) => b.text).join(" / ")); };
-      const clearChips = () => { chip("code"); chip("cat"); chip("words"); };
-      /** the guide square, in camera pixels */
-      const geo = () => { const vr = v.getBoundingClientRect(), fr = frameEl.getBoundingClientRect(), W = v.videoWidth, H = v.videoHeight, k = Math.max(vr.width / W, vr.height / H);
-        const ox = (vr.width - W * k) / 2, oy = (vr.height - H * k) / 2; return { box: { x: (fr.left - vr.left - ox) / k, y: (fr.top - vr.top - oy) / k, s: Math.min(fr.width, fr.height) / k }, k, ox, oy, vr }; };
-      const drawQuad = (q, g) => { if (!q) { poly.setAttribute("points", ""); cam.classList.remove("lock"); return; } cam.classList.add("lock");
-        poly.setAttribute("points", q.corners.map(([x, y]) => `${((x * g.k + g.ox) / g.vr.width) * 100},${((y * g.k + g.oy) / g.vr.height) * 100}`).join(" ")); };
-      const resume = () => { if (nat) { out.innerHTML = ""; liveGo(); return; } if (!camStream) { startCam().then((ok) => ok && resume()); return; } paused = false; scanEl.classList.remove("done"); votes = []; lastSig = ""; seen = 0; shown = null; lastToks = null; out.innerHTML = ""; v.play().catch(() => {}); cam.classList.remove("got", "hold", "busy"); cam.style.backgroundImage = ""; msg.textContent = ""; guessEl.hidden = true; clearChips(); clearTimeout(camLoop); camLoop = setTimeout(tick, 60); };
-      const scanEl = $(".scan", m);
-      const freeze = (pic) => { if (nat) liveHalt(); paused = true; scanEl.classList.add("done"); clearTimeout(camLoop); guessEl.hidden = true; cam.classList.toggle("pic", !!pic); if (pic) { cam.classList.add("got"); cam.style.backgroundImage = `url(${pic.toDataURL("image/jpeg", 0.75)})`; } drawQuad(null); };
-      const fallback = (q, pic) => {
-        out.insertAdjacentHTML("beforeend", `<div class="fall">${aiOn() && pic ? `<button class="btn gold" data-a="ai"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" fill="currentColor"/></svg>${t("aiBtn")}</button>` : ""}<button class="btn ${aiOn() && pic ? "" : "gold"}" data-a="again">${t("retry")}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release">${t("onDiscogs")}</a><button class="btn ghost" data-a="type">${t("typeIt")}</button><button class="btn ghost" data-a="hand">${t("byHand")}</button></div>`);
-        $('[data-a="again"]', out).onclick = resume; $('[data-a="type"]', out).onclick = () => $("#typeIt", m).click(); $('[data-a="hand"]', out).onclick = () => $("#handIt", m).click();
-        const ai = $('[data-a="ai"]', out); if (ai) ai.onclick = () => askAI(pic);
-      };
-      // it's in the crate
-      const found = (r, how, f) => {
-        freeze(); buzz("ok"); v.pause(); cam.classList.add("hold", "hit"); setTimeout(() => cam.classList.remove("hit"), 600);
-        const bpm = (r.tracks || []).map((x) => x.bpm).filter(Boolean), keys = [...new Set((r.tracks || []).map((x) => x.key).filter(Boolean))];
-        msg.innerHTML = how === "code" ? t("codeHave") : t("inCrate");
-        out.innerHTML = `<div class="found">${coverHtml(r)}<div class="fmeta"><span class="eyebrow">${t("inCrate")} · ${how === "code" ? t("byCode") : t("byCover")}</span><b>${esc(r.title)}</b><small>${esc([r.artist, r.year, r.label].filter(Boolean).join(" · "))}</small>
-          <small class="mono">${(r.tracks || []).length} ${t("songsN")}${bpm.length ? ` · ${Math.min(...bpm)}–${Math.max(...bpm)} BPM` : ""}${keys.length ? " · " + esc(keys.slice(0, 4).join(" ")) : ""}</small></div></div>
-          <div class="fall"><button class="btn gold" data-a="open">${t("openRec")}</button><button class="btn" data-a="next">${t("scanNext")}</button>${how === "code" ? "" : `<button class="btn ghost" data-a="no">${t("notThis")}</button>`}</div>`;
-        $('[data-a="open"]', out).onclick = () => { if (f) teach(r.id, f); stopCam(); closeModal(); editRecord(r); };
-        $('[data-a="next"]', out).onclick = () => { if (f) teach(r.id, f); resume(); };
-        const no = $('[data-a="no"]', out); if (no) no.onclick = () => { reject.add(r.id); resume(); };
-        out.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      };
-      /** what made us sure, in plain words: the proof a DJ can check at a glance */
-      const proof = (c, ev) => { const w = c._why || [], p = [];
-        if (w.includes("code")) p.push(`${t("proofCode")} <b>${esc(ev.codes[0] || "")}</b>`);
-        if (w.includes("cat")) p.push(`${t("proofCat")} <b>${esc(c.catno || "")}</b>`);
-        if (w.includes("text")) p.push(t("proofText"));
-        if (c._sim != null && c._sim >= 0.6) p.push(`${t("proofCover")} <b>${Math.round(c._sim * 100)}%</b>`);
-        return p; };
+    modal(`<div class="scan2">
+      <div class="cam"><video playsinline muted autoplay></video><img class="still" alt="" hidden>
+        <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="camTop"><button class="cbtn" id="sClose" aria-label="${t("close")}">×</button><span class="count" id="sCount" hidden></span><button class="cbtn" id="torch" hidden aria-label="${t("torch")}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 2h10v4l-3 4v12h-4V10L7 6z" fill="currentColor"/></svg></button></div>
+        <p class="hint" id="camMsg" role="status">${t("camLoad")}</p>
+        <div class="undo" id="sUndo" hidden></div>
+      </div>
+      <div class="camBar"><label class="cside"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><span>${t("photo")}</span><input type="file" id="sFile" accept="image/*" hidden></label>
+        <button class="shutter" id="shot" aria-label="${t("shoot")}" disabled><i></i></button>
+        <button class="cside" id="typeIt"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>${t("typeIt")}</span></button></div>
+      <div id="scanOut" class="sheet" hidden></div></div>`, async (m) => {
+      const v = $("video", m), still = $(".still", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m), frameEl = $(".frame", m), shot = $("#shot", m), undo = $("#sUndo", m), count = $("#sCount", m);
+      let run = 0, paused = false, det = null, votes = [], frame = null, lastCode = "", lastCodeAt = 0, lastRead = 0, reading = false, session = 0, rest = { id: "", until: 0 }, camOk = false, undoT = 0;
+      const reject = new Set(), resting = (id) => id === rest.id && Date.now() < rest.until, alive = (n) => m.contains(cam) && n === run;
+      $("#sClose", m).onclick = closeModal;
+      const type = (q) => { closeModal(); const i = $("#q"); if (q) i.value = q; i.focus(); i.scrollIntoView({ block: "center" }); if (q) $("#search").requestSubmit(); };
+      $("#typeIt", m).onclick = () => type("");
+      const sheet = (html) => { out.innerHTML = html; out.hidden = false; out.scrollTop = 0; };
+      const freeze = (pic) => { paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = ""; if (pic) { still.src = pic.toDataURL("image/jpeg", 0.8); still.hidden = false; } };
+      const resume = () => { run++; out.hidden = true; out.innerHTML = ""; still.hidden = true; still.removeAttribute("src"); votes = []; frame = null; cam.classList.remove("hit"); if (!camOk) { msg.innerHTML = t("camNo"); return; } paused = false; shot.disabled = false; msg.textContent = t("scanTip"); v.play().catch(() => {}); clearTimeout(camLoop); camLoop = setTimeout(tick, 80); };
+      /** what is inside the guide, in camera pixels */
+      const box = () => { const vr = v.getBoundingClientRect(), fr = frameEl.getBoundingClientRect(), W = v.videoWidth, H = v.videoHeight, k = Math.max(vr.width / W, vr.height / H);
+        return { x: (fr.left - vr.left - (vr.width - W * k) / 2) / k, y: (fr.top - vr.top - (vr.height - H * k) / 2) / k, s: Math.min(fr.width, fr.height) / k }; };
       const meta = (c) => [c.year, c.label, c.catno, c.country, c.fmt].filter(Boolean).join(" · ");
-      let addedHere = 0, rest = { id: "", until: 0 }; // the record just added stays quiet while you swap it for the next one
-      const resting = (id) => id === rest.id && Date.now() < rest.until;
-      const add = async (c, ev, f, keep) => {
-        if (!keep) { stopCam(); closeModal(); }
-        const rec = await addCand(c, ev && ev.codes[0] ? { barcode: ev.codes[0] } : {}, keep);
-        if (rec && f && f[0]) teach(rec.id, f[0]);
-        if (keep && $(".cam", document)) { if (rec) { addedHere++; buzz("ok"); rest = { id: rec.id, until: Date.now() + 6000 }; } if (ev) tried.push(toks(ev)); resume(); if (rec) msg.innerHTML = t("addedN", addedHere); }
+      const cov = (src) => `<div class="scov">${src ? `<img src="${esc(src)}" alt="" onerror="this.remove()">` : ""}</div>`;
+      const foot = (q) => `<div class="sfoot"><button data-a="again">${t("retry")}</button><button data-a="type">${t("typeIt")}</button><button data-a="hand">${t("byHand")}</button></div>`;
+      const bindFoot = (q) => { const on = (k, fn) => { const b = $(`[data-a="${k}"]`, out); if (b) b.onclick = fn; }; on("again", resume); on("type", () => type(q || "")); on("hand", () => { closeModal(); $("#manual").click(); }); };
+
+      /** already in the crate */
+      const found = (r, f, notIt) => {
+        freeze(); buzz("ok");
+        sheet(`<p class="skick ok">${t("inCrate")}</p><div class="sone">${cov(r.cover)}<div><b>${esc(r.title)}</b><span>${esc(r.artist)}</span><small>${esc([r.year, r.label].filter(Boolean).join(" · "))}</small></div></div>
+          <button class="btn gold big wide" data-a="next">${t("scanNext")}</button><div class="sfoot"><button data-a="open">${t("openRec")}</button><button data-a="no">${t("notThis")}</button></div>`);
+        $('[data-a="next"]', out).onclick = () => { if (f) teach(r.id, f); rest = { id: r.id, until: Date.now() + 6000 }; resume(); };
+        $('[data-a="open"]', out).onclick = () => { closeModal(); editRecord(r); };
+        $('[data-a="no"]', out).onclick = () => { if (notIt) return notIt(); reject.add(r.id); resume(); };
       };
-      /** one record, named with its proof: add it in one tap */
-      const sureCard = (c, ev, f, rest, picked) => {
-        freeze(); v.pause(); buzz(picked ? "soft" : "ok"); if (!picked) { cam.classList.add("hold", "hit"); setTimeout(() => cam.classList.remove("hit"), 600); }
-        msg.innerHTML = t(picked ? "picked" : "sure"); const p = proof(c, ev);
-        out.innerHTML = `<div class="match"><div class="mcov">${c.thumb || c.cover ? `<img src="${esc(c.cover || c.thumb)}" alt="" onerror="this.remove()">` : ""}</div><div class="mmeta"><span class="eyebrow${picked ? " pick" : ""}">${t(picked ? "pickedH" : "sureH")}</span><span class="mart">${esc(c.artist)}</span><b>${esc(c.title)}</b><small>${esc(meta(c))}</small>
-          ${p.length ? `<div class="proof mono"><span>${t("matchOn")}</span>${p.map((x) => `<em>✓ ${x}</em>`).join("")}</div>` : ""}${c.editions > 1 ? `<small class="ed mono">${t("editions", c.editions)}</small>` : ""}</div></div>
-          <div class="fall"><button class="btn gold big" data-a="add">${t("addIt")}</button><button class="btn" data-a="keep">${t("addKeep")}</button><button class="btn ghost" data-a="no">${t("notThis")}</button></div><div id="alts"></div>${c.src === "dg" ? dgCredit() : ""}`;
-        $('[data-a="add"]', out).onclick = () => add(c, ev, f);
-        $('[data-a="keep"]', out).onclick = () => add(c, ev, f, true);
-        $('[data-a="no"]', out).onclick = () => { $(".match", out).classList.add("off"); $('[data-a="no"]', out).remove(); options(rest, ev, f, $("#alts", out), true); };
-        out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const mineOf = (c) => st.records.find((r) => c.src === "dg" ? r.discogsId === c.id : c.src === "mb" ? r.mbid === c.id : false);
+      const add = async (c, code, f, btn) => {
+        if (btn) { btn.disabled = true; btn.textContent = t("adding"); }
+        const n = run, had = mineOf(c), rec = await addCand(c, code ? { barcode: code } : {}, true);
+        if (!rec) { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = t("addIt"); } return; }
+        if (f && f[0]) teach(rec.id, f[0]); buzz("ok"); if (!alive(n)) return;
+        rest = { id: rec.id, until: Date.now() + 6000 }; resume(); if (had) return;
+        session++; count.hidden = false; count.textContent = t("addedN", session);
+        undo.innerHTML = `<span>✓ <b>${esc(rec.title)}</b></span><button>${t("undo")}</button>`; undo.hidden = false; clearTimeout(undoT); undoT = setTimeout(() => { undo.hidden = true; }, 6000);
+        $("button", undo).onclick = () => { st.records = st.records.filter((x) => x !== rec); save(); renderCrate(); session--; count.hidden = !session; count.textContent = t("addedN", session); undo.hidden = true; rest = { id: "", until: 0 }; };
       };
-      /** a short list to choose from, best first, each with its match score */
-      const options = (list, ev, f, box = out, alts = false, pic) => {
-        const sc = {}; list.forEach((c) => { sc[c.src + c.id] = c._s; });
-        box.innerHTML = list.length ? `${alts ? `<p class="mono found-h">${t("others")}</p>` : ""}<div class="results" id="sr"></div>` : "";
-        if (list.length) showCands(list.slice(0, 6), $("#sr", box), (c) => sureCard(c, ev, f, list.filter((x) => x !== c), true), sc);
-        const mine = ev.big.length ? localFind(ev.big.map((b) => b.text).join(" ")) : []; if (mine.length && $("#sr", box)) showLocal(mine, $("#sr", box));
-        if (!alts) { fix(ev, f, pic); fallback(ev.big.map((b) => b.text).join(" ") || (ev.cats[0] || {}).text || "", pic); }
+      /** the best answer, big, with one button; the other candidates one tap away */
+      const answer = (list, sure, ev, f, q) => {
+        const c = list[0], mine = mineOf(c); if (mine) return found(mine, f && f[0], list.length > 1 ? () => answer(list.slice(1), false, ev, f, q) : () => nothing("readNo", q));
+        buzz(sure ? "ok" : "soft"); const code = ev.codes[0] || "", others = list.slice(1, 6);
+        sheet(`<p class="skick${sure ? " ok" : ""}">${t(sure ? "sureH" : "isThis")}</p><div class="sone">${cov(c.cover || c.thumb)}<div><b>${esc(c.title)}</b><span>${esc(c.artist)}</span><small>${esc(meta(c))}</small></div></div>
+          <button class="btn gold big wide" data-a="add">${t("addIt")}</button>
+          ${others.length ? `<p class="skick">${t("others")}</p><div class="slist">${others.map((o, i) => `<div class="srow">${cov(o.thumb || o.cover)}<div><b>${esc(o.title)}</b><small>${esc([o.artist, o.year, o.catno].filter(Boolean).join(" · "))}</small></div><button class="plus" data-n="${i}" aria-label="${t("addIt")}">+</button></div>`).join("")}</div>` : ""}
+          ${foot()}${list.some((x) => x.src === "dg") ? dgCredit() : ""}`);
+        $('[data-a="add"]', out).onclick = (e) => add(c, code, f, e.currentTarget);
+        $$(".srow", out).forEach((el, i) => { el.onclick = () => { const b = $(".plus", el); if (b.disabled) return; b.disabled = true; b.textContent = "…"; add(others[i], code, f); }; });
+        bindFoot(q);
       };
-      /** the words we read, editable: one tap to correct a misread letter and search again */
-      const fix = (ev, f, pic) => {
-        const q = [ev.big.map((b) => b.text).join(" "), ev.cats[0] ? ev.cats[0].text : ""].filter(Boolean).join(" ");
-        out.insertAdjacentHTML("afterbegin", `<form class="fix"><label class="mono">${t("fix")}</label><div><input value="${esc(q)}" autocapitalize="none" spellcheck="false"><button class="btn gold">${t("search")}</button></div></form>`);
-        $(".fix", out).onsubmit = (e) => { e.preventDefault(); const nq = $(".fix input", out).value.trim(); if (!nq) return;
-          const ev2 = RD.evidence([{ text: nq, h: 0.2, conf: 1 }], ev.codes); ev2.cats = RD.catalogue([{ text: nq }]).concat(ev2.cats); look(ev2, f, pic, true); };
-      };
-      /** search with what was read; `force` = the shutter: always show an answer */
-      const look = async (ev, f, pic, force) => {
-        if (looking === ev.sig && !force) return; looking = ev.sig; cam.classList.add("busy"); if (force) { freeze(pic); msg.innerHTML = t("chipLook"); out.innerHTML = `<div class="lookw mono"><span></span>${t("chipLook")}</div>`; }
-        let res; try { res = await identify(ev, f, !force); } catch (e) { res = { ranked: [], verdict: { sure: false }, err: e }; }
-        cam.classList.remove("busy"); if (nat) lu({ busy: false }); if (looking === ev.sig) looking = ""; if (!res.skipped) tried.push(toks(ev));
-        if (!$(".cam", document) || (paused && !force)) return;
-        const { ranked, verdict } = res;
-        if (verdict.sure) { const mine = st.records.find((r) => (ranked[0].src === "dg" ? r.discogsId === ranked[0].id : r.mbid === ranked[0].id)); if (mine && resting(mine.id) && !force) return;
-          return mine ? found(mine, verdict.how === "code" ? "code" : "cover", f && f[0]) : sureCard(ranked[0], ev, f, ranked.slice(1)); }
-        if (!force) { // live: a quiet suggestion, the camera keeps reading
-          if (ranked[0] && ranked[0]._s >= 45 && !reject.has(ranked[0].src + ranked[0].id)) { shown = ranked; shownEv = ev;
-            if (nat) { lu({ guess: { title: ranked[0].title || "", sub: [ranked[0].artist, ranked[0].year, ranked[0].catno].filter(Boolean).join(" · "), thumb: ranked[0].thumb || "", score: ranked[0]._s + "%" }, status: t("liveGuess") }); buzz("soft"); return; }
-            guessEl.hidden = false; guessEl.classList.add("net");
-            guessEl.innerHTML = `<div class="gcov">${ranked[0].thumb ? `<img src="${esc(ranked[0].thumb)}" alt="">` : ""}</div><span><b>${esc(ranked[0].title)}</b><small>${esc(ranked[0].artist)}</small></span><em>${t("seeAll")}</em>`;
-            guessEl.onclick = () => { freeze(pic); msg.innerHTML = t("isThis"); out.innerHTML = ""; options(ranked, ev, f, out, false, pic); }; }
-          if (nat) lu({ status: t("liveKeep") });
-          return;
-        }
-        if (!ranked.length) { msg.innerHTML = res.err && res.err.message === "busy" ? t("busy") : t(ev.empty ? "readNo" : "noRes"); out.innerHTML = ""; if (!ev.empty) fix(ev, f, pic); fallback(ev.big.map((b) => b.text).join(" "), pic); return; }
-        msg.innerHTML = t("isThis"); out.innerHTML = ""; options(ranked, ev, f, out, false, pic);
-      };
-      const askAI = async (pic) => {
-        if (!full()) return upsell(t("aiPro"));
-        out.innerHTML = `<div class="lookw mono"><span></span>${t("aiWork")}</div>`; msg.innerHTML = t("aiWork");
-        let j = null; try { j = await aiName(pic); } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("aiNo"); out.innerHTML = ""; fallback("", null); return; }
-        if (!j) { msg.innerHTML = t("aiNo"); out.innerHTML = ""; fallback("", null); return; }
-        const lines = [{ text: j.artist || "", h: 0.2, conf: 1 }, { text: j.title || "", h: 0.19, conf: 1 }, { text: j.catno || "", h: 0.04, conf: 1 }, { text: j.label || "", h: 0.03, conf: 1 }].filter((l) => l.text);
-        const codes = j.barcode && V.gs1(V.canon(j.barcode)) ? [V.canon(j.barcode)] : [];
-        look(RD.evidence(lines, codes), V.ofFrame(pic, { x: 0, y: 0, s: pic.width }, { quad: false }), pic, true);
-      };
-      // a barcode
+      const nothing = (why, q) => { buzz("warn"); sheet(`<p class="skick">${t("notFoundH")}</p><p class="snote">${t(why)}</p><form class="fix"><input value="${esc(q || "")}" placeholder="${t("crate.ph")}" autocapitalize="none" spellcheck="false"><button class="btn gold">${t("search")}</button></form>${foot()}`);
+        $(".fix", out).onsubmit = async (e) => { e.preventDefault(); const nq = $(".fix input", out).value.trim(); if (!nq) return; const n = ++run; sheet(wait(t("chipLook")));
+          const list = await textOnline(nq, false).catch(() => []); if (!alive(n)) return; list.length ? answer(list, false, RD.evidence([], []), null, nq) : nothing("noRes", nq); };
+        bindFoot(q); };
+      const wait = (txt) => `<div class="lookw"><span></span>${txt}</div>`;
+
       const onCode = async (code) => {
-        const mine = st.records.find((r) => recCode(r) === code); if (mine && resting(mine.id)) { clearTimeout(camLoop); camLoop = setTimeout(tick, 300); return; } freeze(); if (mine) return found(mine, "code");
-        cam.classList.add("got"); buzz("tick"); msg.innerHTML = t("gotCode", code); chip("code", code);
-        if (!canAddRecord()) { resume(); return; }
-        try {
-          const ev = RD.evidence([], [code]), res = await identify(ev, frame), list = res.ranked;
-          if (!$(".cam", document)) return;
-          if (list.length && (res.verdict.sure || list.length === 1)) return sureCard(list[0], ev, frame, list.slice(1));
-          if (list.length) { msg.innerHTML = t("isThis"); out.innerHTML = ""; options(list, ev, frame); return; }
-          msg.innerHTML = t("noCode", code); fallback(code, null);
-        } catch (e) { msg.innerHTML = e.message === "busy" ? t("busy") : t("noRes"); fallback(code, null); }
+        const mine = st.records.find((r) => recCode(r) === code); if (mine && resting(mine.id)) return false;
+        freeze(); if (mine) { found(mine); return true; }
+        if (!canAddRecord()) return true;
+        const n = ++run; buzz("tick"); sheet(wait(`${t("byCode")} ${esc(code)}`));
+        const ev = RD.evidence([], [code]); let res = null, err = null; try { res = await identify(ev, null); } catch (e) { err = e; }
+        if (!alive(n)) return true;
+        if (res && res.ranked.length) answer(res.ranked, res.verdict.sure || res.ranked.length === 1, ev, null); else nothing(err && err.message === "busy" ? "busy" : "noCode", "");
+        return true;
       };
-      /** the phone reads the frame: barcodes go straight through, words and catalogue numbers are searched once they hold still */
-      const nativeRead = async (force) => {
-        if (reading || !camStream || !v.videoWidth) return; reading = true; lastRead = performance.now();
-        const g = geo(), q = frame && frame.quad, pic = force && q ? V.flatten(v, q.corners, 1100) : grab(v, g.box, force ? 1400 : 1000);
-        let r = null; try { r = await PV().analyze({ image: b64(pic, force ? 0.9 : 0.8), text: true, codes: true }); } catch {}
-        reading = false; if (!r || !camStream || (paused && !force)) return;
-        const codes = [...new Set((r.codes || []).map(goodCode).filter(Boolean))];
-        if (codes.length && !force) return onCode(codes[0]);
-        const ev = RD.evidence(r.lines || [], codes); chipsFrom(ev);
-        const f = frame && frame.length ? frame : V.ofFrame(v, g.box);
-        if (force) return look(ev, f, pic, true);
-        const tk = toks(ev);
-        if (ev.empty || looking || tried.some((x) => alike(x, tk) >= 0.8)) return;
-        if (alike(tk, lastToks) >= 0.6) seen++; else { lastToks = tk; seen = 0; }
-        const strong = ev.cats.length || ev.big.some((b) => RD.words(b.text).length >= 2) || ev.big.length >= 2;
-        if (strong && seen >= 1) look(ev, f, pic, false);
+
+      /** one photo: your own covers, the phone's reading and the server's look at the picture, whichever names it first */
+      const readPhoto = async (pic, f) => {
+        const n = ++run; freeze(pic); sheet(wait(t("reading")));
+        const lib = library().filter((e) => !reject.has(e.id));
+        if (lib.length && f && f.length) { const [a, b] = V.rank(f, lib, 2), r = a && st.records.find((x) => x.id === a.id); if (r && a.score >= 0.66 && a.score - (b ? b.score : 0.3) >= 0.08) return found(r, f[0]); }
+        if (!canAddRecord()) return;
+        const srv = await server(), aiP = srv.ai ? aiName(pic).catch((e) => ({ err: e.message })) : Promise.resolve(null);
+        let ev = null, res = null, busy = false;
+        const look = async (e2) => { try { return await identify(e2, f); } catch (e) { busy = busy || e.message === "busy"; return { ranked: [], verdict: { sure: false } }; } };
+        if (PV()) {
+          const r = await PV().analyze({ image: b64(pic, 0.9), text: true, codes: true }).catch(() => null); if (!alive(n)) return;
+          const codes = r ? [...new Set((r.codes || []).map(goodCode).filter(Boolean))] : []; if (codes.length) return void onCode(codes[0]);
+          ev = RD.evidence((r && r.lines) || [], []);
+        } else if (det) { const c = await det.detect(pic).then((l) => l.map(goodCode).find(Boolean), () => null); if (!alive(n)) return; if (c) return void onCode(c); }
+        if (ev && !ev.empty) { res = await look(ev); if (!alive(n)) return; if (res.verdict.sure) return answer(res.ranked, true, ev, f); }
+        const j = await aiP; if (!alive(n)) return;
+        let ev2 = null, name = "";
+        if (j && !j.err && (j.title || j.artist || j.catno)) {
+          name = [j.artist, j.title].filter(Boolean).join(" ");
+          const own = ev && ev.cats.length ? ev.cats : null; // a number read by the phone beats one the model saw
+          ev2 = RD.evidence([{ text: j.artist, h: 0.2, conf: 1 }, { text: j.title, h: 0.19, conf: 1 }, { text: own ? "" : j.catno, h: 0.04, conf: 1 }].filter((l) => l.text), []);
+          if (own) ev2.cats = own;
+          sheet(wait(esc(name || j.catno)));
+          const r2 = await look(ev2); if (!alive(n)) return;
+          const m2 = new Map(); [...r2.ranked, ...(res ? res.ranked : [])].forEach((c) => { const k = c.src + c.id; if (!m2.has(k)) m2.set(k, c); });
+          const list = [...m2.values()].sort((a, b) => b._s - a._s); if (list.length) return answer(list, r2.verdict.sure && list[0] === r2.ranked[0], ev2, f, name);
+          // named, but in no archive we can reach: it still goes into the crate
+          if (j.title && j.confidence >= 0.6) return answer([{ src: "ph", id: uid(), title: j.title, artist: j.artist, year: j.year, label: j.label, catno: j.catno, fmt: "", cover: small(pic) }], false, ev2, f, name);
+        } else if (!PV()) {
+          sheet(wait(t("readingSlow"))); let lines = []; try { lines = await within(webRead(pic), 25000, []); } catch {} if (!alive(n)) return;
+          ev = RD.evidence(lines, []); if (!ev.empty) { res = await look(ev); if (!alive(n)) return; }
+        }
+        const q = name || (ev ? ev.big.map((b) => b.text).join(" ") : "");
+        if (res && res.ranked.length && res.ranked[0]._s >= 30) return answer(res.ranked, res.verdict.sure, ev, f, q);
+        nothing(busy || (j && j.err === "busy") ? "busy" : navigator.onLine ? "readNo" : "offline", q);
       };
-      // the live loop: your own covers every frame, the phone's reading a few times a second
+      const small = (pic) => { const c = document.createElement("canvas"); c.width = c.height = 240; const s = Math.min(pic.width, pic.height); c.getContext("2d").drawImage(pic, (pic.width - s) / 2, (pic.height - s) / 2, s, s, 0, 0, 240, 240); return c.toDataURL("image/jpeg", 0.7); };
+
+      // while you aim: barcodes and the covers you already own are recognised by themselves
       const tick = async () => {
         if (!camStream || paused) return; const t0 = performance.now();
         if (v.readyState >= 2 && v.videoWidth) {
-          if (det) { try { const c = (await det.detect(v)).map(goodCode).find(Boolean); if (c) { if (c === lastCode && t0 - lastCodeAt < 1600) return onCode(c); lastCode = c; lastCodeAt = t0; } } catch {} }
+          if (det && !PV()) { try { const c = (await det.detect(v)).map(goodCode).find(Boolean); if (c && !paused) { if (c === lastCode && t0 - lastCodeAt < 1600) { if (await onCode(c)) return; } lastCode = c; lastCodeAt = t0; } } catch {} }
+          if (PV() && !reading && t0 - lastRead > 600) { reading = true; lastRead = t0; const n = run;
+            PV().analyze({ image: b64(grab(v, box(), 1000), 0.75), text: false, codes: true }).then((r) => { reading = false; if (paused || n !== run) return; const c = (r.codes || []).map(goodCode).find(Boolean); if (c) onCode(c); }, () => { reading = false; }); }
           if (paused || !camStream) return;
-          const g = geo(); frame = V.ofFrame(v, g.box); drawQuad(frame.quad, g);
           const lib = library().filter((e) => !reject.has(e.id) && !resting(e.id));
           if (lib.length) {
+            frame = V.ofFrame(v, box());
             const [a, b] = V.rank(frame, lib, 2), s1 = a ? a.score : 0, gap = s1 - (b ? b.score : 0.3), r = a && st.records.find((x) => x.id === a.id);
-            votes.push(r && s1 >= 0.5 ? a.id : null); if (votes.length > 4) votes.shift(); const same = votes.filter((x) => x && x === (a && a.id)).length;
-            if (r && s1 >= 0.5) { guessEl.hidden = false; guessEl.classList.remove("net"); guessEl.innerHTML = `${coverHtml(r, "gcov")}<span><b>${esc(r.title)}</b><small>${esc(r.artist)}</small></span><em>${Math.round(s1 * 100)}%</em>`; guessEl.onclick = () => found(r, "cover", frame[0]); }
-            else if (!shown) guessEl.hidden = true;
-            const sure = frame.quad ? (s1 >= 0.72 && gap >= 0.1) || (s1 >= 0.6 && gap >= 0.06 && same >= 2) || (s1 >= 0.55 && gap >= 0.05 && same >= 3) : s1 >= 0.7 && gap >= 0.1 && same >= 2;
-            if (r && sure) return found(r, "cover", frame[0]);
+            votes.push(r && s1 >= 0.55 ? a.id : null); if (votes.length > 4) votes.shift(); const same = votes.filter((x) => x && x === (a && a.id)).length;
+            if (r && same >= 2 && (frame.quad ? s1 >= 0.6 && gap >= 0.08 : s1 >= 0.7 && gap >= 0.1)) return found(r, frame[0]);
           }
-          if (PV() && t0 - lastRead > 650) nativeRead(false);
         }
-        camLoop = setTimeout(tick, Math.max(30, 120 - (performance.now() - t0)));
+        camLoop = setTimeout(tick, Math.max(40, 140 - (performance.now() - t0)));
       };
       const startCam = async () => {
         try {
-          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-          v.srcObject = camStream; await v.play(); msg.textContent = "";
-        } catch { msg.innerHTML = t("camNo"); $("#shot", m).disabled = true; return false; }
+          const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+          if (!m.contains(cam)) { s.getTracks().forEach((x) => x.stop()); return false; }
+          camStream = s; v.srcObject = s; await v.play();
+        } catch { if (m.contains(cam)) { cam.classList.add("off"); msg.innerHTML = t("camNo"); } return false; }
         const track = camStream.getVideoTracks()[0], caps = (track.getCapabilities && track.getCapabilities()) || {};
         if ((caps.focusMode || []).includes("continuous")) track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
         if (caps.torch) { const tb = $("#torch", m); tb.hidden = false; let on = false; tb.onclick = () => { on = !on; tb.classList.toggle("on", on); track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {}); }; }
         return true;
       };
-      const natB = $("#natCode", m);
-      if (natB) natB.onclick = async () => {
-        freeze(); stopCam(); out.innerHTML = "";
-        let code = null; try { code = await nativeCode(); } catch {}
-        if (!$(".cam", document)) return; // the scan window was closed meanwhile
-        if (!(await startCam())) return;
-        if (code) return onCode(code);
-        resume();
+      shot.onclick = () => {
+        if (!camStream || !v.videoWidth || paused) return; buzz("soft"); undo.hidden = true;
+        const b = box(), f = V.ofFrame(v, b); readPhoto(f.quad ? V.flatten(v, f.quad.corners, 1100) : grab(v, b, 1200), f);
       };
-      // --- iPhone: Apple's Live Text camera. The phone reads all the time; this page weighs it against the archives and shows the answer
-      let liveSubs = [], liveUp = false;
-      function lu(d) { if (liveUp && PV()) PV().liveUpdate(d).catch(() => {}); }
-      function liveHalt() { if (!liveUp) return; liveUp = false; PV().liveStop({ animated: true }).catch(() => {}); }
-      async function liveGo() {
-        paused = false; scanEl.classList.remove("done"); votes = []; lastSig = ""; seen = 0; shown = null; shownEv = null; lastToks = null; looking = ""; lastCode = "";
-        cam.classList.remove("got", "hold", "busy", "pic"); cam.style.backgroundImage = ""; guessEl.hidden = true; clearChips(); msg.innerHTML = addedHere ? t("addedN", addedHere) : t("liveOn");
-        if (!liveSubs.length) {
-          liveSubs = await Promise.all([PV().addListener("liveRead", onLive), PV().addListener("liveAction", onLiveAct)]);
-          liveOff = () => { liveUp = false; liveSubs.forEach((h) => h.remove()); liveSubs = []; PV().liveStop({ animated: true }).catch(() => {}); };
-        }
-        try {
-          await PV().liveStart({ lang: st.lang, hint: addedHere ? t("addedN", addedHere) : "", known: library().length });
-          liveUp = true; if (addedHere) lu({ count: addedHere }); return true;
-        } catch (e) {
-          // no Live Text on this phone (or the camera was refused): the page camera, as before
-          liveSubs.forEach((h) => h.remove()); liveSubs = []; liveOff = null; liveUp = false;
-          if (/denied/.test(String(e && e.message))) { msg.innerHTML = t("camNo"); return false; }
-          st.webCam = 1; save(); nat = false; scanEl.classList.remove("nat"); $("#shotL", m).textContent = t("shotN"); $(".lede", m).textContent = t("scanHintN");
-          if (await startCam()) tick(); return false;
-        }
-      }
-      const onLive = (r) => {
-        if (paused || !liveUp || !$(".cam", document)) return;
-        const codes = [...new Set((r.codes || []).map(goodCode).filter(Boolean))], now = performance.now();
-        if (codes.length) { const c = codes[0]; if (c === lastCode && now - lastCodeAt < 3000) return; lastCode = c; lastCodeAt = now; lu({ code: c, status: t("gotCodeP"), good: true }); return onCode(c); }
-        const ev = RD.evidence(r.lines || [], []);
-        lu({ cat: ev.cats[0] ? ev.cats[0].text : "", words: ev.big.slice(0, 2).map((b) => b.text).join(" / ") });
-        const tk = toks(ev);
-        if (ev.empty || looking || tried.some((x) => alike(x, tk) >= 0.8)) return;
-        if (alike(tk, lastToks) >= 0.6) seen++; else { lastToks = tk; seen = 0; }
-        const strong = ev.cats.length || ev.big.some((b) => RD.words(b.text).length >= 2) || ev.big.length >= 2;
-        // the same words for ~0.6 s: worth a search (a catalogue number is enough sooner)
-        if (strong && seen >= (ev.cats.length ? 1 : 2)) { lu({ busy: true, status: t("chipLook") }); look(ev, null, null, false); }
+      $("#sFile", m).onchange = async (e) => {
+        const file = e.target.files[0]; e.target.value = ""; if (!file) return; const url = URL.createObjectURL(file);
+        try { const big = await imgCanvas(url), k = Math.min(1, 1400 / Math.max(big.width, big.height)), c = document.createElement("canvas"); c.width = Math.round(big.width * k); c.height = Math.round(big.height * k); c.getContext("2d").drawImage(big, 0, 0, c.width, c.height);
+          const s = Math.min(c.width, c.height); readPhoto(c, V.ofFrame(c, { x: (c.width - s) / 2, y: (c.height - s) / 2, s }, { dense: true })); } catch { nothing("readNo", ""); } finally { URL.revokeObjectURL(url); }
       };
-      const liveShoot = async () => {
-        if (!canAddRecord()) return;
-        lu({ busy: true, status: t("reading") });
-        let r = null; try { r = await PV().liveShoot({}); } catch {}
-        if (!r || !r.image) { lu({ busy: false, status: t("liveKeep") }); return; }
-        const pic = await imgCanvas("data:image/jpeg;base64," + r.image).catch(() => null);
-        if (!pic) return;
-        const sq = Math.min(pic.width, pic.height), f = V.ofFrame(pic, { x: (pic.width - sq) / 2, y: (pic.height - sq) / 2, s: sq }, { dense: true });
-        // your own covers first: a record you already have, recognised by its artwork
-        const lib = library().filter((e) => !reject.has(e.id));
-        if (lib.length) { const [a, b] = V.rank(f, lib, 2), rr = a && st.records.find((x) => x.id === a.id); if (rr && a.score >= 0.66 && a.score - (b ? b.score : 0.3) >= 0.08) { freeze(pic); return found(rr, "cover", f[0]); } }
-        const codes = [...new Set((r.codes || []).map(goodCode).filter(Boolean))];
-        if (codes.length) return onCode(codes[0]);
-        const ev = RD.evidence(r.lines || [], []); chipsFrom(ev);
-        look(ev, f, pic, true);
-      };
-      const onLiveAct = (a) => {
-        const k = a && a.a;
-        if (k === "close") { stopCam(); closeModal(); }
-        else if (k === "type") $("#typeIt", m).click();
-        else if (k === "hand") $("#handIt", m).click();
-        else if (k === "shoot") liveShoot();
-        else if (k === "guess" && shown) { const ev = shownEv || RD.evidence([], []), list = shown; freeze(); msg.innerHTML = t("isThis"); out.innerHTML = ""; options(list, ev, null, out, false, null); }
-        else if (k === "error") { liveHalt(); paused = true; msg.innerHTML = t("liveErr"); fallback("", null); }
-      };
-      if (nat) await liveGo();
-      else { if (!(await startCam())) return; tick(); }
-      if (!PV()) detector().then((d) => { det = d; }).catch(() => {}).finally(() => { if (navigator.onLine) setTimeout(() => camStream && ocrWorker().catch(() => {}), 2500); });
-      // the shutter: read this exact frame as carefully as possible, and always come back with an answer
-      $("#shot", m).onclick = async () => {
-        if (nat) return liveGo();
-        if (!camStream || !v.videoWidth) return;
-        if (!canAddRecord()) return;
-        const g = geo(), f = frame && frame.length ? frame : V.ofFrame(v, g.box), q = f.quad;
-        if (PV()) { paused = true; clearTimeout(camLoop); guessEl.hidden = true; msg.innerHTML = t("reading"); reading = false; return nativeRead(true); }
-        const pic = q ? V.flatten(v, q.corners, 1000) : grab(v, g.box, 1000);
-        freeze(pic); msg.innerHTML = t("reading"); out.innerHTML = `<div class="lookw mono"><span></span>${t("reading")}</div>`;
-        ocrLog = (l) => l.status === "recognizing text" && (msg.innerHTML = t("readPct", Math.round(l.progress * 100)));
-        let lines = []; try { lines = await webRead(pic); } catch {}
-        const ev = RD.evidence(lines, []); chipsFrom(ev); look(ev, f, pic, true);
-      };
+      server(); learnCovers();
+      camOk = await startCam(); if (!m.contains(cam)) return; if (camOk && !paused) resume();
+      if (!PV()) detector().then((d) => { det = d; }).catch(() => {});
     });
+    $("#modal").classList.add("full");
   }
   $("#scanBtn").onclick = scanModal;
   // ------------------------------------------------------------ Discogs: link a collection, import it, fill tracklists in the background
@@ -815,9 +680,14 @@
   function discogsFetch(url) {
     const target = new URL(url);
     if (target.origin !== DG || target.username || target.password) throw new Error("net");
-    const headers = { Accept: "application/vnd.discogs.v2.discogs+json" };
-    if (sessionToken) headers.Authorization = "Discogs token=" + sessionToken;
-    return fetch(target.href, { headers, credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" });
+    const direct = () => { const headers = { Accept: "application/vnd.discogs.v2.discogs+json" }; if (sessionToken) headers.Authorization = "Discogs token=" + sessionToken;
+      return fetch(target.href, { headers, credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" }); };
+    if (sessionToken) return direct();
+    const p = target.pathname, col = p.match(/^\/users\/([^/]+)\/collection\//), rel = p.match(/^\/releases\/(\d+)$/);
+    const via = p === "/database/search" ? "/s" + target.search : rel ? "/r/" + rel[1] : col ? `/c/${col[1]}?page=${target.searchParams.get("page") || 1}` : "";
+    if (!via) return direct();
+    // releases and public collections are also open to everyone, straight from Discogs
+    return fetch(API + via).then((r) => { if (r.status === 503) { srv.discogs = false; if (rel || col) return direct(); } return r; }, (e) => { if (rel || col) return direct(); throw e; });
   }
   async function dgGet(url) {
     for (let i = 0; i < 4; i++) {
@@ -1024,7 +894,7 @@
   /** one sticker as SVG (units: mm). ink/paper/hot in colour; black and white for thermal printers */
   function stickerSvg(r, fmtId, o = {}) {
     const F = STK[fmtId], d = stickerData(r), bw = o.bw, mark = o.mark !== false, showT = o.tracks !== false;
-    const INK = "#0b0b0d", PAP = "#ffffff", HOT = bw ? "#0b0b0d" : "#ff4d1a", CY = bw ? "#0b0b0d" : "#1ae0ff";
+    const INK = "#0b0b0d", PAP = "#ffffff", HOT = bw ? "#0b0b0d" : "#9c4a30", CY = bw ? "#0b0b0d" : "#dde1dd";
     const W = F.w, H = F.h, head = "font-family:Archivo,'Arial Narrow',sans-serif;font-weight:900;font-stretch:62%", mono = "font-family:'Space Mono',ui-monospace,monospace;font-weight:700";
     const jp = "font-family:'Noto Sans JP',sans-serif;font-weight:700";
     // a line of text that never spills: squeezed to its box when it would
@@ -1242,8 +1112,8 @@
     const real = r.tracks.map((x, i) => `${px(i)},${py(x.energy || 5)}`).join(" ");
     const C = 2 * Math.PI * 64, q = (s) => s >= 80 ? "" : s >= 60 ? "mid" : "low";
     $("#setOut").innerHTML = `<div class="setHead">
-      <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" style="stroke:var(--soft)" stroke-width="14"/><circle cx="75" cy="75" r="64" fill="none" stroke="#ff4d1a" stroke-width="14" stroke-linecap="butt" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - r.score / 100)}" style="transition:stroke-dashoffset 1s"/></svg><b>${r.score}<small>${t("score")}</small></b></div>
-      <div><svg class="curve" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><polyline points="${target}" fill="none" style="stroke:var(--dim)" stroke-width="2" stroke-dasharray="3 5"/><polyline points="${real}" fill="none" stroke="#ff4d1a" stroke-width="3"/>${r.tracks.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.energy || 5)}" r="5" style="fill:var(--ink)"/>`).join("")}</svg>
+      <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" style="stroke:var(--soft)" stroke-width="14"/><circle cx="75" cy="75" r="64" fill="none"  stroke-width="14" stroke-linecap="butt" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - r.score / 100)}" style="stroke:var(--hot);transition:stroke-dashoffset 1s"/></svg><b>${r.score}<small>${t("score")}</small></b></div>
+      <div><svg class="curve" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><polyline points="${target}" fill="none" style="stroke:var(--dim)" stroke-width="2" stroke-dasharray="3 5"/><polyline points="${real}" fill="none" style="stroke:var(--hot)" stroke-width="3"/>${r.tracks.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.energy || 5)}" r="5" style="fill:var(--ink)"/>`).join("")}</svg>
         <div class="subs"><span>${t("flow")} <b>${r.flow}</b></span><span>${t("fit")} <b>${r.fit}</b></span><span>${t("venues")[r.venue]}${r.mood ? " · " + t("moods")[r.mood] : ""}</span><span>${n} ${st.lang === "es" ? "discos" : "records"}</span></div></div></div>
       ${r.tracks.some((x) => x.est) ? `<p class="lede tip">${t("estNote", r.tracks.filter((x) => x.est).length)}</p>` : ""}<div class="set">${r.tracks.map((x, i) => `${i ? `<div class="mix"><span class="q ${q(x.trans)}">${t("mixQ")} ${x.trans}</span><span>${t("pitchTo")} ${x.est || r.tracks[i - 1].est ? "~" : ""}${x.pitch > 0 ? "+" : ""}${x.pitch}%</span></div>` : ""}
         <div class="slot" data-slot="${i}"><span class="n">${i + 1}</span>${x.cover ? `<img src="${esc(x.cover)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">` : `<div class="ph"></div>`}
@@ -1322,12 +1192,12 @@
     const cx = 260, cy = 260, seg = (n, r0, r1, letter) => {
       const a0 = ((n - 1) * 30 - 105) * Math.PI / 180, a1 = a0 + 30 * Math.PI / 180, p = (r, a) => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
       const k = n + letter, sc = S.keyScore(wheelSel, k), am = (a0 + a1) / 2, tr = (r0 + r1) / 2;
-      const col = k === wheelSel ? "var(--hot)" : sc >= 90 ? (letter === "A" ? "var(--ink)" : "var(--cy)") : sc >= 70 ? (letter === "A" ? "var(--dim)" : "rgba(26,224,255,.45)") : "var(--wheel0)";
+      const col = k === wheelSel ? "var(--hot)" : sc >= 90 ? (letter === "A" ? "var(--ink)" : "var(--cy)") : sc >= 70 ? (letter === "A" ? "var(--dim)" : "var(--soft)") : "var(--wheel0)";
       return `<path data-k="${k}" d="M${p(r0, a0)} A${r0},${r0} 0 0 1 ${p(r0, a1)} L${p(r1, a1)} A${r1},${r1} 0 0 0 ${p(r1, a0)} Z" style="fill:${col};stroke:var(--paper)" stroke-width="3"/>
         <text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) - 4}" text-anchor="middle"${k === wheelSel || (sc >= 90 && letter === "A") ? ' style="fill:var(--paper)"' : ""}>${k}</text><text x="${cx + tr * Math.cos(am)}" y="${cy + tr * Math.sin(am) + 11}" text-anchor="middle" style="font-size:9px;opacity:.75${k === wheelSel || (sc >= 90 && letter === "A") ? ";fill:var(--paper)" : ""}">${S.keyName(k)}</text>`;
     };
     let s = `<svg viewBox="0 0 520 520">`; for (let n = 1; n <= 12; n++) s += seg(n, 170, 250, "B") + seg(n, 90, 168, "A");
-    s += `<circle cx="${cx}" cy="${cy}" r="86" style="fill:var(--ink)"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font:900 46px 'Archivo';font-stretch:62%;fill:var(--paper)">${wheelSel}</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" style="font-size:11px;fill:#1ae0ff;letter-spacing:.1em">${S.keyName(wheelSel)}</text></svg>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="86" style="fill:var(--ink)"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font:900 46px 'Archivo';font-stretch:62%;fill:var(--paper)">${wheelSel}</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" style="font-size:11px;fill:var(--cy);letter-spacing:.1em">${S.keyName(wheelSel)}</text></svg>`;
     $("#wheel").innerHTML = s; $$("#wheel path").forEach((p) => p.onclick = () => { wheelSel = p.dataset.k; drawWheel(); });
   }
 

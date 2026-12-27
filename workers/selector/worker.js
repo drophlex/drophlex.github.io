@@ -4,7 +4,7 @@
    GET  /c/user?page=1           a public collection, 100 at a time
    POST /ai {image}              name the record in a photo (Workers AI, free daily quota)
    GET  /                        what is switched on
-   Secret: DISCOGS_AUTH ("key=…, secret=…" or "token=…"). Binding: AI. */
+   Secret: DISCOGS_AUTH (a personal token, or "key=…, secret=…"). Binding: AI. */
 const ORIGINS = ["https://polarissoundlab.com", "https://www.polarissoundlab.com", "https://drophlex.github.io", "capacitor://localhost", "https://localhost"];
 const DG = "https://api.discogs.com", UA = "PolarisSelector/3.8 +https://polarissoundlab.com/selector";
 const MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-3-12b-it"];
@@ -35,7 +35,7 @@ export default {
     if (u.pathname === "/ai" && req.method === "POST") {
       if (!env.AI) return json({ error: "off" }, 503);
       if (!origin) return json({ error: "origin" }, 403);
-      if (tooMany(ip, "a", 12, 60e3) || tooMany(ip, "A", 90, 864e5)) return json({ error: "busy" }, 429);
+      if (tooMany(ip, "a", 20, 60e3) || tooMany(ip, "A", 90, 864e5)) return json({ error: "busy" }, 429);
       let b; try { b = await req.json(); } catch { return json({ error: "body" }, 400); }
       const image = typeof b.image === "string" ? b.image : "";
       if (image.length < 500 || image.length > 1.5e6 || !/^[A-Za-z0-9+/]+=*$/.test(image)) return json({ error: "image" }, 400);
@@ -71,7 +71,7 @@ export default {
     const key = new Request("https://selector.cache" + path), cache = caches.default;
     if (ttl) { const c = await cache.match(key); if (c) return json(await c.text(), 200, { "X-Cache": "hit" }); }
     if (tooMany(ip, "d", 45, 60e3)) return json({ error: "busy" }, 429, { "Retry-After": "20" });
-    const r = await fetch(DG + path, { headers: { "User-Agent": UA, Authorization: "Discogs " + env.DISCOGS_AUTH.trim().replace(/^Discogs\s+/i, ""), Accept: "application/vnd.discogs.v2.discogs+json" } }).catch(() => null);
+    const r = await fetch(DG + path, { headers: { "User-Agent": UA, Authorization: "Discogs " + env.DISCOGS_AUTH.trim().replace(/^(?=[^=]+$)/, "token="), Accept: "application/vnd.discogs.v2.discogs+json" } }).catch(() => null);
     if (!r) return json({ error: "net" }, 502);
     if (r.status === 429) return json({ error: "busy" }, 429, { "Retry-After": "20" });
     if (r.status === 404) return json({ error: "none" }, 404);
