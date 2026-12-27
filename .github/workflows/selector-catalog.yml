@@ -1,0 +1,37 @@
+name: Selector · vinyl catalogue
+on:
+  workflow_dispatch:
+    inputs:
+      limit_gb: { description: "read only the first N GB of the dump (0 = all)", default: "0" }
+  schedule: [{ cron: "23 9 6 * *" }]
+  push:
+    branches: [main]
+    paths: [".github/workflows/selector-catalog.yml", "workers/selector/catalog/**"]
+permissions: { contents: write }
+concurrency: selector-catalog
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the newest dump (CC0, published monthly by Discogs)
+        run: |
+          for b in 0 1 2 3; do ym=$(date -u -d "$(date -u +%Y-%m-01) -$b month" +%Y%m); f="data/${ym:0:4}/discogs_${ym}01_releases.xml.gz"
+            for u in "https://discogs-data-dumps.s3-us-west-2.amazonaws.com/$f" "https://data.discogs.com/?download=$(echo $f | sed 's#/#%2F#g')"; do
+              c=$(curl -sL -r 0-1 -o /tmp/h -w '%{http_code}' "$u" || true); echo "$c $u"
+              if [ "$c" = 206 ] || [ "$c" = 200 ]; then if [ "$(head -c2 /tmp/h | xxd -p)" = 1f8b ]; then echo "URL=$u" >> $GITHUB_ENV; echo "YM=$ym" >> $GITHUB_ENV; exit 0; fi; fi
+            done; done; exit 1
+      - name: Read it
+        run: |
+          set -o pipefail; df -h / | tail -1; nproc; L=${{ inputs.limit_gb || '0' }}
+          if [ "$L" != 0 ]; then set +o pipefail; curl -sSL "$URL" | head -c ${L}G | (gzip -dc 2>/dev/null || true) | time python3 workers/selector/catalog/build.py parse /tmp/cat
+          else curl -sSL --retry 5 "$URL" -o /tmp/r.gz; ls -la /tmp/r.gz; time (gzip -dc /tmp/r.gz | python3 workers/selector/catalog/build.py parse /tmp/cat); rm /tmp/r.gz; fi
+          du -sh /tmp/cat
+      - name: Pack it
+        run: time python3 workers/selector/catalog/build.py pack /tmp/cat /tmp/catalog.bin && ls -la /tmp/catalog.bin
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view selector-catalog >/dev/null 2>&1 || gh release create selector-catalog --title "Selector vinyl catalogue" --notes "Built from the Discogs monthly data dump (CC0)." --latest=false
+          gh release upload selector-catalog /tmp/catalog.bin --clobber
