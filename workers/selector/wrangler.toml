@@ -1,0 +1,13 @@
+name = "selector"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+keep_vars = true
+routes = [{ pattern = "selector.polarissoundlab.com", custom_domain = true }]
+
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true
