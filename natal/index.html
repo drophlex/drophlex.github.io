@@ -252,6 +252,24 @@ h1{font-size:60px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 #paygo{position:sticky;bottom:12px;z-index:2;box-shadow:0 0 0 12px var(--graph)}
 .buyg{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:start}#bv{width:100%;aspect-ratio:9/16;height:auto;display:block;border:1px solid var(--line)}.bn{display:grid;gap:8px}.bn label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}.bn input{width:100%;height:46px}.gets{list-style:none;margin:14px 0 0;padding:0}.gets li{padding:9px 0 9px 18px;border-top:1px solid var(--line);position:relative;font-size:16px;line-height:1.35}.gets li::before{content:"";position:absolute;left:0;top:16px;width:8px;height:8px;background:var(--acid)}.buyg .big{margin-top:0;font-size:18px}.payb{position:sticky;bottom:0;background:var(--graph);padding:4px 0 10px;z-index:2}.payb .primary{margin-top:12px}.payb .hint{margin:8px 0 0}@media(min-width:620px){.buyg{grid-template-columns:210px minmax(0,1fr)}}
+.pro .reel,.pro .pn{display:none}
+.easy{--bar:0px}.easy .player,.easy .stage,.easy .exports,.easy #invite,.easy #look,.easy #studio,.easy #legend,.easy #offer,.easy .sound,.easy #dirty,.easy #birth>summary,.easy #duohint,.easy .geo:not([open]),.easy .readout,.easy #birth .seg,.easy .code{display:none}
+.easy #form{border-top:0}.easy form>details{border-top:0}.easy #form,.easy .rfree,.easy .rmine,.easy #rside h2,.easy #rside #rt{display:none}
+.easy.form #form{display:grid;max-width:560px}.easy.form .intro,.easy.form .reel{display:none}
+.easy.ready:not(.form) .intro{display:none}.easy.ready:not(.form) #rside h2,.easy.ready:not(.form) #rside #rt{display:block}
+.easy.ready:not(.form):not(.mineok) .rfree,.easy.mineok:not(.form) .rmine{display:block}
+.easy #generate{text-align:center;margin-top:8px}.easy .stepb{margin-top:18px;background:var(--acid);color:var(--ink);border-color:var(--acid);height:60px;font-size:18px}.easy #back{background:none;color:var(--white);border-color:var(--line);height:48px;font-size:16px;margin-top:18px;margin-bottom:4px}
+.easy .person h3{font-size:26px;font-weight:900;letter-spacing:-.02em}.easy .pn label{display:block;margin:14px 0 6px;color:var(--soft)}.easy .pn input{height:56px;font-size:20px;font-weight:700}
+.easy.isgift .stage{display:block}.easy.isgift .player{display:grid}.easy.isgift{--bar:80px}.easy.isgift .reel{display:none}
+.reel{margin:0;min-width:0}.rv{position:relative;width:min(100%,46vh);width:min(100%,46svh);min-width:min(100%,250px);margin:0 auto}.easy.ready .rv{width:min(100%,52svh)}#rc{width:100%;aspect-ratio:9/16;height:auto;display:block;border:1px solid var(--line)}
+#rp{position:absolute;left:50%;bottom:21%;width:76px;height:76px;margin-left:-38px;border-radius:50%;background:var(--white);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 8px #090a0c99}#rp svg{width:32px;height:32px}#rp.on{width:52px;height:52px;margin-left:-26px;opacity:.75}#rp.on svg{width:22px;height:22px}#rb{position:absolute;left:12px;bottom:calc(19.4% + 10px);margin:0;background:var(--ink)}
+#rside{margin-top:18px;width:100%}.easy #saved:empty{display:none}.easy .rfree .links{justify-content:flex-start}.easy .links button{text-align:left}#rh{font-weight:300;font-size:clamp(30px,9vw,46px);line-height:1.08;letter-spacing:-.02em;overflow-wrap:anywhere}#rside #rt{margin-top:6px}#rside .primary{text-align:center;margin-top:18px}#mood{grid-template-columns:1fr 1fr}#mood label:nth-child(odd){border-left:0}#mood label:nth-child(n+3){border-top:1px solid var(--line)}#mood[inert]{opacity:.5}#moodl{font-size:15px;margin-top:24px}
+.mn{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:18px}.mn label{display:block;color:var(--soft);margin-bottom:6px}.phs{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}.phs .ghost{margin:0;grid-column:1/3}.phs .ghost:has(+.x){grid-column:1/2}.phs .x{grid-column:2/3;width:48px;padding:0}
+.easy #paygo{position:static;box-shadow:none}.easy #buy .bn:has(~.none),.easy #buy #other,.easy #buy #shear{display:none}
+#tostudio{display:inline-flex}footer #tostudio[hidden]{display:none}
+@media(min-width:760px){footer{grid-template-columns:1fr auto 1fr auto}}
+@media(min-width:1000px){.easy main{grid-template-columns:minmax(0,1fr) auto;max-width:1120px;margin:auto;align-items:center;min-height:calc(100vh - 80px)}.easy .rv{width:auto;height:min(760px,calc(100vh - 130px));min-width:0;aspect-ratio:9/16}.easy.ready .rv{width:auto}.easy.ready:not(.form) main{grid-template-columns:1fr;justify-items:center}.easy.ready .reel{display:grid;grid-template-columns:auto minmax(0,440px);gap:64px;align-items:center}.easy .reel figcaption{display:block;margin:0}.easy .phs,.easy #mood{width:100%}.easy.form main{grid-template-columns:minmax(0,620px);justify-content:center}.easy #generate{position:relative;bottom:auto;box-shadow:none}.easy.form #form{max-width:none}.easy h1{font-size:72px}.easy .lead{max-width:30ch;font-size:24px}.easy #start{max-width:420px}}
+@media(min-width:1000px){.easy .duo:not(.st2) #pb,.easy .duo:not(.st2) #generate,.easy .duo.st2 #pa,.easy .duo.st2 #next,.easy .duo:not(.st2) #back{display:none}.easy .duo .stepb{display:block}.easy .duo.st2 #next,.easy .duo:not(.st2) #back{display:none}}
 </style>
 </head>
 <body>
@@ -270,7 +288,7 @@ h1{font-size:60px}
 
 <header class="top">
  <span class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg>Polaris Sound Lab</span>
- <span class="code" aria-hidden="true">PSL—NS / 2.3</span>
+ <span class="code" aria-hidden="true">PSL—NS / 4.0</span>
  <span class="tools">
   <button type="button" id="lang" lang="en">EN</button>
   <button type="button" id="info" class="infobtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="guide"><svg aria-hidden="true"><use href="#i-info"/></svg><span data-en="What’s real?">¿Qué es real?</span></button>
@@ -282,10 +300,31 @@ h1{font-size:60px}
  <p class="tag">Natal Synth</p>
  <h1 id="ask">¿A qué suenas?</h1>
  <p class="lead" id="lead">Convierte el cielo del día que naciste en música.</p>
- <p class="sub" data-en="30 seconds free · No sign-up · Nothing to install">30 segundos gratis · Sin registro · Sin instalar nada</p>
+ <p class="sub" id="subl" data-en="30 seconds free · No sign-up · Nothing to install">30 segundos gratis · Sin registro · Sin instalar nada</p>
  <button type="button" class="primary" id="start"></button>
  <div class="links"><button type="button" id="sample"></button><button type="button" id="swap"></button></div>
 </div>
+
+<figure class="reel" id="reel">
+ <div class="rv"><canvas id="rc" width="540" height="960" role="img"></canvas><button type="button" id="rp"><svg aria-hidden="true"><use href="#i-play"/></svg></button><span class="chip" id="rb" data-en="Example">Ejemplo</span></div>
+ <figcaption id="rside">
+  <h2 id="rh"></h2><p id="rt" class="hint"></p>
+  <div class="rfree">
+   <button type="button" class="primary" id="rbuy"></button>
+   <p class="hint" data-en="One payment. You get the full video, the whole song and a link to give it away.">Un solo pago. Te llevas el video completo, la canción entera y un enlace para regalarla.</p>
+   <p class="lab" id="moodl" data-en="Want it with another mood?">¿La quieres con otro ánimo?</p>
+   <div class="seg" id="mood" role="radiogroup" aria-labelledby="moodl"></div>
+   <div class="links"><button type="button" id="redo" data-en="Change names or dates">Cambiar nombres o fechas</button><button type="button" id="rshort" data-en="Save a 15-second preview">Guardar un adelanto de 15 segundos</button></div>
+  </div>
+  <div class="rmine">
+   <div class="mn"><div><label for="ma" data-en="Name in the video">Nombre en el video</label><input id="ma" maxlength="24" autocomplete="off"></div><div id="mbw"><label for="mb" data-en="The other person">La otra persona</label><input id="mb" maxlength="24" autocomplete="off"></div></div>
+   <div class="phs" id="phs"></div><input type="file" id="phf" accept="image/*" hidden>
+   <button type="button" class="primary" id="rvid" data-en="Save the full video">Guardar el video completo</button>
+   <button type="button" class="ghost" id="rgift" data-en="Send it as a gift">Mandarla de regalo</button>
+   <div class="links"><button type="button" id="rshort2" data-en="30-second version for stories">Versión de 30 segundos para historias</button><button type="button" id="rwav" data-en="Song only (WAV)">Solo la canción (WAV)</button><button type="button" id="rnew" data-en="Make another one">Hacer otra</button></div>
+  </div>
+ </figcaption>
+</figure>
 
 <figure class="stage">
  <div id="platter"><canvas id="art" role="img"></canvas><div id="pins"></div></div>
@@ -388,7 +427,7 @@ h1{font-size:60px}
 
 <details id="faq" class="legend"><summary><b data-en="Questions">Preguntas</b><small data-en="Time, payment and recovery">Hora, pago y recuperación</small></summary><div id="faqs"></div></details>
 
-<footer><span data-en="Made by Polaris Sound Lab<br>Mérida, Mexico">Hecho por Polaris Sound Lab<br>Mérida, México</span><span id="site"></span><span id="colophon"></span></footer>
+<footer><span data-en="Made by Polaris Sound Lab<br>Mérida, Mexico">Hecho por Polaris Sound Lab<br>Mérida, México</span><span id="site"></span><span id="colophon"></span><a id="tostudio" href="?studio=1"></a></footer>
 
 <dialog id="guide" aria-labelledby="gt">
  <div class="gh"><h2 id="gt" data-en="What’s real and how it works">Qué es real y cómo funciona</h2><button type="button" class="close" aria-label="Cerrar" data-en-aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -1104,6 +1143,12 @@ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('png')),'image/png'))}
 /* Dos nombres, dos renglones: cada uno con el color de su carta */
 const pairOf=s=>{let n=s.look?.names;return s.p2&&n?.[0]&&n[1]?[n[0],'& '+n[1]]:null}
 /* Cuadro del video vertical 1080 × 1920 */
+/* fotos de quien compra: viven solo en la memoria de este teléfono */
+const PH=[null,null]
+function photoLabel(r,P,two){let R=222;r.save();r.translate(540,972);r.fillStyle=C.ink;r.beginPath();r.arc(0,0,R+10,0,T);r.fill();let A=P[0],B=two?P[1]:null
+let put=(m,x,w)=>{r.save();r.beginPath();r.rect(x,-R,w,2*R);r.clip();r.beginPath();r.arc(0,0,R,0,T);r.clip();let k=Math.max(w/m.width,2*R/m.height),dw=m.width*k,dh=m.height*k;r.drawImage(m,x+(w-dw)/2,-R+(2*R-dh)*.4,dw,dh);r.restore()}
+if(A&&B){put(A,-R,R-3);put(B,3,R-3)}else put(A||B,-R,2*R)
+r.lineWidth=7;for(let i of [0,1]){r.strokeStyle=two&&i?C.violet:C.acid;r.beginPath();r.arc(0,0,R+5,i?-T/4:T/4,i?T/4:T*.75);r.stroke()}r.restore()}
 function storyFrame(r,s,lay,plat,ch,x,from,secs){
 let zk=r.canvas.width/1080;r.setTransform(zk,0,0,zk,0,0);r.globalAlpha=1;r.fillStyle=C.ink;r.fillRect(0,0,1080,1920)
 let K=s.look||{},pair=pairOf(s),dates=K.dates||[],W=936,wide=dates.some(Boolean)?W-270:W,size=132,lines;do{r.font=font(300,size);lines=pair||wrap(r,s.title,dates[0]&&!s.p2?wide:W);size-=4}while((lines.length>2||lines.some(l=>r.measureText(l).width>(pair||!s.p2?wide:W)))&&size>44);size+=4
@@ -1114,7 +1159,7 @@ r.textAlign='left';y+=(lines.length-1)*size*1.08+60;r.font=font(700,34);r.fillSt
 if(K.ours){r.textAlign='right';let z=34;do r.font=font(700,z--);while(r.measureText(K.ours).width>1008-72-w-32-190&&z>20);r.fillText(K.ours,1008,y)}
 r.save();r.translate(540,972);r.scale(.83,.83)
 r.save();r.rotate(x*T/18);r.drawImage(plat,-HALF,-HALF,2*HALF,2*HALF);r.restore()
-groove(r,s,x/s.len);r.drawImage(ch,-HALF,-HALF,2*HALF,2*HALF);pulses(r,s,lay,x);r.restore()
+groove(r,s,x/s.len);r.drawImage(ch,-HALF,-HALF,2*HALF,2*HALF);pulses(r,s,lay,x);r.restore();if(K.photos?.some(Boolean))photoLabel(r,K.photos,!!s.p2)
 r.fillStyle=C.acid;r.fillRect(0,1548,1080,372);if(s.p2){r.fillStyle=C.violet;r.fillRect(540,1548,540,372)}r.fillStyle=C.ink;r.textAlign='left'
 r.font=font(900,136);if('letterSpacing' in r)r.letterSpacing='-4.8px';r.fillText('NATAL SYNTH',58,1700,964);if('letterSpacing' in r)r.letterSpacing='0px'
 r.font=font(500,38);r.fillText(s.p2?L('Así sonamos juntos','This is how we sound together'):L('Así suena mi carta natal','This is how my birth chart sounds'),66,1762)
@@ -1627,6 +1672,7 @@ const sign=h=>{let m=Math.round(Math.abs(h)*60);return 'UTC'+(h<0?'−':'+')+Mat
 function Person(box,k){
 let id=x=>x+k,q=x=>$(id(x)),hits=[],hot=-1,auto=false
 box.innerHTML=`<h3 ${k?'':'hidden'}><i></i><span data-en="${k?'Chart 2':'Chart 1'}">${k?'Carta 2':'Carta 1'}</span></h3>
+<div class="pn"><label for="${id('pn')}" data-en="${k?'Name of the other person':'Name'}">${k?'Nombre de la otra persona':'Nombre'}</label><input id="${id('pn')}" maxlength="24" autocomplete="off" placeholder="Así saldrá en el video" data-en-placeholder="As shown in the video"></div>
 <div class="two"><div><label for="${id('date')}" data-en="Date of birth">Fecha de nacimiento</label><input type="date" id="${id('date')}" min="1900-01-01" max="2100-12-31"></div>
 <div><label for="${id('time')}" data-en="Local time">Hora local</label><input type="time" id="${id('time')}" value="12:00"></div></div>
 <label class="check"><input type="checkbox" id="${id('nohour')}"><span data-en="I don’t know the time">No sé la hora</span></label>
@@ -1698,7 +1744,7 @@ for(let i=0;i<4;i++){$('m'+i).style.setProperty('--v',v('m'+i)+'%');$('m'+i).nex
 document.querySelectorAll('#bars span').forEach((e,i)=>{if(i){let n=[0,32,64][i];e.innerHTML='<span></span>';e.firstChild.outerHTML=n+' '+L('compases','bars');let s=document.createElement('small');s.textContent=clock(Math.round(n*240/v('speed')+3.5));e.append(s);if(!FULL)IOS?e.insertAdjacentHTML('beforeend',padlock):s.textContent+=L(' · adelanto',' · preview')}})
 let duo=isDuo();$('form').classList.toggle('duo',duo&&!invited);$('pb').hidden=$('duohint').hidden=!duo;$('pa').querySelector('h3').hidden=!duo;$('pa').hidden=!!invited
 let d=applied&&snap()!==applied;$('dirty').hidden=!d||working;touched=touched||d
-if(!working)$('generate').lastChild.textContent=d&&!example?L('Actualizar mi pieza','Update my piece'):L('Generar mi pieza','Generate my piece')
+if(!working)$('generate').lastChild.textContent=d&&!example?L('Actualizar mi pieza','Update my piece'):STUDIO?L('Generar mi pieza','Generate my piece'):L('Escuchar la música','Hear the music')
 let a=PA.preview(),b=PB.preview();$('birthsum').textContent=!invited&&PA.empty()||duo&&PB.empty()?L('Fecha, hora y ciudad','Date, time and city'):invited?L('Carta de ','Chart from ')+(invited.name||L('quien te invitó','who invited you'))+' + '+b:(duo?a.split(' · ').slice(0,2).join(' · ')+' + '+b.split(' · ').slice(0,2).join(' · '):a)
 let ex=$('mp4s');ex.textContent=FULL||song?.bars&&owned(song)?L('30 segundos para historias y reels.','30 seconds for stories and reels.'):L('15 segundos para historias y reels.','15 seconds for stories and reels.')
 for(let x of ['wav','mid']){$(x).querySelector('.lock')?.remove();if(!(FULL||x==='wav'&&song?.bars&&owned(song)))$(x).insertAdjacentHTML('beforeend',padlock)}
@@ -1715,7 +1761,7 @@ addEventListener('focusout',()=>document.body.classList.remove('typing'))
 async function compose(q,show){let s=score(q);await renderAudio(s,show);return s}
 function adopt(s,given){halt();song=s;pos=0;sel=-1;adoptBank(s,given);describe();paintStudio();if(need().length||bank.motor!=='natal')apply()}
 let step=1;const setStep=n=>{step=n;$('form').classList.toggle('st2',n===2)}
-$('next').onclick=()=>{$('msg').textContent='';try{PA.when()}catch(e){return failed(e)}setStep(2);$('dateb').focus();$('birth').scrollIntoView({block:'start'})};$('back').onclick=()=>{setStep(1);$('date').focus()}
+$('next').onclick=()=>{$('msg').textContent='';try{PA.when()}catch(e){return failed(e)}setStep(2);$(STUDIO?'dateb':'pnb').focus();$('birth').scrollIntoView({block:'start'})};$('back').onclick=()=>{setStep(1);$(STUDIO?'date':'pn').focus()}
 async function generate(first,sample){
 if(working||busy)return
 let q;$('msg').textContent='';document.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'))
@@ -1727,12 +1773,12 @@ show(0)
 try{await new Promise(r=>setTimeout(r,20));let s=await compose(q,show),was=example;applied=shot;example=!!first||!!sample&&was;touched=!example;s.who=example?who0():[{name:invited?invited.name:song?.who?.[0]?.name||'',date:invited?'':PA.day()},{name:song?.who?.[1]?.name||'',date:isDuo()?PB.day():''}];adopt(s);if(!example)fillLook()
 if(!first){$('saved').textContent='';if(innerWidth<1000){$('birth').open=false;document.querySelector('.stage').scrollIntoView({block:'start',behavior:'smooth'})}if(IOS)nat('tap')}
 }catch(e){console.error(e);failed(e)}
-working=false;$('form').inert=false;btn.style.setProperty('--p',0);lock(false);changed()}
+working=false;$('form').inert=false;btn.style.setProperty('--p',0);lock(false);changed();if(!STUDIO&&!example&&!$('msg').textContent){document.body.classList.remove('form');$('birth').open=true;paintEasy();if(!src&&ctx?.state==='running')run();scrollTo({top:0,behavior:still.matches?'auto':'smooth'})}}
 const lock=x=>{for(let i of ['play','stop','gift','mp4','png','wav','mid','generate'])$(i).disabled=x||i!=='generate'&&!song}
 function failed(e){
 let el=e.id&&$(e.id);if(el){$('birth').open=true;if($('form').classList.contains('duo'))setStep(/b$/.test(e.id)?2:1);if(/^(lat|lon|tz|offset)/.test(e.id))el.closest('details').open=true;el.setAttribute('aria-invalid',true);el.focus()}
 $('msg').textContent=(e.id?e.message:L('No se pudo componer la pieza. Prueba con menos compases o cierra otras apps.','The piece could not be composed. Try fewer bars or close other apps.'))+(song?' '+L('Sigue disponible la anterior: ','Still available: ')+'«'+titleOf(song)+'».':'')}
-const nameOf=k=>v(k?'nb':'na').trim(),titleOf=s=>s!==song||example?s.title||(s.p2?L('Nuestra órbita','Our orbit'):L('Mi órbita','My orbit')):v('title').trim()||s.title||(s.p2&&nameOf(0)&&nameOf(1)?nameOf(0)+' & '+nameOf(1):!s.p2&&nameOf(0))||(s.p2?L('Nuestra órbita','Our orbit'):L('Mi órbita','My orbit')),look=()=>example?{}:{names:[nameOf(0),nameOf(1)],dates:$('sdates').checked?[v('da').trim(),v('db').trim()]:[],ours:v('ours').trim()},view=()=>({...song,title:titleOf(song),look:look()})
+const nameOf=k=>v(k?'nb':'na').trim(),titleOf=s=>s!==song||example?s.title||(s.p2?L('Nuestra órbita','Our orbit'):L('Mi órbita','My orbit')):v('title').trim()||s.title||(s.p2&&nameOf(0)&&nameOf(1)?nameOf(0)+' & '+nameOf(1):!s.p2&&nameOf(0))||(s.p2?L('Nuestra órbita','Our orbit'):L('Mi órbita','My orbit')),look=()=>example?STUDIO?{}:{names:[L('Ana','Anna'),L('Lucía','Lucy')],solo:1}:{photos:owned(song)?PH:null,names:[nameOf(0),nameOf(1)],dates:$('sdates').checked?[v('da').trim(),v('db').trim()]:[],ours:v('ours').trim()},view=()=>({...song,title:titleOf(song),look:look()})
 /* panel de nombres y video: cambia la tarjeta, nunca la música */
 function fillLook(){let w=song.who;for(let [a,b] of [['da',w[0].date],['db',w[1].date]])$(a).value=b;if(w[0].name)$('na').value=w[0].name;if(!v('nb')&&w[1].name)$('nb').value=w[1].name;mini()}
 let kit=null,miniT=0
@@ -1746,6 +1792,7 @@ function head(){let n=$('name'),a=nameOf(0),b=nameOf(1);n.replaceChildren();if(s
 $('form').addEventListener('submit',e=>{e.preventDefault();generate()})
 function describe(){
 if(!song)return
+if(!STUDIO)queueMicrotask(paintEasy)
 head();$('badge').hidden=!example;$('badge').textContent=song.p2?L('Ejemplo de dúo','Duet example'):L('Ejemplo: Mérida, 1 ene 2000, 12:00','Example: Mérida, Jan 1, 2000, 12:00')
 $('facts').textContent=[keyName(song),song.tempo+' BPM',styleName(song.style),...(song.p2?[L('Dúo','Duet')]:[]),clock(song.len)].join(' · ')
 $('keyline').textContent=keyName(song)+' · '+song.tempo
@@ -1893,7 +1940,7 @@ for(let a of ['placeholder','aria-label'])document.querySelectorAll('[data-en-'+
 $('lang').textContent=EN?'ES':'EN';$('lang').lang=EN?'es':'en';$('lang').setAttribute('aria-label',EN?'Cambiar a español':'Switch to English')
 L('Melodías,Atmósfera,Percusión,Bajo','Melodies,Atmosphere,Percussion,Bass').split(',').forEach((t,i)=>document.querySelector('[for=m'+i+']').textContent=t)
 document.querySelectorAll('#style span').forEach((e,i)=>e.textContent=styleName(i))
-$('colophon').textContent=L('Tipografía: ','Typeface: ')+FONT+' · V3.1'
+$('colophon').textContent=L('Tipografía: ','Typeface: ')+FONT+' · V4.0'
 $('site').innerHTML=IOS?'<button type="button" class="linkb">polarissoundlab.com</button>':'<a href="https://polarissoundlab.com/" target="_blank" rel="noopener">polarissoundlab.com</a>';if(IOS)$('site').firstChild.onclick=()=>nat('open',{url:'https://polarissoundlab.com/'})
 hero();faq()
 sel=-1;button();describe();changed();paintStudio()}
@@ -1963,7 +2010,7 @@ B.innerHTML=`<div class="buyg"><canvas id="bv" width="540" height="960" role="im
 <p id="ssum" class="big"></p>
 <div class="bn"><div><label for="bna">${L('Nombre','Name')}</label><input id="bna" maxlength="24" autocomplete="off" placeholder="${L('Aparece en el video','Shown in the video')}"></div>${song.p2?`<div><label for="bnb">${L('Segundo nombre','Second name')}</label><input id="bnb" maxlength="24" autocomplete="off"></div>`:''}</div>
 <button type="button" class="ghost" id="shear"></button></div></div><p id="sprog" class="say" role="status"></p>
-<ul class="gets">${L(['Video completo con la carta en movimiento y los nombres','La canción entera, en calidad de estudio','Un enlace para regalarla: quien la recibe no paga'],['Full video with the moving chart and the names','The whole song, in studio quality','A link to give it away: whoever gets it pays nothing']).map(a=>`<li>${a}</li>`).join('')}</ul>
+<ul class="gets">${L(['Video completo con la carta en movimiento y los nombres','La canción entera, en calidad de estudio','Un enlace para regalarla: quien la recibe no paga','Si quieres, le pones una o dos fotos al video'],['Full video with the moving chart and the names','The whole song, in studio quality','A link to give it away: whoever gets it pays nothing','You can add one or two photos to the video']).map(a=>`<li>${a}</li>`).join('')}</ul>
 <div class="payb"><button type="button" class="primary" id="paygo"></button>${CARD?`<button type="button" class="ghost" id="paypp">${L('Pagar con PayPal','Pay with PayPal')}</button>`:''}<p class="say" id="paysay" role="status"></p>
 <p class="hint">${CARD?L('Tarjeta de crédito o débito con Mercado Pago, sin crear cuenta. Un solo pago.','Credit or debit card through Mercado Pago, no account needed. One payment.'):L('Un solo pago. Sin suscripción.','One payment. No subscription.')} ${L('Tu canción se abre sola al confirmarse.','Your song opens by itself once confirmed.')}</p></div>
 <div class="seg two2" id="slen" role="radiogroup" aria-label="${L('Duración','Length')}"></div><p class="hint">${L('Elige la duración. Las dos cuestan lo mismo.','Choose the length. Both cost the same.')}</p>
@@ -1981,7 +2028,7 @@ if(!own&&!SALE)say(L('Versión de revisión: el pago todavía no está conectado
 B.onchange=async e=>{if(e.target.name==='slen'){await longOne(+e.target.value);paint()}}
 $('shear').onclick=async()=>{await toggle();paint()};buySong.paint=()=>{if(D.open&&$('ssum'))paint()}
 $('other').onclick=()=>{D.close();$('birth').open=true;$('tune').open=true;$('form').scrollIntoView({behavior:'smooth'})}
-$('paygo').onclick=()=>{if(owned(song)){D.close();$('gift').scrollIntoView({block:'center'});return}checkout(CARD?'card':'')}
+$('paygo').onclick=()=>{if(owned(song)){D.close();$(STUDIO?'gift':'rside').scrollIntoView({block:'center'});return}checkout(CARD?'card':'')}
 if($('paypp'))$('paypp').onclick=()=>checkout('')
 for(let [a,b] of [['bna','na'],['bnb','nb']])if($(a)){$(a).value=v(b);$(a).oninput=()=>{$(b).value=$(a).value;$(b).dispatchEvent(new Event('input',{bubbles:true}));buyView.k=null}}
 buyView()
@@ -2001,7 +2048,7 @@ let f=document.createElement('form');f.method='post';f.action=SHOP+'/song/buy';f
 const names3=p=>{if(p?.n){for(let [i,k] of ['na','nb','ours'].entries())if(typeof p.n[i]==='string'&&p.n[i]){$(k).value=p.n[i].slice(0,60)}$('na').dispatchEvent(new Event('input',{bubbles:true}))}}
 async function arrive(){
 let m=/^#s=([\w-]+)\.([\w-]+)\.([\w-]+)$/.exec(location.hash),pend=null;try{pend=JSON.parse(sessionStorage.getItem('ns_pend'))}catch{}
-if(m){history.replaceState(null,'',location.pathname);let ok=await openSong(m[1],m[2],m[3]);if(ok){names3(pend);try{sessionStorage.removeItem('ns_pend')}catch{}$('saved').textContent=L('Ya es tuya. Baja tu video, tu canción o mándala de regalo.','It’s yours. Save your video, your song, or send it as a gift.');document.body.classList.add('bought');$('look').open=true;return true}
+if(m){history.replaceState(null,'',location.pathname);let ok=await openSong(m[1],m[2],m[3]);if(ok){names3(pend);try{sessionStorage.removeItem('ns_pend')}catch{}$('saved').textContent=L('Ya es tuya. Baja tu video, tu canción o mándala de regalo.','It’s yours. Save your video, your song, or send it as a gift.');document.body.classList.add('bought');$('look').open=STUDIO;return true}
 $('saved').textContent=L('Ese enlace no se pudo abrir. Usa «Recuperar mis canciones» o escríbenos; no pagues otra vez.','That link could not be opened. Use “Recover my songs” or write to us; don’t pay again.');return false}
 if(pend&&Date.now()-pend.at<72e5&&PARAM.get('volver')==='1'){history.replaceState(null,'',location.pathname);if(await openSong(pend.d,pend.x)){names3(pend);$('saved').textContent=L('No se hizo ningún cargo. Aquí sigue tu canción.','Nothing was charged. Your song is still here.');return true}}
 if(pend&&Date.now()-pend.at>72e5)try{sessionStorage.removeItem('ns_pend')}catch{}
@@ -2019,20 +2066,60 @@ async function pass(text,url,box,say){if(IOS)return nat('sharetext',{text,url});
 async function copyFrom(box,say){try{await navigator.clipboard.writeText(v(box));$(say).textContent=L('Enlace copiado. Pégalo donde quieras.','Link copied. Paste it anywhere.')}catch{$(box).select();$(say).textContent=L('Copia el enlace del recuadro.','Copy the link from the box.')}}
 
 /* ── entrada: tres rutas, una lista cerrada de valores ── */
+const STUDIO=IOS||new URLSearchParams(location.search).has('studio')
+document.body.classList.add(STUDIO?'pro':'easy')
 const PARAM=new URLSearchParams(location.search),INAPP=/Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent)
-let MODE=['duo','solo','regalo'].includes(PARAM.get('modo'))?PARAM.get('modo'):'solo'
+let MODE=['duo','solo','regalo'].includes(PARAM.get('modo'))?PARAM.get('modo'):STUDIO?'solo':'duo'
 function hero(){
 let t=invited?[L('¿Cómo sonamos tú y yo?','How do we sound together?'),L((invited.name||'Alguien')+' ya puso su carta. Falta la tuya.',(invited.name||'Someone')+' has added their chart. Yours is missing.'),L('Poner mis datos','Add my details'),'']
 :{duo:[L('¿Cómo sonamos tú y yo?','How do we sound together?'),L('Dos cartas natales, dos melodías que se encuentran. Una canción y un video con sus nombres.','Two birth charts, two melodies that meet. One song and one video with your names.'),L('Crear nuestro dúo gratis','Create our duet for free'),L('Hacer solo la mía','Just mine')],
 solo:[L('¿A qué suenas?','What do you sound like?'),L('El cielo del día que naciste, hecho canción y video con tu nombre.','The sky of the day you were born, as a song and a video with your name.'),L('Escuchar mi música gratis','Hear my music for free'),L('Crear un dúo','Create a duet')],
 regalo:[L('¿A quién le regalarías una canción?','Who would you give a song to?'),L('Su carta natal hecha canción y video, con su nombre y tus palabras.','Their birth chart as a song and a video, with their name and your words.'),L('Crear un regalo','Create a gift'),L('Regalar un dúo','Give a duet')]}[MODE]
-$('ask').textContent=t[0];$('lead').textContent=t[1];$('start').textContent=t[2];$('swap').textContent=t[3];$('swap').hidden=!t[3];$('sample').textContent=L('Escuchar un ejemplo','Hear an example')
+if(!STUDIO&&!invited){let two=MODE==='duo';t=two?[L('El cielo de dos personas, hecho música.','Two people’s skies, turned into music.'),L('Pon sus nombres y el día en que nacieron. Sale un video con música única de los dos, para regalar o guardar.','Add their names and the day they were born. You get a video with music that belongs only to the two of them, to give or to keep.'),L('Empezar gratis','Start free'),L('Hacerlo de una sola persona','Make it for one person')]
+:[L('El cielo del día en que naciste, hecho música.','The sky of the day you were born, turned into music.'),L('Pon el nombre y el día en que nació. Sale un video con su propia música, para regalar o guardar.','Add a name and the day they were born. You get a video with their own music, to give or to keep.'),L('Empezar gratis','Start free'),L('Hacerlo de dos personas','Make it for two people')]}
+$('subl').textContent=STUDIO?L('30 segundos gratis · Sin registro · Sin instalar nada','30 seconds free · No sign-up · Nothing to install'):L('Lo escuchas gratis. Si te gusta, '+PRICE+'.','Listen for free. If you like it, '+PRICE+'.')
+$('tostudio').textContent=STUDIO?L('Volver a la versión sencilla','Back to the simple version'):L('Natal Synth Studio: controles de sonido y órbitas','Natal Synth Studio: sound controls and orbits');$('tostudio').href=STUDIO?location.pathname:'?studio=1';$('tostudio').hidden=IOS
+if(STUDIO)document.querySelector('.tag').textContent='Natal Synth Studio'
+$('ask').textContent=t[0];$('lead').textContent=t[1];$('start').textContent=t[2];$('swap').textContent=t[3];$('swap').hidden=!t[3];if(!STUDIO)paintEasy();$('sample').textContent=L('Escuchar un ejemplo','Hear an example')
 $('oh').textContent=MODE==='duo'?L('Regala la pieza completa','Give the whole piece'):L('Llévate la canción completa','Take the whole song')
 $('op').textContent=L('Ya oíste 30 segundos gratis. La canción completa dura de 1 a 3 minutos y cuesta '+PRICE+', una sola vez. Incluye el video completo con los nombres, la canción en WAV y un regalo que se oye entero.','You’ve heard 30 seconds for free. The full song runs 1 to 3 minutes and costs '+PRICE+', once. It includes the full video with the names, the song in WAV and a gift that plays in full.')}
 const pickDuo=on=>{document.querySelector('[name=duo][value="'+(on?1:0)+'"]').checked=true;setStep(1)}
-function begin(){$('birth').open=true;changed();let f=$(invited?'dateb':'date');$('form').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'});f.focus({preventScroll:true})}
-$('start').onclick=begin;$('sample').onclick=()=>{if(example&&!src)document.querySelector('.stage').scrollIntoView({block:'nearest',behavior:'smooth'});toggle()}
-$('swap').onclick=async()=>{if(working||busy)return;MODE=MODE==='duo'?'solo':'duo';pickDuo(MODE==='duo');hero();if(example)await first();changed()}
+function begin(){$('birth').open=true;document.body.classList.add('form');changed();let f=$(STUDIO?invited?'dateb':'date':invited?'pnb':'pn');$('form').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'});f.focus({preventScroll:true})}
+$('start').onclick=begin;$('sample').onclick=()=>{if(example&&!src)document.querySelector(STUDIO?'.stage':'.reel').scrollIntoView({block:'nearest',behavior:'smooth'});toggle()}
+$('swap').onclick=async()=>{if(working||busy)return;PH.fill(null);MODE=MODE==='duo'?'solo':'duo';pickDuo(MODE==='duo');hero();if(example)await first();changed()}
+/* ── versión sencilla: nombres, fechas, escuchar y pagar ── */
+const MOODS=[[0,'Clásica','Classic'],[2,'Soñadora','Dreamy'],[5,'Tierna','Tender'],[1,'Para bailar','To dance']]
+function easy(){
+$('birth').open=true;$('rside').append($('saved'));for(let [p,a,b] of [['pa','Primera persona','First person'],['pb','Segunda persona','Second person']]){let e=$(p).querySelector('h3 span');e.dataset.en=b;e.dataset.es=e.textContent=a}$('mood').innerHTML=MOODS.map(([i],k)=>`<label><input type="radio" name="mood" value="${i}" ${k?'':'checked'}><span></span></label>`).join('')
+$('mood').onchange=async e=>{let i=+e.target.value;if(working||busy||!song)return;document.querySelector('[name=style][value="'+i+'"]').checked=true;$('speed').value=STYLES[i].bpm
+let s=song,play=!!src;halt();working=true;lock(true);$('mood').inert=true;wake().catch(()=>{});try{let n=await compose({v:2,c:s.c,c2:s.c2,style:i,tempo:STYLES[i].bpm,bars:0,mix:s.mix,title:''},p=>$('saved').textContent=L('Componiendo ','Composing ')+pct(p));n.who=s.who;working=false;song=null;adopt(n);document.querySelector('[name=bars][value="0"]').checked=true;applied=applied&&snap();$('saved').textContent='';lock(false);if(ctx?.state==='running')run()}
+catch(x){console.error(x);$('saved').textContent=L('No se pudo componer. Inténtalo otra vez.','Could not compose it. Try again.')}finally{working=false;lock(false);$('mood').inert=false;changed();paintEasy()}}
+$('rp').onclick=()=>toggle();$('rbuy').onclick=()=>buySong();$('rshort').onclick=$('rshort2').onclick=()=>$('mp4').click();$('rvid').onclick=()=>$('mp4f').click();$('rwav').onclick=()=>$('wav').click();$('rgift').onclick=()=>$('gift').click()
+$('redo').onclick=()=>{halt();$('birth').open=true;document.body.classList.add('form');setStep(1);$('pn').focus();scrollTo({top:0})}
+$('rnew').onclick=()=>{location.href=location.pathname}
+for(let [a,b] of [['pn','na'],['pnb','nb'],['ma','na'],['mb','nb']])$(a).addEventListener('input',()=>{$(b).value=$(a).value;$('na').dispatchEvent(new Event('input',{bubbles:true}));reelK=null})
+$('phs').onclick=e=>{let b=e.target.closest('button');if(!b)return;let i=+b.dataset.i;if(b.dataset.x){PH[i]=null;reelK=null;paintEasy();return}$('phf').dataset.i=i;$('phf').value='';$('phf').click()}
+$('phf').onchange=async()=>{let f=$('phf').files[0],i=+$('phf').dataset.i;if(!f)return;try{PH[i]=await photo(f);$('saved').textContent=L('Lista. La foto se queda en tu teléfono.','Done. The photo stays on your phone.')}catch(x){console.error(x);$('saved').textContent=L('No se pudo abrir esa foto. Prueba con otra en JPG o PNG.','That photo could not be opened. Try another one in JPG or PNG.')}reelK=null;paintEasy()}
+$('look').addEventListener('input',()=>paintEasy());requestAnimationFrame(reelStep)}
+async function photo(f){let m;try{m=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{let u=URL.createObjectURL(f);try{m=new Image();m.src=u;await m.decode()}finally{setTimeout(()=>URL.revokeObjectURL(u),4e3)}}
+let w=m.width,h=m.height,k=Math.min(1,900/Math.min(w,h)),c=document.createElement('canvas');if(!w||!h)throw Error('foto');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);m.close?.();return c}
+function paintEasy(){if(STUDIO)return
+let B=document.body.classList,own=!!song&&!example&&owned(song),ready=!!song&&!example&&!gift;B.toggle('ready',ready);B.toggle('mineok',ready&&own);$('rb').hidden=!example
+document.querySelectorAll('#mood span').forEach((e,k)=>e.textContent=L(MOODS[k][1],MOODS[k][2]));$('rbuy').textContent=L('Lo quiero completo · ','I want it all · ')+PRICE
+for(let [a,b] of [['pn','na'],['pnb','nb'],['ma','na'],['mb','nb']])if(document.activeElement!==$(a)&&$(a).value!==v(b))$(a).value=v(b);$('mbw').hidden=!song?.p2
+if(!song)return;let m=document.querySelector('[name=mood][value="'+song.style+'"]');if(m)m.checked=true
+let a=nameOf(0),b=nameOf(1),h=$('rh');h.replaceChildren();if(song.p2&&a&&b)[[a,'ca'],[' & ',''],[b,'cb']].forEach(([t,c])=>{let e=document.createElement('span');e.className=c;e.textContent=t;h.append(e)});else h.textContent=titleOf(song)
+$('rt').textContent=own?L('Ya es tuya. Dura ','It’s yours. It lasts ')+clock(song.len)+'.':song.bars?L('Estás oyendo un adelanto de 30 segundos.','You’re hearing a 30-second preview.'):L('Estos 30 segundos son gratis. La pieza completa dura más de un minuto.','These 30 seconds are free. The full piece runs over a minute.')
+$('phs').innerHTML=(song.p2?[0,1]:[0]).map(i=>`<button type="button" class="ghost" data-i="${i}"></button>${PH[i]?`<button type="button" class="ghost x" data-i="${i}" data-x="1" aria-label="${L('Quitar foto','Remove photo')}">✕</button>`:''}`).join('')
+for(let e of $('phs').querySelectorAll('button:not(.x)')){let i=+e.dataset.i,n=nameOf(i);e.textContent=(PH[i]?L('Cambiar foto','Change photo'):L('Poner foto','Add a photo'))+(n?L(' de ',' of ')+n:song.p2?' '+(i+1):'')}
+$('phs').classList.toggle('duo2',!!song.p2);$('rp').setAttribute('aria-label',src?L('Detener','Stop'):L('Escuchar','Listen'));reelK=null}
+let reelK=null,reelKit=null,reelLast=0,reelT0=0,reelOn=null
+function reelStep(n){requestAnimationFrame(reelStep)
+if(document.hidden||!song||working||n-reelLast<48)return;let c=$('rc');if(!c.offsetParent)return;let R=c.getBoundingClientRect();if(R.bottom<0||R.top>innerHeight)return
+if(still.matches&&!src&&reelK&&reelKit?.s===song&&reelOn===!!src)return;reelLast=n
+if(reelKit?.s!==song||reelKit.en!==EN){reelKit={s:song,en:EN,k:storyKit(song)};reelK=null;reelT0=n}reelK??=view()
+if(reelOn!==!!src){reelOn=!!src;$('rp').classList.toggle('on',reelOn);$('rp').querySelector('use').setAttribute('href',reelOn?'#i-stop':'#i-play');$('rp').setAttribute('aria-label',reelOn?L('Detener','Stop'):L('Escuchar','Listen'))}
+let a=song.plan[0][1]*4*song.beat,x=src?now():Math.min(song.len-.1,a+(still.matches?4:((n-reelT0)/1000)%14));let [lo,hi]=span(song);storyFrame(c.getContext('2d'),{...reelK,sing:song.sing},...reelKit.k,x,src?lo:a,src?hi-lo:14)}
 /* ejemplo de cada ruta: el formulario queda vacío para la persona */
 async function first(){
 let two=MODE==='duo'&&!invited,a=chartOf(new Date('2000-01-01T18:00:00Z'),20.967,-89.617),b=two?chartOf(new Date('1994-07-09T09:20:00Z'),20.6668,-103.392):null
@@ -2043,6 +2130,7 @@ $('faqs').innerHTML=L([['¿Y si no sé la hora?','Marca «No sé la hora». Usam
 [['What if I don’t know the time?','Tick “I don’t know the time”. We use noon and leave out the ascendant. The Moon may be off by about 7 degrees.'],['Do I have to pay to listen?','No. The 30 seconds, the cover, the 15-second video and the short gift are free. The full song costs '+PRICE+'.'],['Is it a subscription?','No. You pay once for that song. Another chart, style, tempo or length is another song.'],['Does the person who gets the gift pay?','No. They open the link and listen.'],['I paid and can’t see my song','Don’t pay again. Open “Recover my songs” with the e-mail you used and the transaction number on your receipt.'],['I’m on Instagram and it won’t download','Tap the ··· menu and choose “Open in browser”.'],['What do you keep about me?','The chart is calculated on your phone. If you buy, we store that song’s positions so we can give it back to you, without names, dates or cities. If you came from a Facebook or Instagram ad, we tell Meta that a purchase happened, never your birth details.'],['Does it say if we’re compatible?','No. It’s music made from two charts; it doesn’t predict anything.']]).map(([a,b])=>`<details><summary>${a}</summary><p>${b}</p></details>`).join('')+`<div class="links"><a href="${SHOP}/song/recover${EN?'?l=en':''}" target="_blank" rel="noopener">${L('Recuperar mis canciones','Recover my songs')}</a><a href="mailto:hola@polarissoundlab.com">hola@polarissoundlab.com</a></div>`}
 let hash=location.hash,gk=/^#g=([\w-]+)$/.exec(hash),gi=/^#i=([\w-]+)$/.exec(hash);gk=gk&&unpack(gk[1]);invited=gi?readInvite(gi[1]):null
 if(invited){MODE='duo';if(invited.en!==EN)EN=invited.en}if(MODE==='duo')pickDuo(true)
+if(!STUDIO)easy()
 language(EN);lock(true)
 ;(async()=>{await Promise.all([fontsReady().catch(()=>{}),store()]);if(gk)sleeve(gk);else if(!await arrive())await first()
 addEventListener('hashchange',()=>location.reload())})()
