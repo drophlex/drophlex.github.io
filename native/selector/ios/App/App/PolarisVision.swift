@@ -177,7 +177,11 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
         let finish: (CGImage?) -> Void = { cg in
             guard let cg = cg else { call.reject("no photo"); return }
             self.queue.async {
-                var r = (try? Self.read(cg, text: true, codes: true, fast: false, byWidth: true)) ?? ["lines": [], "codes": []]
+                var quick = false
+                #if targetEnvironment(simulator)
+                quick = true   // the accurate reader needs a real phone
+                #endif
+                var r = (try? Self.read(cg, text: true, codes: !quick, fast: quick, byWidth: true)) ?? ["lines": [], "codes": []]
                 let small = Self.upright(UIImage(cgImage: cg), max: 1200) ?? cg
                 r["image"] = UIImage(cgImage: small).jpegData(compressionQuality: 0.86)?.base64EncodedString() ?? ""
                 r["sharp"] = Double(PolarisCamera.crisp(cg)); call.resolve(r)
@@ -243,10 +247,18 @@ final class PolarisCamera: NSObject, AVCaptureMetadataOutputObjectsDelegate, AVC
     final class Preview: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
         var video: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+    }
+    /// black, the size of the screen; the picture sits in it whole, as wide as the screen, centred on the guide (like the Camera app)
+    final class Box: UIView {
         var onLayout: (() -> Void)?
         override func layoutSubviews() { super.layoutSubviews(); onLayout?() }
     }
-    let view = Preview()
+    static func fit(_ b: CGRect, _ guide: CGRect) -> CGRect {
+        guard b.height > b.width else { return b }
+        let h = min(b.height, b.width * 4 / 3), y = guide.isEmpty ? (b.height - h) / 2 : guide.midY - h / 2
+        return CGRect(x: 0, y: max(0, min(b.height - h, y)), width: b.width, height: h)
+    }
+    let view = Box(), pre = Preview()
     var onEvent: ((String, [String: Any]) -> Void)?
     private let session = AVCaptureSession(), work = DispatchQueue(label: "mx.polarissoundlab.selector.camera", qos: .userInitiated)
     private let photo = AVCapturePhotoOutput(), video = AVCaptureVideoDataOutput(), codes = AVCaptureMetadataOutput()
@@ -269,7 +281,7 @@ final class PolarisCamera: NSObject, AVCaptureMetadataOutputObjectsDelegate, AVC
     }
 
     func start(done: @escaping ([String: Any]?) -> Void) {
-        view.video.session = session; view.video.videoGravity = .resizeAspectFill; view.backgroundColor = .black
+        pre.video.session = session; pre.video.videoGravity = .resizeAspectFill; view.backgroundColor = .black; view.addSubview(pre)
         view.onLayout = { [weak self] in self?.place() }
         work.async { [self] in
             guard let d = Self.lens(), let input = try? AVCaptureDeviceInput(device: d) else { DispatchQueue.main.async { done(nil) }; return }
@@ -323,7 +335,7 @@ final class PolarisCamera: NSObject, AVCaptureMetadataOutputObjectsDelegate, AVC
     func torch(_ on: Bool) { work.async { self.configure { if $0.hasTorch { $0.torchMode = on ? .on : .off } } } }
     func zoom(_ k: Double) { work.async { self.configure { let z = min(self.top, max(self.base, self.base * CGFloat(k))); $0.ramp(toVideoZoomFactor: z, withRate: 12) } } }
     func focus(_ p: CGPoint) {
-        let q = view.video.captureDevicePointConverted(fromLayerPoint: p)
+        let q = pre.video.captureDevicePointConverted(fromLayerPoint: CGPoint(x: p.x - pre.frame.minX, y: p.y - pre.frame.minY))
         work.async { self.configure { d in
             if d.isFocusPointOfInterestSupported, d.isFocusModeSupported(.autoFocus) { d.focusPointOfInterest = q; d.focusMode = .autoFocus }
             if d.isExposurePointOfInterestSupported, d.isExposureModeSupported(.continuousAutoExposure) { d.exposurePointOfInterest = q; d.exposureMode = .continuousAutoExposure }
@@ -335,11 +347,12 @@ final class PolarisCamera: NSObject, AVCaptureMetadataOutputObjectsDelegate, AVC
     /// where the guide falls on the sensor; asked again whenever the screen turns or changes size
     private func place() {
         guard view.bounds.width > 10 else { return }
+        CATransaction.begin(); CATransaction.setDisableActions(true); pre.frame = Self.fit(view.bounds, guide); CATransaction.commit()
         let o = view.window?.windowScene?.interfaceOrientation ?? .portrait
         let vo: AVCaptureVideoOrientation = o == .landscapeLeft ? .landscapeLeft : o == .landscapeRight ? .landscapeRight : o == .portraitUpsideDown ? .portraitUpsideDown : .portrait
-        if let c = view.video.connection, c.isVideoOrientationSupported { c.videoOrientation = vo }
-        let g = guide.isEmpty ? view.bounds : guide.insetBy(dx: -guide.width * 0.08, dy: -guide.height * 0.08).intersection(view.bounds)
-        let n = view.video.metadataOutputRectConverted(fromLayerRect: g).intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        if let c = pre.video.connection, c.isVideoOrientationSupported { c.videoOrientation = vo }
+        let g = guide.isEmpty ? pre.bounds : guide.insetBy(dx: -guide.width * 0.08, dy: -guide.height * 0.08).offsetBy(dx: -pre.frame.minX, dy: -pre.frame.minY).intersection(pre.bounds)
+        let n = pre.video.metadataOutputRectConverted(fromLayerRect: g).intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
         lock.lock(); normGuide = n.isEmpty || n.isNull ? CGRect(x: 0, y: 0, width: 1, height: 1) : n
         turn = vo == .landscapeRight ? .up : vo == .landscapeLeft ? .down : vo == .portraitUpsideDown ? .left : .right; lock.unlock()
     }
@@ -450,13 +463,14 @@ final class PolarisCamera: NSObject, AVCaptureMetadataOutputObjectsDelegate, AVC
 final class SimCamera {
     static let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     static var picture: UIImage? { UIImage(contentsOfFile: folder.appendingPathComponent("camera.jpg").path) }
-    let view = UIImageView(); let image: UIImage; let aim: CGRect
+    let view = UIView(), pic = UIImageView(); let image: UIImage; let aim: CGRect
     init(_ im: UIImage, under web: UIView, in host: UIView, aim: CGRect) {
-        image = im; self.aim = aim; view.image = im; view.contentMode = .scaleAspectFill; view.frame = host.bounds; host.insertSubview(view, belowSubview: web)
+        image = im; self.aim = aim; pic.image = im; pic.contentMode = .scaleAspectFill; pic.clipsToBounds = true; view.backgroundColor = .black
+        view.frame = host.bounds; pic.frame = PolarisCamera.fit(host.bounds, aim); view.addSubview(pic); host.insertSubview(view, belowSubview: web)
     }
     func cut() -> CGImage? {
         guard let cg = image.cgImage else { return nil }
-        let W = CGFloat(cg.width), H = CGFloat(cg.height), b = view.bounds, k = max(b.width / W, b.height / H), g = aim.insetBy(dx: -aim.width * 0.08, dy: -aim.height * 0.08)
+        let W = CGFloat(cg.width), H = CGFloat(cg.height), b = pic.bounds, k = max(b.width / W, b.height / H), g = aim.insetBy(dx: -aim.width * 0.08, dy: -aim.height * 0.08).offsetBy(dx: 0, dy: -pic.frame.minY)
         let r = CGRect(x: (g.minX - (b.width - W * k) / 2) / k, y: (g.minY - (b.height - H * k) / 2) / k, width: g.width / k, height: g.height / k).intersection(CGRect(x: 0, y: 0, width: W, height: H))
         return cg.cropping(to: r)
     }

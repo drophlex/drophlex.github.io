@@ -726,7 +726,7 @@
       };
       const shootNative = async () => {
         paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = t("stFocus"); const n = run;
-        const r = await within(nat.camShoot({}), 9000, null).catch(() => null); if (!m.contains(cam) || n !== run) return; buzz("soft");
+        const r = await within(nat.camShoot({}), 14000, null).catch(() => null); if (!m.contains(cam) || n !== run) return; buzz("soft");
         const pic = r && r.image ? await imgCanvas("data:image/jpeg;base64," + r.image).catch(() => null) : null; if (!m.contains(cam) || n !== run) return; if (!pic) return resume();
         const s = Math.min(pic.width, pic.height) / 1.16; readPhoto(pic, V.ofFrame(pic, { x: (pic.width - s) / 2, y: (pic.height - s) / 2, s }), r);
       };
