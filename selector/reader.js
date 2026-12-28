@@ -64,6 +64,8 @@
         if (dg === k.length ? k.length < 3 || w.some((x) => x.length === 4 && /^(19|20)/.test(x)) && k.length < 6 : false) continue;
         if (w.some((x) => /^[A-Z]{6,}$/.test(x) && x.length > k.length * 0.6)) continue; // a word with a number after it: a title, not a code
         if (/^[A-D]\d$/.test(k)) continue;
+        if (/^\s*[A-D]?\d{1,2}\s*[.)]\s*\D/.test(part) && dg <= 2) continue; // "5. ROCK": a track
+        if (dg < 2 && (w.length > 2 || w.some((x) => /^[A-Z]{5,}$/.test(x)))) continue; // words with a loose digit: "MADE 4 YOU"
         const v = 0.5 + (dg === k.length ? 0 : 0.3) + (/[ .-]/.test(part) ? 0.1 : 0) + Math.min(0.2, dg * 0.04) - (w.length > 3 ? 0.1 : 0);
         const o = weak.get(k); if (!o || o.w < v) weak.set(k, { text: part, key: k, w: v, weak: true });
       }

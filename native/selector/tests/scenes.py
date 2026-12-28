@@ -24,7 +24,7 @@ def put(im, m, name):
     im.save(out + "/" + name, quality=86)
 T = []
 for i, r in enumerate(rows):
-    mm = [1.4, 1.7, 2.0, 2.5][i % 4]; im = back(r, mm); T.append({**r, "mm": mm}); put(scene(im, 3024), 2400, f"photo{i}.jpg"); put(scene(im, 1080), 1200, f"video{i}.jpg")
+    mm = [1.4, 1.7, 2.0, 2.5][i % 4]; im = back(r, mm); T.append({**r, "mm": mm}); put(scene(im, 3024), 3000, f"photo{i}.jpg"); put(scene(im, 1080), 1200, f"video{i}.jpg")
     if i == 0:
         p = Image.new("RGB", (3024, 4032), (96, 78, 60)); s = im.resize((2480, 2480), Image.LANCZOS); p.paste(s, (272, 700)); p.filter(ImageFilter.GaussianBlur(0.9)).save(out + "/camera.jpg", quality=90)
 json.dump(T, open(out + "/list.json", "w")); import os

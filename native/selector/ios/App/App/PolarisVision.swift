@@ -78,40 +78,37 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
     /// correction (catalogue numbers hate correction, titles like it), merged; then the barcodes.
     /// byWidth: sizes measured against the picture's width (what the live camera does), so big print means the same everywhere.
     static func read(_ cg: CGImage, text: Bool, codes wantCodes: Bool, fast: Bool, byWidth: Bool) throws -> [String: Any] {
-        var lines: [[String: Any]] = []
-        var codes: [[String: Any]] = []
+        var lines: [[String: Any]] = [], codes: [[String: Any]] = []
         let W = CGFloat(cg.width), H = CGFloat(cg.height), sy = byWidth ? H / W : 1
-        var seen = Set<String>()
-        func textRequest(correct: Bool) -> VNRecognizeTextRequest {
+        var taken: [(CGRect, String)] = []
+        /// `part`: which piece of the picture (0…1, top-left) the reader is looking at
+        func textRequest(correct: Bool, part: CGRect) -> VNRecognizeTextRequest {
             let r = VNRecognizeTextRequest { req, _ in
                 for o in (req.results as? [VNRecognizedTextObservation]) ?? [] {
                     guard let top = o.topCandidates(1).first else { continue }
-                    let b = o.boundingBox
-                    let key = top.string.lowercased().filter { $0.isLetter || $0.isNumber } + "@\(Int(b.midX * 20)),\(Int(b.midY * 20))"
-                    if seen.contains(key) { continue }
-                    seen.insert(key)
-                    lines.append([
-                        "text": top.string,
-                        "conf": Double(top.confidence),
-                        "x": Double(b.minX), "y": Double((1 - b.maxY) * sy),
-                        "w": Double(b.width), "h": Double(b.height * sy)
-                    ])
+                    let b = o.boundingBox, box = CGRect(x: part.minX + b.minX * part.width, y: part.minY + (1 - b.maxY) * part.height, width: b.width * part.width, height: b.height * part.height)
+                    let key = top.string.lowercased().filter { $0.isLetter || $0.isNumber }
+                    // the same words in the same place, or a piece of a line that was already read whole
+                    if taken.contains(where: { $0.0.insetBy(dx: -0.01, dy: -0.008).contains(CGPoint(x: box.midX, y: box.midY)) && $0.1.contains(key) }) { continue }
+                    taken.append((box, key))
+                    lines.append(["text": top.string, "conf": Double(top.confidence), "x": Double(box.minX), "y": Double(box.minY * sy), "w": Double(box.width), "h": Double(box.height * sy)])
                 }
             }
             r.recognitionLevel = fast ? .fast : .accurate
             r.usesLanguageCorrection = correct
-            r.minimumTextHeight = 0.01
-            if #available(iOS 16.0, *) { r.revision = VNRecognizeTextRequestRevision3; r.automaticallyDetectsLanguage = true }
+            r.minimumTextHeight = fast ? 0.01 : 0   // 0: also the small print, where the catalogue number lives
+            if #available(iOS 16.0, *) { r.revision = VNRecognizeTextRequestRevision3; r.automaticallyDetectsLanguage = correct }
             if let supported = try? r.supportedRecognitionLanguages() {
                 let langs = wanted.filter { supported.contains($0) }
-                if !langs.isEmpty { r.recognitionLanguages = langs }
+                if !langs.isEmpty { r.recognitionLanguages = correct ? langs : [langs[0]] }
             }
             return r
         }
+        let whole = CGRect(x: 0, y: 0, width: 1, height: 1)
         var requests: [VNRequest] = []
         if text {
-            requests.append(textRequest(correct: false))
-            if !fast { requests.append(textRequest(correct: true)) }
+            requests.append(textRequest(correct: false, part: whole))
+            if !fast { requests.append(textRequest(correct: true, part: whole)) }
         }
         if wantCodes {
             let r = VNDetectBarcodesRequest { req, _ in
@@ -124,6 +121,14 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
             requests.append(r)
         }
         try VNImageRequestHandler(cgImage: cg, orientation: .up, options: [:]).perform(requests)
+        // a big photo without a barcode: four closer looks, for the small print
+        if text, !fast, codes.isEmpty, min(W, H) >= 1500 {
+            for (x, y) in [(0.45, 0.45), (0.45, 0.0), (0.0, 0.45), (0.0, 0.0)] {
+                let part = CGRect(x: x, y: y, width: 0.55, height: 0.55)
+                guard let c = cg.cropping(to: CGRect(x: part.minX * W, y: part.minY * H, width: part.width * W, height: part.height * H)) else { continue }
+                try? VNImageRequestHandler(cgImage: c, orientation: .up, options: [:]).perform([textRequest(correct: false, part: part)])
+            }
+        }
         return ["lines": lines, "codes": codes, "width": cg.width, "height": cg.height]
     }
 
@@ -416,7 +421,7 @@ final class PolarisCamera: NSObject, AVCaptureMetadataOutputObjectsDelegate, AVC
             guard let cg = cg else { self?.work.async { got(nil) }; return }
             let W = CGFloat(cg.width), H = CGFloat(cg.height)
             let r = CGRect(x: g.minX * W, y: g.minY * H, width: g.width * W, height: g.height * H).integral
-            let out = cg.cropping(to: r).flatMap { Self.upright($0, turn, max: 2400) }
+            let out = cg.cropping(to: r).flatMap { Self.upright($0, turn, max: 3000) }
             self?.work.async { got(out) }
         }
         photo.capturePhoto(with: s, delegate: self)
@@ -459,7 +464,9 @@ final class SimCamera {
         guard let js = try? String(contentsOf: folder.appendingPathComponent("test.js"), encoding: .utf8) else { return }
         let out = folder.appendingPathComponent("out.txt"), say = { (t: String) in try? t.write(to: out, atomically: true, encoding: .utf8) }
         _ = say("app abierta")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { w.evaluateJavaScript(js) { _, err in if let err = err { _ = say("js: \(err)") } } }
+        func go() { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { w.evaluateJavaScript("!!(window.Capacitor&&window.Reader)") { v, _ in
+            if v as? Bool == true { w.evaluateJavaScript(js) { _, err in if let err = err { _ = say("js: \(err)") } } } else { _ = say("cargando"); go() } } } }
+        go()
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in w.evaluateJavaScript("window.__out||''") { v, _ in if let s = v as? String, !s.isEmpty { _ = say(s) } } }
     }
 }
