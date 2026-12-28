@@ -83,8 +83,13 @@ function row(al, p, bar) {
 /** the pressing people mean: the oldest one with a year and a catalogue number */
 const main = (al) => al[5].find((p) => p[1] && p[4]) || al[5][0];
 async function byIds(rd, list, bar) {
-  const out = await Promise.all(list.slice(0, 16).map(async (x) => { const [sh, id] = x.split(".").map(Number), j = await rd.shard(sh); for (const k in j) for (const al of j[k]) { const p = al[5].find((q) => q[0] === id); if (p) return row(al, p, bar); } return null; }));
-  return out.filter(Boolean);
+  const out = await Promise.all(list.slice(0, 16).map(async (x) => {
+    const [sh, id] = x.split(".").map(Number), j = await rd.shard(sh), big = [];
+    for (const k in j) for (const al of j[k]) { const p = al[5].find((q) => q[0] === id); if (p) return row(al, p, bar); if (al[5].length === 60) big.push(al); }
+    // records pressed more than 60 times keep only 60 in the file: the number is theirs, the pressing isn't listed. Say the album, never the pressing
+    return big.length && big.length < 4 ? big.map((al) => ({ ...row(al, main(al), bar), catno: "", country: "", label: [], some: true })) : null;
+  }));
+  return out.flat().filter(Boolean);
 }
 /** albums signed by one of these artists that fit the title, best first */
 async function byArtist(rd, akey, keys, t, rest, max) {

@@ -2,6 +2,7 @@ name: Selector · vinyl catalogue
 on:
   workflow_dispatch:
     inputs:
+      reuse: { description: "make the forgiving index from the catalogue already published (no download from Discogs)", type: boolean, default: false }
       limit_gb: { description: "read only the first N GB of the dump (0 = all)", default: "0" }
   schedule: [{ cron: "23 9 6 * *" }]
   push:
@@ -15,7 +16,15 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+      - name: Use the catalogue already published
+        if: inputs.reuse
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p /tmp/o; N="reuse-${{ github.run_number }}"; echo "N=$N" >> $GITHUB_ENV; cd /tmp/o
+          curl -sSL --retry 5 -o catalog-$N.bin https://github.com/${{ github.repository }}/releases/download/selector-catalog/catalog.bin
+          time python3 $GITHUB_WORKSPACE/workers/selector/catalog/words.py catalog-$N.bin words-$N.bin; echo "$N" > current.txt; ls -la
       - name: Find the newest dump (CC0, published monthly by Discogs)
+        if: ${{ !inputs.reuse }}
         run: |
           for b in 0 1 2 3; do ym=$(date -u -d "$(date -u +%Y-%m-01) -$b month" +%Y%m); f="data/${ym:0:4}/discogs_${ym}01_releases.xml.gz"
             for u in "https://discogs-data-dumps.s3-us-west-2.amazonaws.com/$f" "https://data.discogs.com/?download=$(echo $f | sed 's#/#%2F#g')"; do
@@ -24,12 +33,14 @@ jobs:
             done; done
           echo "--- why not?"; curl -s -D - -o /tmp/b "https://data.discogs.com/?prefix=data/$(date -u +%Y)/" | head -20; head -c 600 /tmp/b; exit 1
       - name: Read it
+        if: ${{ !inputs.reuse }}
         run: |
           set -o pipefail; df -h / | tail -1; nproc; L=${{ inputs.limit_gb || '0' }}
           if [ "$L" != 0 ]; then set +o pipefail; curl -sSL "$URL" | head -c ${L}G | (gzip -dc 2>/dev/null || true) | time python3 workers/selector/catalog/build.py parse /tmp/cat
           else curl -sSL --retry 5 "$URL" -o /tmp/r.gz; ls -la /tmp/r.gz; time (gzip -dc /tmp/r.gz | python3 workers/selector/catalog/build.py parse /tmp/cat); rm /tmp/r.gz; fi
           du -sh /tmp/cat
       - name: Pack it
+        if: ${{ !inputs.reuse }}
         run: |
           mkdir -p /tmp/o; N="$YM-${{ github.run_number }}"; echo "N=$N" >> $GITHUB_ENV
           time python3 workers/selector/catalog/build.py pack /tmp/cat /tmp/o/catalog-$N.bin; rm -rf /tmp/cat
