@@ -1,5 +1,5 @@
 (async () => {
-  const P = Capacitor.registerPlugin("PolarisVision"), R = window.Reader, log = [], say = (x) => { log.push(x); }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const P = Capacitor.registerPlugin("PolarisVision"), R = window.Reader, log = [], say = (x) => { log.push(x); window.__out = log.join("\n"); }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     const n = { photo: [0, 0], video: [0, 0] }; let ms = 0;
     for (const r of T) { const row = [r.mm + " mm", r.catno];
@@ -12,7 +12,7 @@
     document.querySelector("#modal").hidden = true; document.querySelector("#scanBtn").click(); await wait(2500);
     say("abierta " + document.documentElement.classList.contains("camOn") + " · " + document.querySelector("#camMsg").textContent); window.__out = log.join("\n") + "\nSHOT"; await wait(6000);
     const t0 = performance.now(); document.querySelector("#shot").click();
-    for (let i = 0; i < 150 && !document.querySelector(".sheet .sone, .sheet .fix"); i++) await wait(200);
+    for (let i = 0; i < 450 && !document.querySelector(".sheet .sone, .sheet .fix"); i++) await wait(200);
     say(`respuesta en ${((performance.now() - t0) / 1000).toFixed(1)} s: ` + document.querySelector("#scanOut").innerText.replace(/\n+/g, " · ").slice(0, 400)); say("esperado: " + [T[0].title, T[0].artist, T[0].catno].join(" · "));
   } catch (e) { say("ERROR " + ((e && e.message) || e)); }
   log.push("FIN"); window.__out = log.join("\n");
