@@ -23,6 +23,8 @@ const BADGE = {
   play: l => `https://play.google.com/intl/en_us/badges/static/images/badges/${l === 'es' ? 'es-419' : 'en'}_badge_web_generic.png`,
 };
 const SOFT = [
+  { n: 'DFD ACID ENGINE 2', vid: 'promo/dfd-acid-engine-2', man: [GH + 'DFD-ACID-ENGINE-2-VIBE/blob/main/manual/DFD-ACID-ENGINE-2-Vibe-Manual-ES.pdf', GH + 'DFD-ACID-ENGINE-2-VIBE/blob/main/manual/DFD-ACID-ENGINE-2-Vibe-Manual-EN.pdf'], sub: ['Dos sintes que se contestan', 'Two synths that answer each other'], p: ['Cada nota es un asteroide que pega en el planeta. Dale play: todo lo que suena en este demo salió de su motor, hasta el bombo. Gratis y de código abierto.', 'Every note is an asteroid that hits the planet. Press play: every sound in this demo came out of its engine, kick drum included. Free and open source.'],
+    tags: [[['Nuevo', 'New'], 'c'], [['Gratis', 'Free']], ['VIBE FM · VST · FM-1', 'w']], links: [[['Tocarlo aquí', 'Play it now'], 'https://play.thefirmwarehub.com/?fw=dfd-acid-engine-2-vibe'], ['FM-1', 'https://thefirmwarehub.com/firmware/dfdacidengine2/'], [['Votar por él', 'Vote for it'], 'https://thefirmwarehub.com/platform/#dfd-acid-engine-2'], ['GitHub', GH + 'DFD-ACID-ENGINE-2-VIBE'], ['GitHub FM-1', GH + 'DFD-ACID-ENGINE-2-FM1']] },
   { n: 'NATAL SYNTH', sub: ['Tu carta natal hecha música', 'Your birth chart as music'], p: ['Pon una fecha y escucha a qué suena ese cielo. Con dos, dos melodías se encuentran en una sola pieza. Descarga el video con sus nombres o envíala como regalo.', 'Enter a date and hear what that sky sounds like. With two, two melodies meet in a single piece. Download the video with your names or send it as a gift.'],
     tags: [[['$129 MXN por canción', 'MX$129 per song'], 'c'], [['30 s gratis', '30 s free'], 'w']], links: [[['Escuchar la mía', 'Hear mine'], 'https://polarissoundlab.com/natal/'], [['Crear un dúo', 'Create a duet'], 'https://polarissoundlab.com/natal/?modo=duo']] },
   { n: 'ÓRBITA', man: [GH + 'ORBITA/blob/main/docs/ORBITA-Web-Manual-ES.pdf', GH + 'ORBITA/blob/main/docs/ORBITA-Web-Manual-EN.pdf'], sub: ['Sintetizador generativo', 'Generative synthesizer'], p: ['Planetas que tocan notas al orbitar. CÉNIT, la radio de esta página, nació de su motor.', 'Planets that play notes as they orbit. CÉNIT, this page’s radio, grew out of its engine.'],
@@ -74,8 +76,8 @@ function storeRow(st) {
 function renderSoft() {
   const box = $('#soft'); $$('.app', box).forEach(e => e.remove());
   SOFT.forEach((s, i) => {
-    const a = document.createElement('article'); a.className = 'app';
-    a.innerHTML = `<span class="idx">/${String(i + 1).padStart(2, '0')}</span><h3 class="${s.n.length > 8 ? 'long' : ''}">${s.n}</h3><span class="sub mono">${L(s.sub)}</span>
+    const a = document.createElement('article'); a.className = s.vid ? 'app big' : 'app';
+    a.innerHTML = `${s.vid ? `<video controls playsinline preload="none" width="1280" height="720" poster="${s.vid}.jpg" src="${s.vid}.mp4" aria-label="${s.n}: demo"></video>` : ''}<span class="idx">/${String(i + 1).padStart(2, '0')}</span><h3 class="${s.n.length > 8 ? 'long' : ''}">${s.n}</h3><span class="sub mono">${L(s.sub)}</span>
       <div class="tags">${s.tags.map(t => `<span class="tag ${t[1] || ''}">${L(t[0])}</span>`).join('')}</div><p>${L(s.p)}</p>
       ${s.store ? storeRow(STORES[s.store]) : ''}
       <div class="links">${s.links.map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${L(l[0])} ↗</a>`).join('')}</div>${s.man ? `
