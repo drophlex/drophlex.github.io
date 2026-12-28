@@ -130,6 +130,15 @@
     const seen = new Set(); return q.filter((x) => !seen.has(x.qs) && seen.add(x.qs)).slice(0, 10);
   }
 
+  /** a word misread by a letter or two (Drukqs → Drukos, Discovery → Dlscovery) */
+  function near(w, list) {
+    if (w.length < 5) return false; const max = w.length < 8 ? 1 : 2;
+    for (const x of list) { if (x.length < 4 || Math.abs(x.length - w.length) > max) continue;
+      let p = Array.from({ length: x.length + 1 }, (_, i) => i); for (let i = 1; i <= w.length; i++) { const c = [i]; for (let j = 1; j <= x.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (w[i - 1] !== x[j - 1])); p = c; }
+      if (p[x.length] <= max) return true; }
+    return false;
+  }
+
   /** how well a candidate fits the evidence: 0…100 and why */
   function weigh(c, ev, coverSim) {
     const why = []; let s = 0;
@@ -142,9 +151,9 @@
     else if (cks.some((ck) => ck.length >= 5 && ev.cats.some((x) => !x.weak && x.key.length >= 5 && (x.key.includes(ck) || ck.includes(x.key))))) { s += 25; why.push("cat~"); }
     const ct = [...new Set(words(`${c.artist} ${c.title}`).filter((w) => w.length > 1 && !STOP.has(w)))];
     if (ct.length && ev.toks.size) {
-      const hit = ct.filter((w) => ev.toks.has(w) || ev.text.includes(w)).length, f1 = hit / ct.length;
+      const hit = ct.reduce((n, w) => n + (ev.toks.has(w) || ev.text.includes(w) ? 1 : near(w, ev.toks) ? 0.85 : 0), 0), f1 = hit / ct.length;
       const bt = [...new Set(ev.big.flatMap((b) => words(b.text)).filter((w) => w.length > 1 && !STOP.has(w)))];
-      const f2 = bt.length ? bt.filter((w) => ct.includes(w)).length / bt.length : 0;
+      const f2 = bt.length ? bt.reduce((n, w) => n + (ct.includes(w) ? 1 : near(w, ct) ? 0.85 : 0), 0) / bt.length : 0;
       s += 34 * f1 + 18 * f2; if (f1 >= 0.6) why.push("text");
       c._f1 = f1;
     } else c._f1 = 0;
