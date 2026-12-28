@@ -3,7 +3,7 @@
   try {
     for (let i = 0; i < 90 && !(window.Capacitor && window.Reader && document.querySelector("#scanBtn")); i++) await wait(500);
     await wait(4000);
-    const P = Capacitor.registerPlugin("PolarisVision"); say("guion"); say("available " + JSON.stringify(await Promise.race([P.available(), wait(8000)])));
+    const P = Capacitor.Plugins.PolarisVision; say("plugins " + Object.keys(Capacitor.Plugins).join(",")); say("available " + JSON.stringify(await Promise.race([P.available(), wait(8000)])));
     document.querySelector("#modal").hidden = true; document.querySelector("#scanBtn").click(); await wait(3500);
     say("abierta " + document.documentElement.classList.contains("camOn") + " nativa " + !!document.querySelector(".cam.nat") + " · " + document.querySelector("#camMsg").textContent); say("SHOT"); await wait(9000);
     const t0 = performance.now(); document.querySelector("#shot").click();

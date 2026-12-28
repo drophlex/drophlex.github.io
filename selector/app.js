@@ -430,7 +430,9 @@
   const RETAIL = ["ean_13", "ean_8", "upc_a", "upc_e"], RD = window.Reader;
   /** the phone's own eyes (Apple Vision / Google ML Kit, in the app): reads words and barcodes off a frame in a fraction of a second, offline */
   let pvOk = null, pvCam = false; // asked once at start: is the native reader in this build? and the phone's own camera?
-  const pvPlugin = (() => { try { return NATIVE && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin("PolarisVision") : null; } catch { return null; } })();
+  /** a native plugin of the app. The page has no @capacitor/core: iOS and Android put their plugins in Capacitor.Plugins */
+  function nativePlugin(name) { try { const C = NATIVE && window.Capacitor; return C ? (C.Plugins && C.Plugins[name]) || (C.registerPlugin ? C.registerPlugin(name) : null) : null; } catch { return null; } }
+  const pvPlugin = nativePlugin("PolarisVision");
   if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); pvCam = !!(r && r.cam); }, () => { pvOk = false; }); else pvOk = false;
   const PV = () => (pvOk ? pvPlugin : null);
   /** a picture (data URL) on a canvas */
@@ -487,7 +489,7 @@
   }
 
   /** a real tap in the hand on iPhone and Android (the browser's vibration where there's no app) */
-  const HAP = (() => { try { return NATIVE && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin("Haptics") : null; } catch { return null; } })();
+  const HAP = nativePlugin("Haptics");
   const buzz = (k) => { try { if (HAP) { (k === "ok" ? HAP.notification({ type: "SUCCESS" }) : k === "warn" ? HAP.notification({ type: "WARNING" }) : HAP.impact({ style: k === "soft" ? "LIGHT" : "MEDIUM" })).catch(() => {}); return; } } catch {} navigator.vibrate?.(k === "ok" ? [30, 50, 30] : 30); };
   /** Discogs allows 60 searches a minute per app key: the live reader keeps a reserve and never waits in line */
   const dgLog = [], budget = () => { const now = Date.now(); while (dgLog.length && now - dgLog[0] > 60000) dgLog.shift(); return 54 - dgLog.length; };
