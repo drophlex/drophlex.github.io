@@ -101,9 +101,10 @@ def pack1(a):
             L = []
             for m, rs in albums.items():
                 rs.sort(key=lambda r: (r[4] or "9999", int(r[1]))); best = next((r for r in rs if r[3] and r[12]), None) or next((r for r in rs if r[12]), rs[0])
-                L.append([best[7], best[6], best[11], best[12], int(m) if m[0] != "r" else 0, [[int(r[1]), int(r[4] or 0), r[5], r[8], r[9].replace("\x1f", ", ")] for r in rs[:60]]])
+                # a pressing that says it another way ("The Man-Machine" of "Die Mensch-Maschine") keeps its own title and artist
+                L.append([best[7], best[6], best[11], best[12], int(m) if m[0] != "r" else 0, [[int(r[1]), int(r[4] or 0), r[5], r[8], r[9].replace("\x1f", ", ")] + ([r[7] if r[7] != best[7] else 0, r[6] if r[6] != best[6] else 0] if r[7] != best[7] or r[6] != best[6] else []) for r in rs[:1500]]])
                 n = len(rs); at = f"{s}.{rs[0][1]}"
-                ix("t" + key(best[7]), f"{at}.{n}")
+                for z in {key(r[7]) for r in rs}: ix("t" + z, f"{at}.{n}")
                 for r in rs:
                     for c in r[9].split("\x1f"):
                         c = ck(c)

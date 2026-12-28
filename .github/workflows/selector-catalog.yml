@@ -29,9 +29,16 @@ jobs:
           else curl -sSL --retry 5 "$URL" -o /tmp/r.gz; ls -la /tmp/r.gz; time (gzip -dc /tmp/r.gz | python3 workers/selector/catalog/build.py parse /tmp/cat); rm /tmp/r.gz; fi
           du -sh /tmp/cat
       - name: Pack it
-        run: time python3 workers/selector/catalog/build.py pack /tmp/cat /tmp/catalog.bin && ls -la /tmp/catalog.bin
+        run: |
+          mkdir -p /tmp/o; N="$YM-${{ github.run_number }}"; echo "N=$N" >> $GITHUB_ENV
+          time python3 workers/selector/catalog/build.py pack /tmp/cat /tmp/o/catalog-$N.bin; rm -rf /tmp/cat
+          time python3 workers/selector/catalog/words.py /tmp/o/catalog-$N.bin /tmp/o/words-$N.bin; ls -la /tmp/o; echo "$N" > /tmp/o/current.txt
       - name: Publish
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release view selector-catalog >/dev/null 2>&1 || gh release create selector-catalog --title "Selector vinyl catalogue" --notes "Built from the Discogs monthly data dump (CC0)." --latest=false
-          gh release upload selector-catalog /tmp/catalog.bin --clobber
+          # the files first, the pointer last: the server only sees a finished catalogue
+          gh release upload selector-catalog /tmp/o/catalog-$N.bin /tmp/o/words-$N.bin --clobber
+          gh release upload selector-catalog /tmp/o/current.txt --clobber
+          # keep the previous edition, drop the older ones (catalog.bin stays while old servers use it)
+          for k in catalog words; do gh release view selector-catalog --json assets -q '.assets | sort_by(.createdAt) | .[].name' | grep "^$k-" | head -n -2 | xargs -r -n1 gh release delete-asset selector-catalog -y; done
