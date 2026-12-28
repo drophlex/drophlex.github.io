@@ -1,0 +1,37 @@
+name: Polaris Selector · camera test
+on:
+  push: { branches: [selector-camera], paths: ["native/selector/**", "selector/**", ".github/workflows/selector-camera-test.yml"] }
+  workflow_dispatch:
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Web app into the iOS project
+        working-directory: native/selector
+        run: npm ci && npm run sync
+      - name: Compile for a real iPhone (no signature)
+        working-directory: native/selector/ios/App
+        run: |
+          set -o pipefail; sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build > /tmp/dev.log 2>&1 || { grep -E "error:" /tmp/dev.log | sort -u | head -30; exit 1; }
+          grep -E "PolarisVision.swift.*warning:" /tmp/dev.log | sort -u | head -20
+      - name: Build for the simulator
+        working-directory: native/selector/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build > /tmp/sim.log 2>&1 || { grep -E "error:" /tmp/sim.log | sort -u | head -30; exit 1; }
+      - name: Run it
+        run: |
+          pip3 install -q --break-system-packages pillow numpy; mkdir -p /tmp/t; python3 native/selector/tests/scenes.py native/selector/tests/records.json /tmp/t; ls -la /tmp/t
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=[x for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if 'iPhone' in x['name'] and 'Pro' in x['name']];print(d[-1]['udid'])")
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null; A=$(find /tmp/dd/Build/Products -name App.app -maxdepth 3 | head -1); xcrun simctl install $D "$A"; xcrun simctl privacy $D grant camera mx.polarissoundlab.selector || true
+          export SIMCTL_CHILD_PSL_TEST_IMAGE=/tmp/t/camera.jpg SIMCTL_CHILD_PSL_TEST_JS=/tmp/t/test.js SIMCTL_CHILD_PSL_TEST_OUT=/tmp/t/out.txt
+          xcrun simctl launch $D mx.polarissoundlab.selector; S=0
+          for i in $(seq 1 300); do sleep 1; if [ $S = 0 ] && grep -q SHOT /tmp/t/out.txt 2>/dev/null; then xcrun simctl io $D screenshot /tmp/t/1-camera.png; S=1; fi; grep -q FIN /tmp/t/out.txt 2>/dev/null && break; done
+          xcrun simctl io $D screenshot /tmp/t/2-answer.png; echo ---; cat /tmp/t/out.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: camera-test, path: "/tmp/t/*.png\n/tmp/t/out.txt" }

@@ -51,12 +51,30 @@
       // long numbers on their own (Sony, BMG, Warner reissues): 88725470451, 0602445678
       for (const m of s.matchAll(/\b(\d{8,12})\b/g)) add(m[1], base * 0.6);
     }
-    return [...out.values()].sort((a, b) => b.w - a.w).slice(0, 4);
+    // numbers with an unusual shape: a short line of its own ("1C 064-400 002", "ATM 31", "7220", "SP45-024"). Searched too, but never enough on their own
+    const weak = new Map();
+    for (const l of lines) {
+      const s = String(l.text || "").toUpperCase().normalize("NFKC").replace(/[\u200b-\u200d\ufeff]/g, "").replace(/[\u2010-\u2015\u2212]/g, "-").trim();
+      for (let part of s.split(/\s{3,}|[|•·;,()[\]]|\s[-–]\s/)) {
+        part = part.replace(/^(?:CAT(?:ALOG(?:UE)?)?|ORDER|REF|N[O0UÚ]M?|NR|Nº|N°|LC)[.:#\s]*(?:N[O0]|NR)?[.:#\s]+(?=[A-Z]*[\s.-]?\d)/, "").replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, "");
+        if (!/^[A-Z0-9][A-Z0-9 ./-]{1,19}$/.test(part)) continue;
+        const k = catKey(part), dg = (k.match(/\d/g) || []).length, w = part.split(/[ ./-]+/); if (k.length < 3 || k.length > 16 || !dg || out.has(k) || w.length > 5) continue;
+        if (/^(19|20)\d\d$|^(33|45|78)(13|RPM|TOURS|UPM|GIRI)?$|^\d{1,2}[:.]\d\d$/.test(k) || /^\d{1,2}[:.]\d\d$/.test(part)) continue; // a year, a speed, a length
+        if (/^\d{1,3}(G|GR|GRAM|CM|IN|RPM|LP|LPS|CD|CDS|MIN|KHZ|HZ|DB|BIT|TH|ST|ND|RD)$/.test(k) || /^(SIDE|LADO|CARA|FACE|SEITE|PART|VOL|TRACK|DISC|DISCO|DISK|RECORD|LP|TIME|BPM|MADE|IN|PART[EI]?)[ .]?[A-D\d]{1,3}$/.test(part)) continue;
+        if (dg === k.length ? k.length < 3 || w.some((x) => x.length === 4 && /^(19|20)/.test(x)) && k.length < 6 : false) continue;
+        if (w.some((x) => /^[A-Z]{6,}$/.test(x) && x.length > k.length * 0.6)) continue; // a word with a number after it: a title, not a code
+        if (/^[A-D]\d$/.test(k)) continue;
+        const v = 0.5 + (dg === k.length ? 0 : 0.3) + (/[ .-]/.test(part) ? 0.1 : 0) + Math.min(0.2, dg * 0.04) - (w.length > 3 ? 0.1 : 0);
+        const o = weak.get(k); if (!o || o.w < v) weak.set(k, { text: part, key: k, w: v, weak: true });
+      }
+    }
+    const sure = [...out.values()].sort((a, b) => b.w - a.w).slice(0, 4);
+    return [...sure, ...[...weak.values()].filter((x) => !sure.some((y) => y.key.includes(x.key))).sort((a, b) => b.w - a.w).slice(0, 4)];
   }
 
   /** the big words: lines sorted by print size, without legal text, track lists or numbers */
   function headline(lines, cats = []) {
-    const rows = [], ck = new Set(cats.map((c) => c.key));
+    const rows = [], ck = new Set(cats.filter((c) => !c.weak).map((c) => c.key));
     for (const l of lines) {
       const t = String(l.text || "").replace(/\s+/g, " ").trim(); if (!t) continue;
       const ws = words(t), real = ws.filter((w) => w.length > 1 && !STOP.has(w) && !/^\d+$/.test(w));
@@ -82,7 +100,7 @@
     const all = (lines || []).filter((l) => l && l.text);
     const cats = catalogue(all);
     // a label's name printed in front of the number (VERTIGO 6360 011): the number alone is what the archive files
-    for (const c of [...cats]) { const lw = c.text.match(/^([A-Z&]+)[\s.-]+(?=\d)/); if (lw && LABELS.has(fold(lw[1]))) { const t = c.text.slice(lw[0].length), k = catKey(t); if (k.length >= 4 && !cats.some((x) => x.key === k)) cats.push({ text: t, key: k, w: c.w + 0.1 }); } }
+    for (const c of [...cats]) { const lw = c.text.match(/^([A-Z&]+)[\s.-]+(?=\d)/); if (lw && LABELS.has(fold(lw[1]))) { const t = c.text.slice(lw[0].length), k = catKey(t); if (k.length >= 4 && !cats.some((x) => x.key === k)) cats.push({ text: t, key: k, w: c.w + 0.1, weak: c.weak }); } }
     cats.sort((a, b) => b.w - a.w);
     const big = headline(all, cats);
     const text = fold(all.map((l) => l.text).join(" ")), toks = new Set(words(text).filter((w) => w.length > 1 && !STOP.has(w)));
@@ -93,7 +111,7 @@
   /** the searches to run, most precise first (Discogs query strings) */
   function plan(ev) {
     const q = [];
-    for (const c of ev.cats.slice(0, 2)) {
+    for (const c of [...ev.cats.filter((x) => !x.weak).slice(0, 2), ...ev.cats.filter((x) => x.weak).slice(0, 3)]) {
       q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.text)}` }); if (c.text !== c.key) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.key)}` });
       // the camera's usual slips inside the number part: O→0, I/L→1, S→5, B→8 (letters before the first digit stay letters)
       const m = c.text.match(/^([A-Z]*[\s.-]?)(.*)$/), fixd = m ? m[1] + m[2].replace(/[OQD]/g, "0").replace(/[IL|]/g, "1").replace(/S/g, "5").replace(/B/g, "8") : c.text;
@@ -107,7 +125,7 @@
       q.push({ kind: "text", qs: `artist=${encodeURIComponent(b[1])}&release_title=${encodeURIComponent(b[0])}` });
       q.push({ kind: "text", qs: `q=${encodeURIComponent(b.slice(0, 2).join(" "))}` });
     } else if (b.length) q.push({ kind: "text", qs: `q=${encodeURIComponent(b[0])}` + (ev.label ? `&label=${encodeURIComponent(ev.label)}` : "") });
-    const seen = new Set(); return q.filter((x) => !seen.has(x.qs) && seen.add(x.qs)).slice(0, 8);
+    const seen = new Set(); return q.filter((x) => !seen.has(x.qs) && seen.add(x.qs)).slice(0, 10);
   }
 
   /** how well a candidate fits the evidence: 0…100 and why */
@@ -117,8 +135,9 @@
     if (ev.codes.length && codes.some((x) => ev.codes.includes(x))) { s += 100; why.push("code"); }
     // a pressing can carry several catalogue numbers ("R1 643817, BMGCAT462BOX")
     const cks = String(c.catno || "").split(/[,;/]|\s+&\s+/).map(catKey).filter((k) => k.length >= 3);
-    if (cks.some((ck) => ev.cats.some((x) => x.key === ck))) { s += 60; why.push("cat"); }
-    else if (cks.some((ck) => ck.length >= 5 && ev.cats.some((x) => x.key.length >= 5 && (x.key.includes(ck) || ck.includes(x.key))))) { s += 25; why.push("cat~"); }
+    if (cks.some((ck) => ev.cats.some((x) => !x.weak && x.key === ck))) { s += 60; why.push("cat"); }
+    else if (cks.some((ck) => ev.cats.some((x) => x.weak && x.key === ck))) { s += 34; why.push("catw"); } // a plain number is shared by many records: it needs the words too
+    else if (cks.some((ck) => ck.length >= 5 && ev.cats.some((x) => !x.weak && x.key.length >= 5 && (x.key.includes(ck) || ck.includes(x.key))))) { s += 25; why.push("cat~"); }
     const ct = [...new Set(words(`${c.artist} ${c.title}`).filter((w) => w.length > 1 && !STOP.has(w)))];
     if (ct.length && ev.toks.size) {
       const hit = ct.filter((w) => ev.toks.has(w) || ev.text.includes(w)).length, f1 = hit / ct.length;
@@ -152,6 +171,7 @@
     const gap = a._s - (b ? b._s : 0), why = a._why || [];
     if (why.includes("code") && (!b || !(b._why || []).includes("code") || b.master === a.master)) return { sure: true, how: "code" };
     if (why.includes("cat") && (a._f1 >= 0.5 || why.includes("cover")) && gap >= 12) return { sure: true, how: "cat" };
+    if (why.includes("catw") && a._f1 >= 0.75 && gap >= 12) return { sure: true, how: "cat" };
     if (why.includes("cover") && why.includes("text") && a._s >= 70 && gap >= 18) return { sure: true, how: "cover" };
     return { sure: false };
   }

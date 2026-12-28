@@ -1,8 +1,8 @@
 import Foundation
 import UIKit
 import Vision
-import VisionKit
-import AVFoundation
+import CoreImage
+@preconcurrency import AVFoundation
 import WebKit
 import Capacitor
 
@@ -10,26 +10,17 @@ import Capacitor
 class SelectorViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(PolarisVisionPlugin())
+        #if targetEnvironment(simulator)
+        if let w = bridge?.webView { SimCamera.script(w) }
+        #endif
     }
-}
-
-// MARK: - Polaris colours and type (same as the app: paper, ink, hot, cyan)
-
-enum PS {
-    static let paper = UIColor(red: 0xf2 / 255, green: 0xef / 255, blue: 0xe6 / 255, alpha: 1)
-    static let ink = UIColor(red: 0x0b / 255, green: 0x0b / 255, blue: 0x0d / 255, alpha: 1)
-    static let hot = UIColor(red: 1, green: 0x4d / 255, blue: 0x1a / 255, alpha: 1)
-    static let cyan = UIColor(red: 0x1a / 255, green: 0xe0 / 255, blue: 1, alpha: 1)
-    static let ok = UIColor(red: 0x0a / 255, green: 0x9b / 255, blue: 0x5a / 255, alpha: 1)
-    static func head(_ size: CGFloat) -> UIFont { UIFont.systemFont(ofSize: size, weight: .black, width: .condensed) }
-    static func mono(_ size: CGFloat, _ bold: Bool = false) -> UIFont { UIFont.monospacedSystemFont(ofSize: size, weight: bold ? .bold : .regular) }
 }
 
 // MARK: - The plugin
 
 /// Reads records with Apple's own eyes, all on the phone:
 ///  · analyze: one picture (words + retail barcodes), coordinates 0…1, top-left origin
-///  · live*: Apple's Live Text camera (VisionKit) full screen in Polaris' colours; it streams what it reads to the app
+///  · cam*: the phone's own camera behind the page (macro lens, full-size photos, tap to focus)
 ///  · print: stickers and sheets through AirPrint (or Save to Files / Share from the same sheet)
 @objc(PolarisVisionPlugin)
 public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -38,27 +29,31 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "analyze", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "liveAvailable", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "liveStart", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "liveUpdate", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "liveShoot", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "liveStop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camAim", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camTorch", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camZoom", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camFocus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camShoot", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise)
     ]
     private let queue = DispatchQueue(label: "mx.polarissoundlab.selector.vision", qos: .userInitiated)
     static let wanted = ["en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR"]
-    private var live: UIViewController?
+    private var cam: PolarisCamera?
+    #if targetEnvironment(simulator)
+    private var sim: SimCamera?
+    #endif
     private var printer: StickerPrinter?
 
     @objc func available(_ call: CAPPluginCall) {
-        Task { @MainActor in
-            call.resolve(["text": true, "codes": true, "engine": "apple-vision", "live": Self.liveOk, "print": true])
+        DispatchQueue.main.async {
+            var cam = PolarisCamera.lens() != nil
+            #if targetEnvironment(simulator)
+            cam = SimCamera.picture != nil
+            #endif
+            call.resolve(["text": true, "codes": true, "engine": "apple-vision", "cam": cam, "print": true])
         }
-    }
-
-    @MainActor static var liveOk: Bool {
-        if #available(iOS 16.0, *) { return DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
-        return false
     }
 
     // MARK: one picture
@@ -141,66 +136,71 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    // MARK: live camera
+    // MARK: the camera
 
-    @objc func liveAvailable(_ call: CAPPluginCall) { Task { @MainActor in call.resolve(["live": Self.liveOk]) } }
-
-    @objc func liveStart(_ call: CAPPluginCall) {
-        let opts = LiveOptions(call)
-        Task { @MainActor in
-            guard Self.liveOk else { call.reject("unavailable"); return }
-            if let open = self.live as? LiveScanController {
-                open.restart(opts); call.resolve(["live": true]); return
-            }
-            AVCaptureDevice.requestAccess(for: .video) { granted in
-                Task { @MainActor in
-                    guard granted else { call.reject("denied"); return }
-                    let vc = LiveScanController(opts: opts)
-                    vc.onRead = { [weak self] r in self?.notifyListeners("liveRead", data: r) }
-                    vc.onAction = { [weak self] a in self?.notifyListeners("liveAction", data: a) }
-                    vc.modalPresentationStyle = .fullScreen
-                    self.live = vc
-                    guard let host = self.bridge?.viewController else { call.reject("no window"); return }
-                    host.present(vc, animated: true) {
-                        if vc.begin() { call.resolve(["live": true]) } else { self.live = nil; vc.dismiss(animated: false); call.reject("unavailable") }
-                    }
+    @objc func camStart(_ call: CAPPluginCall) {
+        let aim = Self.rect(call), frames = call.getBool("frames") ?? false
+        DispatchQueue.main.async {
+            self.closeCam()
+            guard let web = self.bridge?.webView, let host = web.superview else { call.reject("no window"); return }
+            #if targetEnvironment(simulator)
+            if let f = SimCamera.picture { self.sim = SimCamera(f, under: web, in: host, aim: aim); self.clear(web, true); call.resolve(["torch": false, "lens": "simulator", "zoom": 1]); return }
+            #endif
+            AVCaptureDevice.requestAccess(for: .video) { ok in DispatchQueue.main.async {
+                guard ok else { call.reject("denied"); return }
+                let c = PolarisCamera(); self.cam = c
+                c.onEvent = { [weak self] n, d in self?.notifyListeners(n, data: d) }
+                c.view.frame = host.bounds; c.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                host.insertSubview(c.view, belowSubview: web)
+                c.aim(aim, frames: frames)
+                c.start { info in
+                    guard self.cam === c else { call.reject("closed"); return }
+                    guard let info = info else { self.closeCam(); call.reject("unavailable"); return }
+                    self.clear(web, true); UIApplication.shared.isIdleTimerDisabled = true; call.resolve(info)
                 }
+            } }
+        }
+    }
+    @objc func camAim(_ call: CAPPluginCall) { let r = Self.rect(call), f = call.getBool("frames") ?? false; DispatchQueue.main.async { self.cam?.aim(r, frames: f); call.resolve() } }
+    @objc func camTorch(_ call: CAPPluginCall) { cam?.torch(call.getBool("on") ?? false); call.resolve() }
+    @objc func camZoom(_ call: CAPPluginCall) { cam?.zoom(call.getDouble("k") ?? 1); call.resolve() }
+    @objc func camFocus(_ call: CAPPluginCall) { let p = CGPoint(x: call.getDouble("x") ?? 0, y: call.getDouble("y") ?? 0); DispatchQueue.main.async { self.cam?.focus(p); call.resolve() } }
+    @objc func camStop(_ call: CAPPluginCall) { DispatchQueue.main.async { self.closeCam(); call.resolve() } }
+
+    /// the shutter: a real photo of what is in the guide, read at full size; the picture comes back smaller, for the screen
+    @objc func camShoot(_ call: CAPPluginCall) {
+        let finish: (CGImage?) -> Void = { cg in
+            guard let cg = cg else { call.reject("no photo"); return }
+            self.queue.async {
+                var r = (try? Self.read(cg, text: true, codes: true, fast: false, byWidth: true)) ?? ["lines": [], "codes": []]
+                let small = Self.upright(UIImage(cgImage: cg), max: 1200) ?? cg
+                r["image"] = UIImage(cgImage: small).jpegData(compressionQuality: 0.86)?.base64EncodedString() ?? ""
+                r["sharp"] = Double(PolarisCamera.crisp(cg)); call.resolve(r)
             }
         }
-    }
-
-    @objc func liveUpdate(_ call: CAPPluginCall) {
-        let d = call.options as? [String: Any] ?? [:]
         DispatchQueue.main.async {
-            if #available(iOS 16.0, *), let vc = self.live as? LiveScanController { vc.update(d) }
-            call.resolve()
+            #if targetEnvironment(simulator)
+            if let s = self.sim { finish(s.cut()); return }
+            #endif
+            guard let c = self.cam else { call.reject("not open"); return }
+            c.shoot(done: finish)
         }
     }
 
-    /// the shutter: a real photo, read as carefully as the phone can, returned with the picture
-    @objc func liveShoot(_ call: CAPPluginCall) {
-        let keep = call.getBool("keep") ?? false
-        DispatchQueue.main.async {
-            guard #available(iOS 16.0, *), let vc = self.live as? LiveScanController else { call.reject("not live"); return }
-            vc.shoot(keep: keep) { img in
-                guard let img = img, let cg = Self.upright(img, max: 1600) else { call.reject("no photo"); return }
-                self.queue.async {
-                    var r = (try? Self.read(cg, text: true, codes: true, fast: false, byWidth: true)) ?? ["lines": [], "codes": []]
-                    let ui = UIImage(cgImage: cg)
-                    if let j = ui.jpegData(compressionQuality: 0.85) { r["image"] = j.base64EncodedString() }
-                    call.resolve(r)
-                }
-            }
-        }
+    static func rect(_ c: CAPPluginCall) -> CGRect { CGRect(x: c.getDouble("x") ?? 0, y: c.getDouble("y") ?? 0, width: c.getDouble("w") ?? 0, height: c.getDouble("h") ?? 0) }
+    /// while the camera is open the page has no background of its own
+    @MainActor private func clear(_ web: UIView, _ on: Bool) {
+        let paper = UIColor(red: 0xf2 / 255, green: 0xef / 255, blue: 0xe6 / 255, alpha: 1)
+        web.isOpaque = !on; web.backgroundColor = on ? .clear : paper
+        if let w = web as? WKWebView { w.scrollView.backgroundColor = on ? .clear : paper }
     }
-
-    @objc func liveStop(_ call: CAPPluginCall) {
-        DispatchQueue.main.async {
-            guard let vc = self.live else { call.resolve(); return }
-            self.live = nil
-            if #available(iOS 16.0, *), let l = vc as? LiveScanController { l.end() }
-            vc.dismiss(animated: call.getBool("animated") ?? true) { call.resolve() }
-        }
+    @MainActor private func closeCam() {
+        #if targetEnvironment(simulator)
+        sim?.view.removeFromSuperview(); sim = nil
+        #endif
+        cam?.stop(); cam?.view.removeFromSuperview(); cam = nil
+        UIApplication.shared.isIdleTimerDisabled = false
+        if let w = bridge?.webView { clear(w, false) }
     }
 
     /// a photo, upright and at most `max` px on its long side
@@ -229,382 +229,239 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-// MARK: - Live options
+// MARK: - The camera
 
-struct LiveOptions {
-    var lang = "en"
-    var hint = ""
-    var known = 0
-    init(_ call: CAPPluginCall) {
-        lang = call.getString("lang") ?? "en"
-        hint = call.getString("hint") ?? ""
-        known = call.getInt("known") ?? 0
+/// The iPhone's own camera, drawn behind the web view (which turns transparent while it is open), so the app keeps its one screen.
+///  · the multi-lens device: iOS moves to the macro lens by itself when a label is too close for the main one
+///  · barcodes are read by the camera hardware; the shutter waits for focus and stillness, takes a full photo and keeps the sharper of two
+final class PolarisCamera: NSObject, AVCaptureMetadataOutputObjectsDelegate, AVCaptureVideoDataOutputSampleBufferDelegate, AVCapturePhotoCaptureDelegate {
+    final class Preview: UIView {
+        override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+        var video: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+        var onLayout: (() -> Void)?
+        override func layoutSubviews() { super.layoutSubviews(); onLayout?() }
     }
-    var es: Bool { lang == "es" }
-    func t(_ en: String, _ es: String) -> String { self.es ? es : en }
-}
+    let view = Preview()
+    var onEvent: ((String, [String: Any]) -> Void)?
+    private let session = AVCaptureSession(), work = DispatchQueue(label: "mx.polarissoundlab.selector.camera", qos: .userInitiated)
+    private let photo = AVCapturePhotoOutput(), video = AVCaptureVideoDataOutput(), codes = AVCaptureMetadataOutput()
+    private var device: AVCaptureDevice?
+    private var guide = CGRect.zero                         // the guide on screen, in points
+    private let lock = NSLock()
+    private var normGuide = CGRect(x: 0, y: 0, width: 1, height: 1), turn = CGImagePropertyOrientation.right, wantFrames = false
+    private var base: CGFloat = 1, top: CGFloat = 4         // zoom that means "1x", and the most we allow
+    private var lastFrame = CFAbsoluteTimeGetCurrent(), lastState = "", stateSince = CFAbsoluteTimeGetCurrent(), thumb: [UInt8] = [], motion: Float = 1, sharp: Float = 0, best: Float = 0
+    private let ci = CIContext(options: [.cacheIntermediates: false])
+    private var shots: [Int64: (CGImage?, CGImagePropertyOrientation) -> Void] = [:]
+    private var observers: [NSObjectProtocol] = []
 
-// MARK: - Live scanner (Apple's Live Text camera, VisionKit)
-
-@available(iOS 16.0, *)
-final class LiveScanController: UIViewController, DataScannerViewControllerDelegate {
-    var onRead: (([String: Any]) -> Void)?
-    var onAction: (([String: Any]) -> Void)?
-    private var opts: LiveOptions
-    private let scanner: DataScannerViewController
-    private var items: [RecognizedItem] = []
-    private var pump: Timer?
-    private var lastSig = ""
-    private var lastSent = Date.distantPast
-    private var paused = false
-    private var torchOn = false
-
-    // overlay
-    private let top = UIView(), stripe = StripeView(), titleL = UILabel(), jp = UILabel(), closeB = UIButton(type: .system), torchB = UIButton(type: .system)
-    private let frameV = BracketView(), liveL = UILabel(), statusL = UILabel()
-    private let chips = UIStackView(), chipCode = Chip(), chipCat = Chip(), chipWords = Chip()
-    private let card = UIControl(), cardImg = UIImageView(), cardTitle = UILabel(), cardSub = UILabel(), cardScore = UILabel()
-    private let bottom = UIView(), shutter = ShutterButton(), typeB = UIButton(type: .system), handB = UIButton(type: .system), countL = UILabel()
-    private var imgTask: URLSessionDataTask?
-
-    init(opts: LiveOptions) {
-        self.opts = opts
-        var langs = PolarisVisionPlugin.wanted
-        let supported = Set(DataScannerViewController.supportedTextRecognitionLanguages)
-        langs = langs.filter { supported.contains($0) }
-        scanner = DataScannerViewController(
-            recognizedDataTypes: [.text(languages: langs), .barcode(symbologies: [.ean13, .ean8, .upce])],
-            qualityLevel: .accurate,
-            recognizesMultipleItems: true,
-            isHighFrameRateTrackingEnabled: true,
-            isPinchToZoomEnabled: true,
-            isGuidanceEnabled: true,
-            isHighlightingEnabled: true)
-        super.init(nibName: nil, bundle: nil)
-    }
-    required init?(coder: NSCoder) { fatalError() }
-
-    override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
-    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        view.backgroundColor = PS.ink
-        addChild(scanner)
-        scanner.view.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scanner.view)
-        scanner.didMove(toParent: self)
-        scanner.delegate = self
-        buildOverlay()
-        NSLayoutConstraint.activate([
-            scanner.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scanner.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scanner.view.topAnchor.constraint(equalTo: top.bottomAnchor),
-            scanner.view.bottomAnchor.constraint(equalTo: bottom.topAnchor)
-        ])
+    /// triple, dual wide (both have the macro lens on the phones that need it), then the single lens of the simpler phones
+    static func lens() -> AVCaptureDevice? {
+        for t in [AVCaptureDevice.DeviceType.builtInTripleCamera, .builtInDualWideCamera, .builtInWideAngleCamera] {
+            if let d = AVCaptureDevice.default(t, for: .video, position: .back) { return d }
+        }
+        return AVCaptureDevice.default(for: .video)
     }
 
-    func begin() -> Bool {
-        do { try scanner.startScanning() } catch { return false }
-        paused = false
-        pump?.invalidate()
-        pump = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in self?.emit() }
-        return true
-    }
-
-    func restart(_ o: LiveOptions) {
-        opts = o
-        statusL.text = o.hint.isEmpty ? opts.t("Hold the record still…", "Deja el disco quieto…") : o.hint
-        card.isHidden = true
-        lastSig = ""
-        if !scanner.isScanning { try? scanner.startScanning() }
-        paused = false
-    }
-
-    func end() {
-        pump?.invalidate(); pump = nil
-        if scanner.isScanning { scanner.stopScanning() }
-        setTorch(false)
-    }
-
-    // MARK: what the camera reads, a few times a second
-
-    func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { items = allItems }
-    func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { items = allItems }
-    func dataScanner(_ dataScanner: DataScannerViewController, didRemove removedItems: [RecognizedItem], allItems: [RecognizedItem]) { items = allItems }
-    func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
-        onAction?(["a": "error"])
-    }
-
-    private func emit() {
-        guard !paused else { return }
-        let vb = scanner.view.bounds
-        guard vb.width > 10 else { return }
-        let W = vb.width
-        var lines: [[String: Any]] = [], codes: [[String: Any]] = []
-        for it in items {
-            switch it {
-            case .text(let t):
-                let b = t.bounds
-                let xs = [b.topLeft.x, b.topRight.x, b.bottomLeft.x, b.bottomRight.x], ys = [b.topLeft.y, b.topRight.y, b.bottomLeft.y, b.bottomRight.y]
-                let minX = xs.min() ?? 0, maxX = xs.max() ?? 0, minY = ys.min() ?? 0
-                // the height of the print, along the text (works when the record is tilted)
-                let hL = hypot(b.bottomLeft.x - b.topLeft.x, b.bottomLeft.y - b.topLeft.y), hR = hypot(b.bottomRight.x - b.topRight.x, b.bottomRight.y - b.topRight.y)
-                let rows = t.transcript.split(whereSeparator: \.isNewline).map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-                guard !rows.isEmpty else { continue }
-                let rowH = ((hL + hR) / 2) / CGFloat(rows.count)
-                for (i, row) in rows.enumerated() {
-                    lines.append(["text": row, "conf": 0.9,
-                                  "x": Double(minX / W), "y": Double((minY + rowH * CGFloat(i)) / W),
-                                  "w": Double((maxX - minX) / W), "h": Double(rowH / W)])
-                }
-            case .barcode(let c):
-                guard let v = c.payloadStringValue else { continue }
-                codes.append(["value": v, "format": PolarisVisionPlugin.fmt(c.observation.symbology)])
-            @unknown default: break
+    func start(done: @escaping ([String: Any]?) -> Void) {
+        view.video.session = session; view.video.videoGravity = .resizeAspectFill; view.backgroundColor = .black
+        view.onLayout = { [weak self] in self?.place() }
+        work.async { [self] in
+            guard let d = Self.lens(), let input = try? AVCaptureDeviceInput(device: d) else { DispatchQueue.main.async { done(nil) }; return }
+            session.beginConfiguration(); session.sessionPreset = .photo
+            guard session.canAddInput(input), session.canAddOutput(photo) else { session.commitConfiguration(); DispatchQueue.main.async { done(nil) }; return }
+            session.addInput(input); session.addOutput(photo); device = d
+            photo.maxPhotoQualityPrioritization = .balanced
+            if session.canAddOutput(video) {
+                video.alwaysDiscardsLateVideoFrames = true
+                video.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange]
+                video.setSampleBufferDelegate(self, queue: work); session.addOutput(video)
+            }
+            if session.canAddOutput(codes) {
+                session.addOutput(codes); codes.setMetadataObjectsDelegate(self, queue: work)
+                codes.metadataObjectTypes = [.ean13, .ean8, .upce].filter { codes.availableMetadataObjectTypes.contains($0) }
+            }
+            session.commitConfiguration()
+            // on a multi-lens camera zoom 1 is the ultra wide: start where the main lens begins
+            let sw = d.virtualDeviceSwitchOverVideoZoomFactors.map { CGFloat(truncating: $0) }
+            let wide = d.constituentDevices.contains { $0.deviceType == .builtInUltraWideCamera }
+            base = wide ? (sw.first ?? 1) : 1; top = min(d.maxAvailableVideoZoomFactor, base * 5)
+            configure { $0.videoZoomFactor = self.base; self.relax($0) }
+            session.startRunning()
+            DispatchQueue.main.async {
+                self.place()
+                let n = NotificationCenter.default
+                self.observers.append(n.addObserver(forName: .AVCaptureSessionRuntimeError, object: self.session, queue: nil) { [weak self] _ in self?.work.async { self?.session.startRunning() } })
+                self.observers.append(n.addObserver(forName: .AVCaptureDeviceSubjectAreaDidChange, object: d, queue: nil) { [weak self] _ in self?.work.async { self?.configure { self?.relax($0) } } })
+                done(["torch": d.hasTorch, "lens": d.localizedName, "zoom": Double(self.top / self.base)])
             }
         }
-        let sig = (lines.compactMap { $0["text"] as? String } + codes.compactMap { $0["value"] as? String }).joined(separator: "|")
-        // only what changed, plus a heartbeat so the app can count how long a reading has held
-        if sig == lastSig && Date().timeIntervalSince(lastSent) < 0.9 { return }
-        lastSig = sig; lastSent = Date()
-        onRead?(["lines": lines, "codes": codes, "zoom": 1])
     }
 
-    // MARK: the app talks back: chips, status, the record it thinks it is
+    func stop() {
+        observers.forEach { NotificationCenter.default.removeObserver($0) }; observers = []
+        onEvent = nil
+        work.async { [self] in configure { if $0.hasTorch { $0.torchMode = .off } }; if session.isRunning { session.stopRunning() } }
+    }
 
-    func update(_ d: [String: Any]) {
-        if let s = d["status"] as? String { statusL.text = s; statusL.textColor = (d["good"] as? Bool ?? false) ? PS.ok : PS.ink }
-        if let c = d["code"] as? String { chipCode.set(opts.t("BARCODE", "CÓDIGO"), c) }
-        if let c = d["cat"] as? String { chipCat.set(opts.t("CAT. NO.", "CATÁLOGO"), c) }
-        if let c = d["words"] as? String { chipWords.set(opts.t("WORDS", "PALABRAS"), c) }
-        if let n = d["count"] as? Int { countL.text = n > 0 ? opts.t("+\(n) this session", "+\(n) en esta sesión") : "" }
-        if let busy = d["busy"] as? Bool { frameV.busy = busy }
-        if let p = d["pause"] as? Bool { paused = p; if p { scanner.stopScanning() } else if !scanner.isScanning { try? scanner.startScanning() } }
-        if let g = d["guess"] as? [String: Any] {
-            card.isHidden = false
-            cardTitle.text = g["title"] as? String ?? ""
-            cardSub.text = g["sub"] as? String ?? ""
-            cardScore.text = g["score"] as? String ?? ""
-            cardImg.image = nil
-            imgTask?.cancel()
-            if let u = g["thumb"] as? String, let url = URL(string: u) {
-                imgTask = URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
-                    guard let data = data, let im = UIImage(data: data) else { return }
-                    DispatchQueue.main.async { self?.cardImg.image = im }
-                }
-                imgTask?.resume()
+    private func configure(_ f: (AVCaptureDevice) -> Void) { guard let d = device, (try? d.lockForConfiguration()) != nil else { return }; f(d); d.unlockForConfiguration() }
+    /// focus and light follow the middle of the picture
+    private func relax(_ d: AVCaptureDevice) {
+        let mid = CGPoint(x: 0.5, y: 0.5)
+        if d.isFocusPointOfInterestSupported { d.focusPointOfInterest = mid }
+        if d.isFocusModeSupported(.continuousAutoFocus) { d.focusMode = .continuousAutoFocus }
+        if d.isExposurePointOfInterestSupported { d.exposurePointOfInterest = mid }
+        if d.isExposureModeSupported(.continuousAutoExposure) { d.exposureMode = .continuousAutoExposure }
+        d.isSubjectAreaChangeMonitoringEnabled = false
+    }
+
+    func torch(_ on: Bool) { work.async { self.configure { if $0.hasTorch { $0.torchMode = on ? .on : .off } } } }
+    func zoom(_ k: Double) { work.async { self.configure { let z = min(self.top, max(self.base, self.base * CGFloat(k))); $0.ramp(toVideoZoomFactor: z, withRate: 12) } } }
+    func focus(_ p: CGPoint) {
+        let q = view.video.captureDevicePointConverted(fromLayerPoint: p)
+        work.async { self.configure { d in
+            if d.isFocusPointOfInterestSupported, d.isFocusModeSupported(.autoFocus) { d.focusPointOfInterest = q; d.focusMode = .autoFocus }
+            if d.isExposurePointOfInterestSupported, d.isExposureModeSupported(.continuousAutoExposure) { d.exposurePointOfInterest = q; d.exposureMode = .continuousAutoExposure }
+            d.isSubjectAreaChangeMonitoringEnabled = true; self.best = 0
+        } }
+    }
+    func aim(_ r: CGRect, frames: Bool) { guide = r; lock.lock(); wantFrames = frames; lock.unlock(); place() }
+
+    /// where the guide falls on the sensor; asked again whenever the screen turns or changes size
+    private func place() {
+        guard view.bounds.width > 10 else { return }
+        let o = view.window?.windowScene?.interfaceOrientation ?? .portrait
+        let vo: AVCaptureVideoOrientation = o == .landscapeLeft ? .landscapeLeft : o == .landscapeRight ? .landscapeRight : o == .portraitUpsideDown ? .portraitUpsideDown : .portrait
+        if let c = view.video.connection, c.isVideoOrientationSupported { c.videoOrientation = vo }
+        let g = guide.isEmpty ? view.bounds : guide.insetBy(dx: -guide.width * 0.08, dy: -guide.height * 0.08).intersection(view.bounds)
+        let n = view.video.metadataOutputRectConverted(fromLayerRect: g).intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        lock.lock(); normGuide = n.isEmpty || n.isNull ? CGRect(x: 0, y: 0, width: 1, height: 1) : n
+        turn = vo == .landscapeRight ? .up : vo == .landscapeLeft ? .down : vo == .portraitUpsideDown ? .left : .right; lock.unlock()
+    }
+    private func aimNow() -> (CGRect, CGImagePropertyOrientation, Bool) { lock.lock(); defer { lock.unlock() }; return (normGuide, turn, wantFrames) }
+
+    // MARK: barcodes
+
+    func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput objects: [AVMetadataObject], from connection: AVCaptureConnection) {
+        for case let o as AVMetadataMachineReadableCodeObject in objects {
+            guard let v = o.stringValue else { continue }
+            onEvent?("camCode", ["value": v, "format": o.type == .ean8 ? "ean_8" : o.type == .upce ? "upc_e" : "ean_13"]); return
+        }
+    }
+
+    // MARK: how steady and how sharp, and small pictures for the covers you own
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
+        let now = CFAbsoluteTimeGetCurrent(); guard now - lastFrame > 0.12, let buf = CMSampleBufferGetImageBuffer(sample) else { return }
+        let (g, turn, frames) = aimNow()
+        lastFrame = now; measure(buf, g)
+        let dark = (device.map { $0.iso > $0.activeFormat.maxISO * 0.55 && $0.exposureDuration.seconds > 0.03 } ?? false) && device?.torchMode != .on
+        let s = dark ? "dark" : motion > 9 ? "move" : (device?.isAdjustingFocus ?? false) || sharp < best * 0.55 ? "focus" : "ok"
+        if s != lastState { lastState = s; stateSince = now } else if stateSince > 0, now - stateSince > 0.5 { stateSince = 0; onEvent?("camState", ["s": s]) }
+        guard frames, motion < 14 else { return }
+        let im = CIImage(cvPixelBuffer: buf), W = im.extent.width, H = im.extent.height
+        let r = CGRect(x: g.minX * W, y: (1 - g.maxY) * H, width: g.width * W, height: g.height * H), k = 420 / max(r.width, r.height)
+        let cut = im.cropped(to: r).transformed(by: CGAffineTransform(translationX: -r.minX, y: -r.minY).concatenating(CGAffineTransform(scaleX: k, y: k))).oriented(turn)
+        guard let cg = ci.createCGImage(cut, from: cut.extent.integral), let j = UIImage(cgImage: cg).jpegData(compressionQuality: 0.7) else { return }
+        onEvent?("camFrame", ["image": j.base64EncodedString()])
+    }
+    private func measure(_ buf: CVPixelBuffer, _ g: CGRect) {
+        CVPixelBufferLockBaseAddress(buf, .readOnly); defer { CVPixelBufferUnlockBaseAddress(buf, .readOnly) }
+        guard let p = CVPixelBufferGetBaseAddressOfPlane(buf, 0)?.assumingMemoryBound(to: UInt8.self) else { return }
+        let W = CVPixelBufferGetWidthOfPlane(buf, 0), H = CVPixelBufferGetHeightOfPlane(buf, 0), row = CVPixelBufferGetBytesPerRowOfPlane(buf, 0)
+        let x0 = max(2, Int(g.minX * CGFloat(W))), x1 = min(W - 3, Int(g.maxX * CGFloat(W))), y0 = max(2, Int(g.minY * CGFloat(H))), y1 = min(H - 3, Int(g.maxY * CGFloat(H)))
+        guard x1 - x0 > 60, y1 - y0 > 60 else { return }
+        sharp = Self.edge(p, row, x0, x1, y0, y1); best = max(sharp, best * 0.985)
+        var t = [UInt8](); t.reserveCapacity(576)
+        for j in 0..<24 { for i in 0..<24 { t.append(p[(y0 + (y1 - y0) * j / 24) * row + x0 + (x1 - x0) * i / 24]) } }
+        if t.count == thumb.count { var s = 0; for i in 0..<t.count { s += abs(Int(t[i]) - Int(thumb[i])) }; motion = Float(s) / Float(t.count) }
+        thumb = t
+    }
+    /// how crisp the strongest edges are: the mean of the top second differences, so an empty wall and a busy sleeve can be compared
+    static func edge(_ p: UnsafePointer<UInt8>, _ row: Int, _ x0: Int, _ x1: Int, _ y0: Int, _ y1: Int) -> Float {
+        var hist = [Int](repeating: 0, count: 1024), n = 0
+        let step = max(1, (x1 - x0) / 260)
+        for y in stride(from: y0, to: y1, by: step) { for x in stride(from: x0, to: x1, by: step) {
+            let i = y * row + x, c = 4 * Int(p[i]) - Int(p[i - 1]) - Int(p[i + 1]) - Int(p[i - row]) - Int(p[i + row])
+            hist[min(1023, abs(c))] += 1; n += 1
+        } }
+        var left = max(1, n / 50), s = 0, m = 0; let want = left
+        for v in stride(from: 1023, through: 0, by: -1) where left > 0 { let k = min(left, hist[v]); s += k * v; m += k; left -= k }
+        return Float(s) / Float(max(1, min(want, m)))
+    }
+
+    // MARK: the photo
+
+    func shoot(done: @escaping (CGImage?) -> Void) {
+        work.async { [self] in waitStill(until: CFAbsoluteTimeGetCurrent() + 1.1) {
+            self.take { a in
+                guard let a = a else { DispatchQueue.main.async { done(nil) }; return }
+                let sa = Self.crisp(a)
+                // the live picture was clearly sharper than this photo: it moved, take another and keep the better one
+                guard sa < 60 || self.motion > 6 else { DispatchQueue.main.async { done(a) }; return }
+                self.take { b in let r = b.map { Self.crisp($0) > sa ? $0 : a } ?? a; DispatchQueue.main.async { done(r) } }
             }
-            UIView.animate(withDuration: 0.18) { self.card.alpha = 1 }
-        } else if d["guess"] is NSNull {
-            card.isHidden = true
-        }
-        if d["hit"] as? Bool == true { frameV.flash() }
+        } }
     }
-
-    func shoot(keep: Bool, done: @escaping (UIImage?) -> Void) {
-        frameV.flash()
-        Task { @MainActor in
-            let img = try? await scanner.capturePhoto()
-            if !keep { paused = true }
-            done(img)
-        }
+    private func waitStill(until end: CFAbsoluteTime, then go: @escaping () -> Void) {
+        let ready = motion < 6 && !(device?.isAdjustingFocus ?? false) && sharp >= best * 0.7
+        if ready || CFAbsoluteTimeGetCurrent() > end { go(); return }
+        work.asyncAfter(deadline: .now() + 0.05) { self.waitStill(until: end, then: go) }
     }
-
-    // MARK: overlay
-
-    private func buildOverlay() {
-        let es = opts.es
-        // top: paper strip, the colour bar, title, katakana, close and light
-        top.backgroundColor = PS.paper
-        [top, bottom].forEach { $0.translatesAutoresizingMaskIntoConstraints = false; view.addSubview($0) }
-        stripe.translatesAutoresizingMaskIntoConstraints = false; top.addSubview(stripe)
-        titleL.text = es ? "ESCANEAR" : "SCAN"; titleL.font = PS.head(30); titleL.textColor = PS.ink
-        jp.text = "スキャン · 視覚"; jp.font = PS.mono(10, true); jp.textColor = PS.ink
-        let tl = UIStackView(arrangedSubviews: [titleL, jp]); tl.axis = .vertical; tl.spacing = -2; tl.alignment = .leading
-        closeB.setImage(UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .bold)), for: .normal)
-        torchB.setImage(UIImage(systemName: "flashlight.off.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .bold)), for: .normal)
-        for b in [closeB, torchB] {
-            b.tintColor = PS.paper; b.backgroundColor = PS.ink
-            b.translatesAutoresizingMaskIntoConstraints = false
-            b.widthAnchor.constraint(equalToConstant: 46).isActive = true; b.heightAnchor.constraint(equalToConstant: 46).isActive = true
+    private func take(_ got: @escaping (CGImage?) -> Void) {
+        guard session.isRunning, photo.connection(with: .video)?.isActive == true else { got(nil); return }
+        let s = AVCapturePhotoSettings(); s.photoQualityPrioritization = .balanced; s.flashMode = .off
+        let (g, turn, _) = aimNow()
+        shots[s.uniqueID] = { [weak self] cg, _ in
+            guard let cg = cg else { self?.work.async { got(nil) }; return }
+            let W = CGFloat(cg.width), H = CGFloat(cg.height)
+            let r = CGRect(x: g.minX * W, y: g.minY * H, width: g.width * W, height: g.height * H).integral
+            let out = cg.cropping(to: r).flatMap { Self.upright($0, turn, max: 2400) }
+            self?.work.async { got(out) }
         }
-        closeB.accessibilityLabel = es ? "Cerrar" : "Close"; torchB.accessibilityLabel = es ? "Luz" : "Light"
-        closeB.addAction(UIAction { [weak self] _ in self?.onAction?(["a": "close"]) }, for: .touchUpInside)
-        torchB.addAction(UIAction { [weak self] _ in guard let s = self else { return }; s.setTorch(!s.torchOn) }, for: .touchUpInside)
-        torchB.isHidden = !(AVCaptureDevice.default(for: .video)?.hasTorch ?? false)
-        let row = UIStackView(arrangedSubviews: [closeB, tl, UIView(), torchB]); row.spacing = 14; row.alignment = .center
-        row.translatesAutoresizingMaskIntoConstraints = false; top.addSubview(row)
-        let rule = UIView(); rule.backgroundColor = PS.ink; rule.translatesAutoresizingMaskIntoConstraints = false; top.addSubview(rule)
-
-        // the guide: hot brackets, LIVE, and the chips that light up with what was read
-        [frameV, liveL, chips, card].forEach { $0.translatesAutoresizingMaskIntoConstraints = false; view.addSubview($0) }
-        frameV.isUserInteractionEnabled = false
-        liveL.text = es ? " ● EN VIVO · APPLE VISION " : " ● LIVE · APPLE VISION "; liveL.font = PS.mono(10, true); liveL.textColor = PS.paper; liveL.backgroundColor = PS.hot
-        UIView.animate(withDuration: 0.9, delay: 0, options: [.autoreverse, .repeat, .allowUserInteraction]) { self.liveL.alpha = 0.55 }
-        chips.axis = .vertical; chips.spacing = 4; chips.alignment = .leading
-        chipCode.set(es ? "CÓDIGO" : "BARCODE", ""); chipCat.set(es ? "CATÁLOGO" : "CAT. NO.", ""); chipWords.set(es ? "PALABRAS" : "WORDS", "")
-        [chipCode, chipCat, chipWords].forEach { chips.addArrangedSubview($0) }
-        chips.isUserInteractionEnabled = false
-
-        // the record it thinks it is: tap to see it
-        card.backgroundColor = PS.paper; card.layer.borderColor = PS.ink.cgColor; card.layer.borderWidth = 2.5
-        card.layer.shadowColor = PS.hot.cgColor; card.layer.shadowOpacity = 1; card.layer.shadowOffset = CGSize(width: 5, height: 5); card.layer.shadowRadius = 0
-        card.isHidden = true
-        cardImg.contentMode = .scaleAspectFill; cardImg.clipsToBounds = true; cardImg.backgroundColor = PS.ink
-        cardTitle.font = PS.head(19); cardTitle.textColor = PS.ink
-        cardSub.font = PS.mono(11); cardSub.textColor = PS.ink
-        cardScore.font = PS.mono(12, true); cardScore.textColor = PS.paper; cardScore.backgroundColor = PS.ink; cardScore.textAlignment = .center
-        let ct = UIStackView(arrangedSubviews: [cardTitle, cardSub]); ct.axis = .vertical; ct.spacing = 1
-        let cr = UIStackView(arrangedSubviews: [cardImg, ct, cardScore]); cr.spacing = 12; cr.alignment = .center; cr.isUserInteractionEnabled = false
-        cr.translatesAutoresizingMaskIntoConstraints = false; card.addSubview(cr)
-        card.addAction(UIAction { [weak self] _ in self?.onAction?(["a": "guess"]) }, for: .touchUpInside)
-
-        // bottom: status, the shutter, type it / by hand
-        bottom.backgroundColor = PS.paper
-        let brule = UIView(); brule.backgroundColor = PS.ink; brule.translatesAutoresizingMaskIntoConstraints = false; bottom.addSubview(brule)
-        statusL.text = opts.hint.isEmpty ? opts.t("Point at the barcode, the sleeve or the centre label. Hold still.", "Apunta al código, la portada o la galleta. Quieto un segundo.") : opts.hint
-        statusL.font = PS.mono(12, true); statusL.textColor = PS.ink; statusL.numberOfLines = 2; statusL.textAlignment = .center
-        countL.font = PS.mono(10, true); countL.textColor = PS.hot; countL.textAlignment = .center
-        shutter.addAction(UIAction { [weak self] _ in
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            self?.onAction?(["a": "shoot"])
-        }, for: .touchUpInside)
-        shutter.accessibilityLabel = es ? "Leerlo ahora" : "Read it now"
-        for (b, title, a) in [(typeB, es ? "ESCRIBIR" : "TYPE IT", "type"), (handB, es ? "A MANO" : "BY HAND", "hand")] {
-            b.setTitle(title, for: .normal); b.titleLabel?.font = PS.mono(11, true); b.tintColor = PS.ink
-            b.layer.borderColor = PS.ink.cgColor; b.layer.borderWidth = 2
-            b.contentEdgeInsets = UIEdgeInsets(top: 9, left: 12, bottom: 9, right: 12)
-            b.addAction(UIAction { [weak self] _ in self?.onAction?(["a": a]) }, for: .touchUpInside)
-        }
-        let brow = UIStackView(arrangedSubviews: [typeB, shutter, handB]); brow.alignment = .center; brow.distribution = .equalCentering
-        let bcol = UIStackView(arrangedSubviews: [statusL, countL, brow]); bcol.axis = .vertical; bcol.spacing = 8
-        bcol.translatesAutoresizingMaskIntoConstraints = false; bottom.addSubview(bcol)
-
-        let g = view.safeAreaLayoutGuide
-        NSLayoutConstraint.activate([
-            top.leadingAnchor.constraint(equalTo: view.leadingAnchor), top.trailingAnchor.constraint(equalTo: view.trailingAnchor), top.topAnchor.constraint(equalTo: view.topAnchor),
-            stripe.leadingAnchor.constraint(equalTo: top.leadingAnchor), stripe.trailingAnchor.constraint(equalTo: top.trailingAnchor), stripe.topAnchor.constraint(equalTo: g.topAnchor), stripe.heightAnchor.constraint(equalToConstant: 6),
-            row.leadingAnchor.constraint(equalTo: top.leadingAnchor, constant: 16), row.trailingAnchor.constraint(equalTo: top.trailingAnchor, constant: -16),
-            row.topAnchor.constraint(equalTo: stripe.bottomAnchor, constant: 10), row.bottomAnchor.constraint(equalTo: rule.topAnchor, constant: -10),
-            rule.leadingAnchor.constraint(equalTo: top.leadingAnchor), rule.trailingAnchor.constraint(equalTo: top.trailingAnchor), rule.heightAnchor.constraint(equalToConstant: 3), rule.bottomAnchor.constraint(equalTo: top.bottomAnchor),
-
-            frameV.centerXAnchor.constraint(equalTo: scanner.view.centerXAnchor), frameV.centerYAnchor.constraint(equalTo: scanner.view.centerYAnchor, constant: -10),
-            frameV.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.84), frameV.heightAnchor.constraint(equalTo: frameV.widthAnchor),
-            liveL.leadingAnchor.constraint(equalTo: frameV.leadingAnchor), liveL.bottomAnchor.constraint(equalTo: frameV.topAnchor, constant: -8),
-            chips.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12), chips.topAnchor.constraint(equalTo: top.bottomAnchor, constant: 10),
-            chips.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -12),
-
-            card.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 14), card.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -19),
-            card.bottomAnchor.constraint(equalTo: bottom.topAnchor, constant: -16), card.heightAnchor.constraint(equalToConstant: 76),
-            cr.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 8), cr.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -10),
-            cr.topAnchor.constraint(equalTo: card.topAnchor, constant: 8), cr.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -8),
-            cardImg.widthAnchor.constraint(equalToConstant: 58), cardImg.heightAnchor.constraint(equalToConstant: 58),
-            cardScore.widthAnchor.constraint(equalToConstant: 48), cardScore.heightAnchor.constraint(equalToConstant: 26),
-
-            bottom.leadingAnchor.constraint(equalTo: view.leadingAnchor), bottom.trailingAnchor.constraint(equalTo: view.trailingAnchor), bottom.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            brule.leadingAnchor.constraint(equalTo: bottom.leadingAnchor), brule.trailingAnchor.constraint(equalTo: bottom.trailingAnchor), brule.topAnchor.constraint(equalTo: bottom.topAnchor), brule.heightAnchor.constraint(equalToConstant: 3),
-            bcol.leadingAnchor.constraint(equalTo: bottom.leadingAnchor, constant: 18), bcol.trailingAnchor.constraint(equalTo: bottom.trailingAnchor, constant: -18),
-            bcol.topAnchor.constraint(equalTo: brule.bottomAnchor, constant: 12), bcol.bottomAnchor.constraint(equalTo: g.bottomAnchor, constant: -10),
-            shutter.widthAnchor.constraint(equalToConstant: 78), shutter.heightAnchor.constraint(equalToConstant: 78)
-        ])
+        photo.capturePhoto(with: s, delegate: self)
     }
-
-    private func setTorch(_ on: Bool) {
-        torchOn = on
-        torchB.setImage(UIImage(systemName: on ? "flashlight.on.fill" : "flashlight.off.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .bold)), for: .normal)
-        torchB.backgroundColor = on ? PS.hot : PS.ink
-        guard let d = AVCaptureDevice.default(for: .video), d.hasTorch else { return }
-        do { try d.lockForConfiguration(); d.torchMode = on ? .on : .off; d.unlockForConfiguration() } catch {}
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto p: AVCapturePhoto, error: Error?) {
+        let id = p.resolvedSettings.uniqueID, cg = error == nil ? p.cgImageRepresentation() : nil
+        work.async { self.shots.removeValue(forKey: id)?(cg, .right) }
     }
-}
-
-// MARK: - Overlay pieces
-
-/// the colour bar of the app's header: hot, ink, cyan, ink…
-final class StripeView: UIView {
-    override init(frame: CGRect) { super.init(frame: frame); backgroundColor = PS.ink; contentMode = .redraw }
-    required init?(coder: NSCoder) { fatalError() }
-    override func draw(_ rect: CGRect) {
-        var x: CGFloat = 0
-        while x < bounds.width {
-            PS.hot.setFill(); UIRectFill(CGRect(x: x, y: 0, width: 60, height: bounds.height))
-            PS.cyan.setFill(); UIRectFill(CGRect(x: x + 64, y: 0, width: 26, height: bounds.height))
-            x += 94
+    static func upright(_ cg: CGImage, _ o: CGImagePropertyOrientation, max m: CGFloat) -> CGImage? {
+        let ui: UIImage.Orientation = o == .right ? .right : o == .left ? .left : o == .down ? .down : .up
+        return PolarisVisionPlugin.upright(UIImage(cgImage: cg, scale: 1, orientation: ui), max: m)
+    }
+    /// the same measure as the live picture, on a photo
+    static func crisp(_ cg: CGImage) -> Float {
+        let w = 900, h = max(60, cg.height * 900 / max(1, cg.width)); var px = [UInt8](repeating: 0, count: w * h)
+        return px.withUnsafeMutableBytes { b -> Float in
+            guard let c = CGContext(data: b.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return 0 }
+            c.interpolationQuality = .medium; c.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return edge(b.bindMemory(to: UInt8.self).baseAddress!, w, 2, w - 3, 2, h - 3)
         }
     }
 }
 
-/// four corner brackets and a scan line; flashes cyan when the record is found
-final class BracketView: UIView {
-    private let shape = CAShapeLayer(), laser = CALayer()
-    var busy = false { didSet { laser.backgroundColor = (busy ? PS.cyan : PS.hot).cgColor } }
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        shape.strokeColor = PS.hot.cgColor; shape.fillColor = UIColor.clear.cgColor; shape.lineWidth = 5; shape.lineCap = .square
-        layer.addSublayer(shape)
-        laser.backgroundColor = PS.hot.cgColor; laser.opacity = 0.85
-        layer.addSublayer(laser)
+#if targetEnvironment(simulator)
+/// The simulator has no camera: tests give it a picture (PSL_TEST_IMAGE) and a script (PSL_TEST_JS); never part of the real app
+final class SimCamera {
+    static var picture: UIImage? { ProcessInfo.processInfo.environment["PSL_TEST_IMAGE"].flatMap { UIImage(contentsOfFile: $0) } }
+    let view = UIImageView(); let image: UIImage; let aim: CGRect
+    init(_ im: UIImage, under web: UIView, in host: UIView, aim: CGRect) {
+        image = im; self.aim = aim; view.image = im; view.contentMode = .scaleAspectFill; view.frame = host.bounds; host.insertSubview(view, belowSubview: web)
     }
-    required init?(coder: NSCoder) { fatalError() }
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        let w = bounds.width, h = bounds.height, l: CGFloat = min(w, h) * 0.14, p = UIBezierPath()
-        p.move(to: CGPoint(x: 0, y: l)); p.addLine(to: .zero); p.addLine(to: CGPoint(x: l, y: 0))
-        p.move(to: CGPoint(x: w - l, y: 0)); p.addLine(to: CGPoint(x: w, y: 0)); p.addLine(to: CGPoint(x: w, y: l))
-        p.move(to: CGPoint(x: w, y: h - l)); p.addLine(to: CGPoint(x: w, y: h)); p.addLine(to: CGPoint(x: w - l, y: h))
-        p.move(to: CGPoint(x: l, y: h)); p.addLine(to: CGPoint(x: 0, y: h)); p.addLine(to: CGPoint(x: 0, y: h - l))
-        shape.path = p.cgPath; shape.frame = bounds
-        laser.frame = CGRect(x: 10, y: 0, width: w - 20, height: 2)
-        if laser.animation(forKey: "y") == nil {
-            let a = CABasicAnimation(keyPath: "position.y"); a.fromValue = 6; a.toValue = h - 6; a.duration = 1.8
-            a.autoreverses = true; a.repeatCount = .infinity; a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            laser.add(a, forKey: "y")
-        }
+    func cut() -> CGImage? {
+        guard let cg = image.cgImage else { return nil }
+        let W = CGFloat(cg.width), H = CGFloat(cg.height), b = view.bounds, k = max(b.width / W, b.height / H), g = aim.insetBy(dx: -aim.width * 0.08, dy: -aim.height * 0.08)
+        let r = CGRect(x: (g.minX - (b.width - W * k) / 2) / k, y: (g.minY - (b.height - H * k) / 2) / k, width: g.width / k, height: g.height / k).intersection(CGRect(x: 0, y: 0, width: W, height: H))
+        return cg.cropping(to: r)
     }
-    func flash() {
-        let a = CABasicAnimation(keyPath: "strokeColor"); a.fromValue = PS.cyan.cgColor; a.toValue = PS.hot.cgColor; a.duration = 0.6
-        shape.add(a, forKey: "flash")
-        let b = CABasicAnimation(keyPath: "lineWidth"); b.fromValue = 10; b.toValue = 5; b.duration = 0.4
-        shape.add(b, forKey: "pop")
+    static func script(_ w: WKWebView) {
+        let e = ProcessInfo.processInfo.environment
+        guard let f = e["PSL_TEST_JS"], let js = try? String(contentsOfFile: f, encoding: .utf8), let out = e["PSL_TEST_OUT"] else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { w.evaluateJavaScript(js) { _, err in if let err = err { try? "js: \(err)".write(toFile: out, atomically: true, encoding: .utf8) } } }
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in w.evaluateJavaScript("window.__out||''") { v, _ in if let s = v as? String, !s.isEmpty { try? s.write(toFile: out, atomically: true, encoding: .utf8) } } }
     }
 }
-
-/// one line of what was read: dark until it has a value, then hot
-final class Chip: UIView {
-    private let k = UILabel(), v = UILabel()
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        k.font = PS.mono(9, true); v.font = PS.mono(11, true)
-        let s = UIStackView(arrangedSubviews: [k, v]); s.spacing = 6; s.translatesAutoresizingMaskIntoConstraints = false; addSubview(s)
-        NSLayoutConstraint.activate([s.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 7), s.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -7),
-                                     s.topAnchor.constraint(equalTo: topAnchor, constant: 4), s.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4)])
-        v.lineBreakMode = .byTruncatingTail
-        set("", "")
-    }
-    required init?(coder: NSCoder) { fatalError() }
-    func set(_ key: String, _ val: String) {
-        k.text = key; v.text = val.isEmpty ? "—" : val
-        let on = !val.isEmpty
-        backgroundColor = on ? PS.hot : PS.ink.withAlphaComponent(0.72)
-        k.textColor = on ? PS.ink : PS.paper.withAlphaComponent(0.7); v.textColor = PS.paper
-    }
-}
-
-/// the big hot shutter, a vinyl in the middle
-final class ShutterButton: UIControl {
-    override init(frame: CGRect) { super.init(frame: frame); backgroundColor = .clear; isOpaque = false; contentMode = .redraw }
-    required init?(coder: NSCoder) { fatalError() }
-    override var isHighlighted: Bool { didSet { transform = isHighlighted ? CGAffineTransform(scaleX: 0.93, y: 0.93) : .identity } }
-    override func draw(_ rect: CGRect) {
-        let r = bounds.insetBy(dx: 3, dy: 3)
-        PS.ink.setStroke(); let o = UIBezierPath(ovalIn: r); o.lineWidth = 3; o.stroke()
-        PS.hot.setFill(); UIBezierPath(ovalIn: r.insetBy(dx: 7, dy: 7)).fill()
-        PS.ink.setStroke()
-        for k: CGFloat in [0.36, 0.28] { let g = UIBezierPath(ovalIn: r.insetBy(dx: r.width * k, dy: r.height * k)); g.lineWidth = 1.2; g.stroke() }
-        PS.paper.setFill(); UIBezierPath(ovalIn: CGRect(x: r.midX - 4, y: r.midY - 4, width: 8, height: 8)).fill()
-    }
-}
+#endif
 
 // MARK: - Printing (AirPrint, or Save as PDF / Share from the same sheet)
 

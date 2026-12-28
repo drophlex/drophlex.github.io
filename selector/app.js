@@ -41,7 +41,7 @@
       codeHave: "That barcode is already in your crate.", openRec: "Open it", scanNext: "Scan another", notThis: "Not this one", songsN: "tracks", mine: "yours", online: "Online",
       fix: "Words read on the sleeve – fix them if needed", search: "Search", dgTip: "Tip: link Discogs with your personal token (Import from Discogs) and searches use Discogs too – it knows far more vinyl.",
       shot: "Search online", nativeCode: "Barcode", nativeHint: "Point at the barcode on the back of the sleeve", typeIt: "Type it", byHand: "Add by hand", camNo: "The camera is off. Allow it in Settings, or pick a photo below.",
-      camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: "That barcode isn't in the archives. Try a photo of the cover or the centre label.",
+      stDark: "Too dark: turn on the light", stMove: "Hold still…", stFocus: "Focusing…", camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: "That barcode isn't in the archives. Try a photo of the cover or the centre label.",
       reading: "Looking for your record…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't tell which record it is. Try the centre label, with no glare, or type the artist.",
       isThis: "Is it this one?", match: "match", notIt: "None of these", onDiscogs: "Look it up on Discogs ↗", retry: "Try again", read: (w) => `Read on the cover: <b>${w}</b>`,
       scanHintN: "Barcode, catalogue number and the words on the sleeve or the label are read by themselves, on your phone. Hold the record still for a second.",
@@ -101,7 +101,7 @@
       codeHave: "Ese código ya está en tu colección.", openRec: "Abrirlo", scanNext: "Escanear otro", notThis: "No es este", songsN: "canciones", mine: "tuyo", online: "En línea",
       fix: "Palabras leídas en la portada: corrígelas si hace falta", search: "Buscar", dgTip: "Consejo: vincula Discogs con tu token personal (Importar de Discogs) y las búsquedas usarán también Discogs, que conoce muchos más viniles.",
       shot: "Buscar en línea", nativeCode: "Código de barras", nativeHint: "Apunta al código de barras de la contraportada", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "La cámara está apagada. Permítela en Ajustes o elige una foto aquí abajo.",
-      camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: "Ese código no está en los archivos. Prueba con una foto de la portada o la galleta.",
+      stDark: "Está oscuro: prende la luz", stMove: "No lo muevas…", stFocus: "Enfocando…", camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: "Ese código no está en los archivos. Prueba con una foto de la portada o la galleta.",
       reading: "Buscando tu disco…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude reconocerlo. Prueba con la galleta del centro, sin reflejo, o escribe el artista.",
       isThis: "¿Es este?", match: "parecido", notIt: "Ninguno", onDiscogs: "Buscarlo en Discogs ↗", retry: "Otra vez", read: (w) => `Leí en la portada: <b>${w}</b>`,
       scanHintN: "El código de barras, el número de catálogo y las palabras de la portada o de la galleta se leen solos, en tu teléfono. Deja el disco quieto un segundo.",
@@ -429,9 +429,9 @@
   // ------------------------------------------------------------ scan · one reader for everything: barcode, catalogue number, cover words, your own covers
   const RETAIL = ["ean_13", "ean_8", "upc_a", "upc_e"], RD = window.Reader;
   /** the phone's own eyes (Apple Vision / Google ML Kit, in the app): reads words and barcodes off a frame in a fraction of a second, offline */
-  let pvOk = null, pvLive = false; // asked once at start: is the native reader in this build? and Apple's Live Text camera?
+  let pvOk = null, pvCam = false; // asked once at start: is the native reader in this build? and the phone's own camera?
   const pvPlugin = (() => { try { return NATIVE && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin("PolarisVision") : null; } catch { return null; } })();
-  if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); pvLive = !!(r && r.live); }, () => { pvOk = false; }); else pvOk = false;
+  if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); pvCam = !!(r && r.cam); }, () => { pvOk = false; }); else pvOk = false;
   const PV = () => (pvOk ? pvPlugin : null);
   /** a picture (data URL) on a canvas */
   const imgCanvas = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); ok(c); }; im.onerror = no; im.src = src; });
@@ -477,7 +477,7 @@
   let srvP = null; const srv = { discogs: true, ai: true };
   const server = () => (srvP ||= fetch(API + "/").then((r) => r.json()).then((j) => Object.assign(srv, { discogs: !!j.discogs, ai: !!j.ai }), () => { srvP = null; return { discogs: true, ai: navigator.onLine }; }));
   async function aiName(pic) {
-    const k = Math.min(1, 640 / Math.max(pic.width, pic.height)), c = document.createElement("canvas"); c.width = Math.round(pic.width * k); c.height = Math.round(pic.height * k);
+    const k = Math.min(1, 1024 / Math.max(pic.width, pic.height)), c = document.createElement("canvas"); c.width = Math.round(pic.width * k); c.height = Math.round(pic.height * k);
     const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(pic, 0, 0, c.width, c.height);
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
     try {
@@ -516,16 +516,21 @@
         .then(j => (j.releases || []).map(x => ({ ...fromMB(x), catno: (x["label-info"] || []).find(l => l["catalog-number"])?.["catalog-number"] || "" }))).catch(() => []), 3000, []);
     }
     if (!list.length && ev.big.length) list = await within(textOnline(ev.big.map((b) => b.text).join(" "), true).catch(() => []), 5000, []);
+    if (f && f.length && list.length && list.some((c) => !c.thumb)) {
+      const w0 = list.map((c) => ({ c, s: RD.weigh(c, ev, null).score })).sort((a, b) => b.s - a.s)[0].c, q = (z) => String(z).replace(/["\\]/g, " ");
+      const rg = await within(mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(`artist:"${q(w0.artist)}" AND releasegroup:"${q(w0.title)}"`)}&fmt=json&limit=6`, 1).then((j) => (j["release-groups"] || []).map(fromRG)).catch(() => []), 1600, []);
+      lendCovers(list, rg);
+    }
     const wanted = list.map((c) => ({ c, w: RD.weigh(c, ev, null) })).sort((a, b) => b.w.score - a.w.score).slice(0, 10);
     // the artwork has the last word: compare the photo with each candidate's cover
-    if (f && f.length) await Promise.all(wanted.slice(0, 8).map(async (o) => { const p = V.dec(await printOf(o.c.thumb)); if (p) o.sim = Math.max(...f.map((x) => V.sim(x, p))); }));
+    if (f && f.length) await Promise.all(wanted.slice(0, 8).map(async (o) => { const p = o.c.thumb && V.dec(await within(printOf(o.c.thumb), 2500, null)); if (p) o.sim = Math.max(...f.map((x) => V.sim(x, p))); }));
     for (const o of wanted) { const w = RD.weigh(o.c, ev, o.sim); o.c._s = w.score; o.c._why = w.why; o.c._sim = o.sim; }
     const ranked = RD.group(wanted.map((o) => o.c));
     return { ranked, verdict: RD.verdict(ranked, ev) };
   }
 
   let camStream = null, camLoop = 0, liveOff = null;
-  function stopCam() { clearTimeout(camLoop); if (camStream) camStream.getTracks().forEach((x) => x.stop()); camStream = null; if (liveOff) { const f = liveOff; liveOff = null; f(); } }
+  function stopCam() { clearTimeout(camLoop); if (camStream) camStream.getTracks().forEach((x) => x.stop()); camStream = null; document.documentElement.classList.remove("camOn"); if (liveOff) { const f = liveOff; liveOff = null; f(); } }
   function scanModal() {
     if (!st.records.length && !canAddRecord()) return;
     modal(`<div class="scan2">
@@ -540,14 +545,14 @@
         <button class="cside" id="typeIt"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>${t("typeIt")}</span></button></div>
       <div id="scanOut" class="sheet" hidden></div></div>`, async (m) => {
       const v = $("video", m), still = $(".still", m), msg = $("#camMsg", m), out = $("#scanOut", m), cam = $(".cam", m), frameEl = $(".frame", m), shot = $("#shot", m), undo = $("#sUndo", m), count = $("#sCount", m);
-      let shotPic = null, run = 0, paused = false, det = null, votes = [], frame = null, lastCode = "", lastCodeAt = 0, lastRead = 0, reading = false, session = 0, rest = { id: "", until: 0 }, camOk = false, undoT = 0;
+      let nat = null, natFrame = null, shotPic = null, run = 0, paused = false, det = null, votes = [], frame = null, lastCode = "", lastCodeAt = 0, lastRead = 0, reading = false, session = 0, rest = { id: "", until: 0 }, camOk = false, undoT = 0;
       const reject = new Set(), resting = (id) => id === rest.id && Date.now() < rest.until, alive = (n) => m.contains(cam) && n === run;
       $("#sClose", m).onclick = closeModal;
       const type = (q) => { closeModal(); const i = $("#q"); if (q) i.value = q; i.focus(); i.scrollIntoView({ block: "center" }); if (q) $("#search").requestSubmit(); };
       $("#typeIt", m).onclick = () => type("");
       const sheet = (html) => { out.innerHTML = html; out.hidden = false; out.scrollTop = 0; };
       const freeze = (pic) => { shotPic = pic || null; paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = ""; if (pic) { still.src = pic.toDataURL("image/jpeg", 0.8); still.hidden = false; } };
-      const resume = () => { run++; out.hidden = true; out.innerHTML = ""; still.hidden = true; still.removeAttribute("src"); votes = []; frame = null; cam.classList.remove("hit"); if (!camOk) { msg.innerHTML = t("camNo"); return; } paused = false; shot.disabled = false; msg.textContent = t("scanTip"); v.play().catch(() => {}); clearTimeout(camLoop); camLoop = setTimeout(tick, 80); };
+      const resume = () => { run++; out.hidden = true; out.innerHTML = ""; still.hidden = true; still.removeAttribute("src"); votes = []; frame = null; cam.classList.remove("hit"); if (!camOk) { msg.innerHTML = t("camNo"); return; } paused = false; shot.disabled = false; msg.textContent = t("scanTip"); if (!nat) v.play().catch(() => {}); clearTimeout(camLoop); camLoop = setTimeout(tick, 80); };
       /** what is inside the guide, in camera pixels */
       const box = () => { const vr = v.getBoundingClientRect(), fr = frameEl.getBoundingClientRect(), W = v.videoWidth, H = v.videoHeight, k = Math.max(vr.width / W, vr.height / H);
         return { x: (fr.left - vr.left - (vr.width - W * k) / 2) / k, y: (fr.top - vr.top - (vr.height - H * k) / 2) / k, s: Math.min(fr.width, fr.height) / k }; };
@@ -606,27 +611,27 @@
       };
 
       /** one photo: your own covers, the phone's reading and the server's look at the picture, whichever names it first */
-      const readPhoto = async (pic, f) => {
+      const readPhoto = async (pic, f, read, flat) => {
         const n = ++run; freeze(pic); sheet(wait(t("reading")));
         const lib = library().filter((e) => !reject.has(e.id));
         if (lib.length && f && f.length) { const [a, b] = V.rank(f, lib, 2), r = a && st.records.find((x) => x.id === a.id); if (r && a.score >= 0.66 && a.score - (b ? b.score : 0.3) >= 0.08) return found(r, f[0]); }
         if (!canAddRecord()) return;
-        const srv = await server(), aiP = srv.ai ? aiName(pic).catch((e) => ({ err: e.message })) : Promise.resolve(null);
+        const srvR = server(), askAI = async () => (await srvR).ai ? aiName(pic).catch((e) => ({ err: e.message })) : null; let aiP = PV() ? null : askAI(); // with the phone's own reader the AI is only asked when that isn't enough
         let ev = null, res = null, busy = false;
         const look = async (e2) => { try { return await identify(e2, f); } catch (e) { busy = busy || e.message === "busy"; return { ranked: [], verdict: { sure: false } }; } };
         if (PV()) {
-          const r = await PV().analyze({ image: b64(pic, 0.9), text: true, codes: true }).catch(() => null); if (!alive(n)) return;
+          const r = read || await PV().analyze({ image: b64(pic, 0.9), text: true, codes: true }).catch(() => null); if (!alive(n)) return;
           const codes = r ? [...new Set((r.codes || []).map(goodCode).filter(Boolean))] : []; if (codes.length) return void onCode(codes[0]);
           ev = RD.evidence((r && r.lines) || [], []);
         } else if (det) { const c = await det.detect(pic).then((l) => l.map(goodCode).find(Boolean), () => null); if (!alive(n)) return; if (c) return void onCode(c); }
         if (ev && !ev.empty) { res = await look(ev); if (!alive(n)) return; if (res.verdict.sure) return answer(res.ranked, true, ev, f); }
-        const j = await aiP; if (!alive(n)) return;
+        const j = await (aiP ||= askAI()); if (!alive(n)) return;
         let ev2 = null, name = "";
         if (j && !j.err && (j.title || j.artist || j.catno)) {
           name = [j.artist, j.title].filter(Boolean).join(" ");
           const own = ev && ev.cats.length ? ev.cats : null; // a number read by the phone beats one the model saw
           ev2 = RD.evidence([{ text: j.artist, h: 0.2, conf: 1 }, { text: j.title, h: 0.19, conf: 1 }, { text: own ? "" : j.catno, h: 0.04, conf: 1 }].filter((l) => l.text), []);
-          if (own) ev2.cats = own;
+          if (own) ev2.cats = own; else ev2.cats.forEach((c) => { c.weak = true; }); // the model can misread a number: it never makes an answer certain
           sheet(wait(esc(name || j.catno)));
           const r2 = await look(ev2); if (!alive(n)) return;
           const m2 = new Map(); [...r2.ranked, ...(res ? res.ranked : [])].forEach((c) => { const k = c.src + c.id; if (!m2.has(k)) m2.set(k, c); });
@@ -634,7 +639,7 @@
           // named, but in no archive we can reach: it still goes into the crate
           if (j.title && j.confidence >= 0.6) return answer([{ src: "ph", id: uid(), title: j.title, artist: j.artist, year: j.year, label: j.label, catno: j.catno, fmt: "", cover: small(pic) }], false, ev2, f, name);
         } else if (!PV()) {
-          sheet(wait(t("readingSlow"))); let lines = []; try { lines = await within(webRead(pic), 25000, []); } catch {} if (!alive(n)) return;
+          sheet(wait(t("readingSlow"))); let lines = []; try { lines = await within(webRead(pic), 25000, []); if (flat && lines.length < 2) lines = await within(webRead(flat), 15000, lines); } catch {} if (!alive(n)) return;
           ev = RD.evidence(lines, []); if (!ev.empty) { res = await look(ev); if (!alive(n)) return; }
         }
         const q = name || (ev ? ev.big.map((b) => b.text).join(" ") : "");
@@ -643,27 +648,66 @@
       };
       const small = (pic) => { const c = document.createElement("canvas"); c.width = c.height = 200; const s = Math.min(pic.width, pic.height); c.getContext("2d").drawImage(pic, (pic.width - s) / 2, (pic.height - s) / 2, s, s, 0, 0, 200, 200); return c.toDataURL("image/jpeg", 0.62); };
 
+      /** the same cover of yours, seen twice in a row and clearly ahead of the next one */
+      const match = (f, lib) => {
+        frame = f; const [a, b] = V.rank(f, lib, 2), s1 = a ? a.score : 0, gap = s1 - (b ? b.score : 0.3), r = a && st.records.find((x) => x.id === a.id);
+        votes.push(r && s1 >= 0.55 ? a.id : null); if (votes.length > 4) votes.shift(); const same = votes.filter((x) => x && x === (a && a.id)).length;
+        return r && same >= 2 && (f.quad ? s1 >= 0.6 && gap >= 0.08 : s1 >= 0.7 && gap >= 0.1) ? r : null;
+      };
       // while you aim: barcodes and the covers you already own are recognised by themselves
       const tick = async () => {
         if (!camStream || paused) return; const t0 = performance.now();
-        if (v.readyState >= 2 && v.videoWidth) {
+        if (nat) { // the phone sends small pictures of the guide; barcodes arrive by themselves
+          const src = natFrame; natFrame = null;
+          const lib = src ? library().filter((e) => !reject.has(e.id) && !resting(e.id)) : [];
+          if (lib.length) { const c = await imgCanvas("data:image/jpeg;base64," + src).catch(() => null); if (paused || !camStream) return;
+            if (c) { const s = Math.min(c.width, c.height) / 1.16, h = match(V.ofFrame(c, { x: (c.width - s) / 2, y: (c.height - s) / 2, s }), lib); if (h) return found(h, frame[0]); } }
+        } else if (v.readyState >= 2 && v.videoWidth) {
           if (det && !PV()) { try { const c = (await det.detect(v)).map(goodCode).find(Boolean); if (c && !paused) { if (c === lastCode && t0 - lastCodeAt < 1600) { if (await onCode(c)) return; } lastCode = c; lastCodeAt = t0; } } catch {} }
           if (PV() && !reading && t0 - lastRead > 600) { reading = true; lastRead = t0; const n = run;
             PV().analyze({ image: b64(grab(v, box(), 1000), 0.75), text: false, codes: true }).then((r) => { reading = false; if (paused || n !== run) return; const c = (r.codes || []).map(goodCode).find(Boolean); if (c) onCode(c); }, () => { reading = false; }); }
           if (paused || !camStream) return;
           const lib = library().filter((e) => !reject.has(e.id) && !resting(e.id));
           if (lib.length) {
-            frame = V.ofFrame(v, box());
-            const [a, b] = V.rank(frame, lib, 2), s1 = a ? a.score : 0, gap = s1 - (b ? b.score : 0.3), r = a && st.records.find((x) => x.id === a.id);
-            votes.push(r && s1 >= 0.55 ? a.id : null); if (votes.length > 4) votes.shift(); const same = votes.filter((x) => x && x === (a && a.id)).length;
-            if (r && same >= 2 && (frame.quad ? s1 >= 0.6 && gap >= 0.08 : s1 >= 0.7 && gap >= 0.1)) return found(r, frame[0]);
+            const r = match(V.ofFrame(v, box()), lib); if (r) return found(r, frame[0]);
           }
         }
         camLoop = setTimeout(tick, Math.max(40, 140 - (performance.now() - t0)));
       };
+      /** the phone's own camera, behind the page: macro lens, focus where you touch, full-size photos */
+      const startNative = async () => {
+        const P = pvPlugin, offs = [], where = () => { const r = frameEl.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, frames: library().length > 0 }; };
+        const on = async (n, fn) => offs.push(await P.addListener(n, fn));
+        await on("camCode", (r) => { const c = goodCode(r); if (c && !paused) onCode(c); });
+        await on("camFrame", (r) => { if (!paused) natFrame = r.image; });
+        await on("camState", (r) => { if (!paused) msg.textContent = t({ dark: "stDark", move: "stMove", focus: "stFocus" }[r.s] || "scanTip"); });
+        const aim = () => { if (out.hidden) P.camAim(where()).catch(() => {}); };
+        const off = () => { removeEventListener("resize", aim); offs.forEach((o) => o.remove()); P.camStop().catch(() => {}); };
+        document.documentElement.classList.add("camOn");
+        let info; try { info = await P.camStart(where()); } catch (e) { off(); document.documentElement.classList.remove("camOn"); if (/denied/.test((e && e.message) || "")) throw e; return false; }
+        if (!m.contains(cam)) { off(); document.documentElement.classList.remove("camOn"); return true; }
+        liveOff = off; nat = P; camStream = { getTracks: () => [], getVideoTracks: () => [] }; cam.classList.add("nat"); addEventListener("resize", aim); setTimeout(aim, 400);
+        if (info.torch) { const tb = $("#torch", m); tb.hidden = false; let lit = false; tb.onclick = () => { lit = !lit; tb.classList.toggle("on", lit); P.camTorch({ on: lit }); }; }
+        // touch to focus, two fingers to zoom
+        let k = 1, d0 = 0, k0 = 1, moved = false; const gap = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        cam.addEventListener("touchstart", (e) => { moved = e.touches.length > 1; if (moved) { d0 = gap(e); k0 = k; } }, { passive: true });
+        cam.addEventListener("touchmove", (e) => { if (e.touches.length < 2 || !d0) return; e.preventDefault(); k = Math.max(1, Math.min(info.zoom || 4, k0 * gap(e) / d0)); P.camZoom({ k }); }, { passive: false });
+        cam.addEventListener("click", (e) => { if (moved || paused || e.target.closest("button,label,.undo")) return; const r = document.createElement("i"); r.className = "fring"; r.style.left = e.clientX - cam.getBoundingClientRect().left + "px"; r.style.top = e.clientY - cam.getBoundingClientRect().top + "px"; cam.append(r); setTimeout(() => r.remove(), 900); P.camFocus({ x: e.clientX, y: e.clientY }); });
+        return true;
+      };
+      /** in a browser: the lens that can focus up close, when the phone offers it (iPhone: "Back Triple / Dual Wide Camera", in any language) */
+      const closeLens = async (s) => {
+        const tr = s.getVideoTracks()[0]; if (!/iPhone/.test(navigator.userAgent) || !tr) return s;
+        const d = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter((x) => x.kind === "videoinput" && !/front|frontal|avant|delantera/i.test(x.label));
+        const best = d.find((x) => /tripl/i.test(x.label)) || d.find((x) => /(dual|doble|double|doppel|duplo)/i.test(x.label) && /(wide|angular|angle|weitwinkel)/i.test(x.label)); if (!best || tr.label === best.label) return s;
+        tr.stop(); const n = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: best.deviceId }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }).catch(() => null);
+        if (!n) return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        const t2 = n.getVideoTracks()[0], z = (t2.getCapabilities && t2.getCapabilities().zoom) || null; if (z && z.max >= 2 && z.min >= 1) t2.applyConstraints({ advanced: [{ zoom: 2 }] }).catch(() => {}); return n;
+      };
       const startCam = async () => {
+        if (pvCam) { try { if (await startNative()) return true; } catch { if (m.contains(cam)) { cam.classList.add("off"); msg.innerHTML = t("camNo"); } return false; } }
         try {
-          const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+          const s = await closeLens(await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }));
           if (!m.contains(cam)) { s.getTracks().forEach((x) => x.stop()); return false; }
           camStream = s; v.srcObject = s; await v.play();
         } catch { if (m.contains(cam)) { cam.classList.add("off"); msg.innerHTML = t("camNo"); } return false; }
@@ -672,9 +716,27 @@
         if (caps.torch) { const tb = $("#torch", m); tb.hidden = false; let on = false; tb.onclick = () => { on = !on; tb.classList.toggle("on", on); track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {}); }; }
         return true;
       };
-      shot.onclick = () => {
-        if (!camStream || !v.videoWidth || paused) return; buzz("soft"); undo.hidden = true;
-        const b = box(), f = V.ofFrame(v, b); readPhoto(f.quad ? V.flatten(v, f.quad.corners, 1100) : grab(v, b, 1200), f);
+      shot.onclick = async () => {
+        if (!camStream || paused) return; undo.hidden = true;
+        if (nat) return shootNative(); if (!v.videoWidth) return; buzz("soft");
+        const b = box(), f = V.ofFrame(v, b), whole = grab(v, b, 1600), big = await fullPhoto(b); // the picture is read as it is; the flattened sleeve is only a second try
+        readPhoto(big || whole, f, null, f.quad ? V.flatten(v, f.quad.corners, 1100) : null);
+      };
+      const shootNative = async () => {
+        paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = t("stFocus"); const n = run;
+        const r = await within(nat.camShoot({}), 9000, null).catch(() => null); if (!m.contains(cam) || n !== run) return; buzz("soft");
+        const pic = r && r.image ? await imgCanvas("data:image/jpeg;base64," + r.image).catch(() => null) : null; if (!m.contains(cam) || n !== run) return; if (!pic) return resume();
+        const s = Math.min(pic.width, pic.height) / 1.16; readPhoto(pic, V.ofFrame(pic, { x: (pic.width - s) / 2, y: (pic.height - s) / 2, s }), r);
+      };
+      /** Android: a real photo instead of a frame of the video, when the browser can take it */
+      const fullPhoto = async (b) => {
+        if (!("ImageCapture" in window)) return null;
+        try {
+          const im = await within(new ImageCapture(camStream.getVideoTracks()[0]).takePhoto().then((x) => createImageBitmap(x)), 2500, null); if (!im) return null;
+          const W = v.videoWidth, H = v.videoHeight, k = Math.max(im.width, im.height) / Math.max(W, H); if ((im.width > im.height) !== (W > H) || k < 1.2) return null;
+          const e = Math.min(im.width, im.height, b.s * 1.2 * k), x = im.width / 2 + (b.x + b.s / 2 - W / 2) * k - e / 2, y = im.height / 2 + (b.y + b.s / 2 - H / 2) * k - e / 2, n = Math.round(Math.min(2000, e)), c = document.createElement("canvas"); c.width = c.height = n;
+          const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, Math.max(0, Math.min(im.width - e, x)), Math.max(0, Math.min(im.height - e, y)), e, e, 0, 0, n, n); return c;
+        } catch { return null; }
       };
       $("#sFile", m).onchange = async (e) => {
         const file = e.target.files[0]; e.target.value = ""; if (!file) return; const url = URL.createObjectURL(file);
@@ -1244,7 +1306,7 @@
   if (st.storePro && NATIVE) isPro = true;
   (async () => { if (st.licence) isPro = isPro || await S.verifyLicence(st.licence.email, st.licence.key).catch(() => false); paintWords(); route(); })();
   paintWords(); route();
-  if (IOS_TRIAL && !st.trialStart && !st.trialOffered && !isPro) setTimeout(() => { st.trialOffered = true; save(); proModal(); }, 1600);
+  if (IOS_TRIAL && !st.trialStart && !st.trialOffered && !isPro) { const offer = () => { if (!$("#modal").hidden) return void setTimeout(offer, 1500); st.trialOffered = true; save(); proModal(); }; setTimeout(offer, 1600); } // never on top of the camera
   if (!NATIVE && "serviceWorker" in navigator) {
     const had = !!navigator.serviceWorker.controller; let once = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !once) { once = true; location.reload(); } });

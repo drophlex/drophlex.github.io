@@ -525,3 +525,8 @@ footer{border-top:1px solid var(--line);font:450 13px var(--sans);letter-spacing
 .setHead{background:var(--paper2);color:var(--ink)}.curve{border:0;border-radius:8px}.subs{color:var(--mute);text-transform:none;font-size:13px;font-weight:500}.subs b{color:var(--ink)}
 .slot img,.slot .ph{background:var(--cy)}
 #v-crate:not(.has) .toolbar>:not(.sp):not(.more){display:none}#v-crate:not(.has) .toolbar{margin:4px 0 0}
+
+/* the phone's own camera shows through the page */
+html.camOn,html.camOn body,.camOn .modal.full,.camOn .modal.full .mbox,.camOn .modal.full #mbody,.camOn .scan2,.camOn .scan2 .cam{background:transparent!important;transition:none}.camOn .modal.full{backdrop-filter:none;-webkit-backdrop-filter:none}
+.camOn body>*:not(#modal){visibility:hidden}.camOn body:before,.camOn body:after{display:none}.scan2 .cam.nat video{display:none}.scan2 .cam.nat{touch-action:none}
+.fring{position:absolute;z-index:3;width:74px;height:74px;margin:-37px 0 0 -37px;border:2px solid #f6f5f1;border-radius:50%;pointer-events:none;animation:fring .9s ease-out both}@keyframes fring{0%{transform:scale(1.5);opacity:0}25%{transform:none;opacity:1}100%{opacity:0}}
