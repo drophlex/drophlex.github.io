@@ -624,21 +624,21 @@
           ${many ? `<button class="edn" data-a="ed"><span>${c.some ? t("edAny") : `${t("edition")} · ${esc([c.year, c.catno, c.country].filter(Boolean).join(" · "))}`}</span><u>${t("change")}</u></button>` : ""}
           <div class="yn"><button class="btn gold big" data-a="add">${t("yesAdd")}</button><button class="btn ghost big" data-a="no">${t("notThis")}</button></div>
           ${others.length ? `<p class="skick">${t("others")}</p><div class="slist">${others.map((o, i) => rowOf(o, i)).join("")}</div>` : ""}${list.some((x) => x.src === "dg") ? dgCredit() : ""}`);
+        // the numbers read on the record: they say which pressing it is
+        const want = [...new Set([...ev.cats, ...(seen.cats || [])].filter((x) => !x.weak).map((x) => x.key))], has = (x) => String(x.catno || "").split(/[,;/]/).map(RD.catKey).some((k) => k && want.includes(k));
         const swap = (e) => { const k = { ...c, ...e, thumb: c.thumb, cover: c.cover, n: c.n, some: false, title: e.title || c.title, artist: e.artist || c.artist }; answer([k, ...list.slice(1)], sure, ev, f, q); };
         $('[data-a="add"]', out).onclick = (e) => add(c, code, f, e.currentTarget);
         $('[data-a="no"]', out).onclick = () => help(q);
-        if (many) $('[data-a="ed"]', out).onclick = () => editionsOf(c, swap, () => answer(list, sure, ev, f, q));
+        if (many) $('[data-a="ed"]', out).onclick = () => editionsOf(c, swap, () => answer(list, sure, ev, f, q), has);
         $$(".srow", out).forEach((el, i) => { el.onclick = () => { const k = others[i]; answer([k, ...list.filter((x) => x !== k)], false, ev, f, q); }; });
-        // the catalogue number read on the record says which pressing it is
-        const want = ev.cats.filter((x) => !x.weak).map((x) => x.key), has = (x) => String(x.catno || "").split(/[,;/]/).map(RD.catKey).some((k) => k && want.includes(k));
         if (many && want.length && !has(c)) within(pressings(c.id).catch(() => []), 5000, []).then((l) => { const e = l.find(has); if (e && alive(n) && $('[data-a="ed"]', out)) swap(e); });
       };
       const rowOf = (o, i, btn) => `<div class="srow${btn ? " add" : ""}" data-n="${i}" role="button">${cov(o.thumb || o.cover)}<div><b>${esc(o.title)}</b><small>${esc([o.artist, o.year, o.catno].filter(Boolean).join(" · "))}</small></div>${btn ? `<button class="btn gold sm" data-n="${i}">${mineOf(o) ? "✓" : t("addIt")}</button>` : `<span class="go">›</span>`}</div>`;
       /** every pressing of the album: year, label, number, country */
-      const editionsOf = async (c, pick, back) => {
-        const n = run; sheet(wait(t("chipLook"))); const l = await within(pressings(c.id).catch(() => []), 8000, []); if (!alive(n)) return; if (!l.length) return back();
+      const editionsOf = async (c, pick, back, has) => {
+        const n = run; sheet(wait(t("chipLook"))); const l = await within(pressings(c.id).catch(() => []), 8000, []); if (!alive(n)) return; if (!l.length) return back(); if (has) l.sort((a, b) => has(b) - has(a));
         const show = (q) => { const w = fold(q).split(/\s+/).filter(Boolean), r = l.filter((e) => { const x = fold([e.year, e.label, e.catno, e.country, RD.catKey(e.catno)].join(" ")); return w.every((y) => x.includes(y)); }).slice(0, 80);
-          $(".slist", out).innerHTML = r.map((e) => `<button class="erow" data-id="${e.id}"><b>${esc(e.year || "–")}</b><span>${esc([e.label, e.catno].filter(Boolean).join(" · "))}</span><small>${esc(e.country)}</small></button>`).join("");
+          $(".slist", out).innerHTML = r.map((e) => `<button class="erow${has && has(e) ? " hit" : ""}" data-id="${e.id}"><b>${esc(e.year || "–")}</b><span>${esc([e.label, e.catno].filter(Boolean).join(" · "))}</span><small>${esc(e.country)}</small></button>`).join("");
           $$(".erow", out).forEach((el) => el.onclick = () => pick(l.find((e) => e.id === +el.dataset.id))); };
         sheet(`<p class="skick">${t("pickEd")} · ${l.length}</p>${l.length > 8 ? `<input class="efil" placeholder="${t("edFilter")}" autocapitalize="none" autocomplete="off" spellcheck="false">` : ""}<div class="slist eds"></div><div class="sfoot"><button data-a="back">‹ ${t("isThis")}</button></div>`);
         show(""); const i = $(".efil", out); if (i) i.oninput = () => show(i.value); $('[data-a="back"]', out).onclick = back;
@@ -661,7 +661,7 @@
         const evOf = () => RD.evidence(q ? [{ text: q, h: 0.1, conf: 1 }] : [], []);
         const paint = (l, note) => { list = l; res.innerHTML = l.length ? `<div class="slist">${l.slice(0, 12).map((c, i) => rowOf(c, i, true)).join("")}</div>${l.some((x) => x.src === "dg") ? dgCredit() : ""}` : note ? `<p class="hnone">${note}</p>` : "";
           $$(".srow", res).forEach((el, i) => { el.onclick = () => { inp.blur(); const c = list[i]; seen.q = q; if (c.asIs) return byHand(c.title); answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); }; });
-          $$(".srow .btn", res).forEach((b, i) => { b.onclick = (e) => { e.stopPropagation(); inp.blur(); const c = list[i], mine = mineOf(c); if (mine) return found(mine); if (c.asIs) return byHand(c.title); if (c.some) return answer([c], false, evOf(), null, q); add(c, "", null, b); }; }); };
+          $$(".srow .btn", res).forEach((b, i) => { b.onclick = (e) => { e.stopPropagation(); inp.blur(); const c = list[i], mine = mineOf(c); if (mine) return found(mine); if (c.asIs) return byHand(c.title); if (c.some || c.n > 1) { seen.q = q; return answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); } add(c, "", null, b); }; }); }; // more than one pressing: say which one before it goes in
         const look = async (now) => { clearTimeout(tm); const my = ++sn; clr.hidden = !q; if (q.trim().length < 2) return paint([], ""); if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
           if (!res.querySelector(".srow")) res.innerHTML = wait(t("chipLook")); const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits); let l = [], bad = false;
           try { l = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch { bad = true; } if (my !== sn || !here()) return; paint(l, t(bad ? "helpSlow" : "helpNone")); };
@@ -723,7 +723,7 @@
         if (PV()) {
           const r = read || await PV().analyze({ image: b64(pic, 0.9), text: true, codes: true }).catch(() => null); if (!alive(n)) return;
           const codes = r ? [...new Set((r.codes || []).map(goodCode).filter(Boolean))] : []; if (codes.length) return void onCode(codes[0]);
-          ev = RD.evidence((r && r.lines) || [], []); keep(r && r.lines, !!read);
+          ev = RD.evidence((r && r.lines) || [], []); seen.cats = ev.cats; keep(r && r.lines, !!read);
         } else if (det) { const c = await det.detect(pic).then((l) => l.map(goodCode).find(Boolean), () => null); if (!alive(n)) return; if (c) return void onCode(c); }
         if (ev && !ev.empty) { res = await look(ev); if (!alive(n)) return; if (res.verdict.sure) return answer(res.ranked, true, ev, f); }
         // the phone read something: never keep anyone waiting for the AI. Ask now, and let it whisper if it knows
