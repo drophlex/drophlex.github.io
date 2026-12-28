@@ -40,7 +40,7 @@ def scan(a):
                 for (x, y), _ in more.most_common(12): a2, t2, p2 = pairs(x, y); A, T, P = A + a2, T + t2, P | p2
                 ref = f"{sh}.{b36(al[5][0][0])}"
                 for w in set(A + T):
-                    if 3 <= len(w) <= 24: vc[w] += 1
+                    if 3 <= len(w) <= 24: vc[w] += min(3, pop)   # a word seen once still counts when that record was pressed three times
                 for x, y in P:
                     b, fp = pair(x, y); out[b % NF].write(f"{b}\t{fp}\t{pop}\t{ref}\n")
     for o in out: o.close()
@@ -61,7 +61,7 @@ def main(cat, out):
     shutil.rmtree(tmp); sl = {}
     for w, c in V.items():
         if c >= 3: sl.setdefault(slot(w), []).append((c, w))
-    for s, l in sl.items(): l.sort(reverse=True); B[NP + s] = gzip.compress(" ".join(w + D36[min(35, c.bit_length())] for c, w in l[:40000]).encode(), 9, mtime=0)
+    for s, l in sl.items(): l.sort(reverse=True); B[NP + s] = gzip.compress(" ".join(w + D36[min(35, c.bit_length())] for c, w in l[:60000]).encode(), 9, mtime=0)
     N = NP + NV; cur = 24 + 8 * (N + 1); off = []
     with open(out, "wb") as f:
         f.write(b"PSLWRD01" + struct.pack("<2Id", NP, NV, os.path.getsize(cat)) + bytes(8 * (N + 1)))

@@ -133,7 +133,7 @@ async function search(p, t, ctx) {
 async function release(id, t, ctx) {
   if (id > t.mx) return null; const b = await range(t.ids + id * 2, t.ids + id * 2 + 2), sh = b[0] + b[1] * 256; if (!sh) return null;
   const j = await reader(t, ctx).shard(sh - 1);
-  for (const k in j) for (const al of j[k]) { const p = al[5].find((q) => q[0] === id); if (p) return { id, title: al[0], artists: [{ name: al[1] }], year: p[1], country: p[2], labels: [{ name: p[3], catno: p[4] }], styles: al[2] ? al[2].split(", ") : [], tracklist: al[3] ? al[3].split(/\u001f/).map((x) => { const [position, title] = x.split(/\u001e/); return { position, title, type_: "track" }; }) : [], identifiers: [], images: [] }; }
+  for (const k in j) for (const al of j[k]) { const p = al[5].find((q) => q[0] === id); if (p) return { id, title: p[5] || al[0], artists: [{ name: p[6] || al[1] }], year: p[1], country: p[2], labels: [{ name: p[3], catno: p[4] }], styles: al[2] ? al[2].split(", ") : [], tracklist: al[3] ? al[3].split(/\u001f/).map((x) => { const [position, title] = x.split(/\u001e/); return { position, title, type_: "track" }; }) : [], identifiers: [], images: [] }; }
   return null;
 }
 

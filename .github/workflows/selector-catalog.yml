@@ -21,7 +21,8 @@ jobs:
             for u in "https://discogs-data-dumps.s3-us-west-2.amazonaws.com/$f" "https://data.discogs.com/?download=$(echo $f | sed 's#/#%2F#g')"; do
               c=$(curl -sL -r 0-1 -o /tmp/h -w '%{http_code}' "$u" || true); echo "$c $u"
               if [ "$c" = 206 ] || [ "$c" = 200 ]; then if [ "$(head -c2 /tmp/h | xxd -p)" = 1f8b ]; then echo "URL=$u" >> $GITHUB_ENV; echo "YM=$ym" >> $GITHUB_ENV; exit 0; fi; fi
-            done; done; exit 1
+            done; done
+          echo "--- why not?"; curl -s -D - -o /tmp/b "https://data.discogs.com/?prefix=data/$(date -u +%Y)/" | head -20; head -c 600 /tmp/b; exit 1
       - name: Read it
         run: |
           set -o pipefail; df -h / | tail -1; nproc; L=${{ inputs.limit_gb || '0' }}
