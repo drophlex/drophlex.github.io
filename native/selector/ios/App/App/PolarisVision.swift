@@ -441,9 +441,10 @@ final class PolarisCamera: NSObject, AVCaptureMetadataOutputObjectsDelegate, AVC
 }
 
 #if targetEnvironment(simulator)
-/// The simulator has no camera: tests give it a picture (PSL_TEST_IMAGE) and a script (PSL_TEST_JS); never part of the real app
+/// The simulator has no camera: tests give it a picture (camera.jpg) and a script (test.js); never part of the real app; the files live in its Documents folder
 final class SimCamera {
-    static var picture: UIImage? { ProcessInfo.processInfo.environment["PSL_TEST_IMAGE"].flatMap { UIImage(contentsOfFile: $0) } }
+    static let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    static var picture: UIImage? { UIImage(contentsOfFile: folder.appendingPathComponent("camera.jpg").path) }
     let view = UIImageView(); let image: UIImage; let aim: CGRect
     init(_ im: UIImage, under web: UIView, in host: UIView, aim: CGRect) {
         image = im; self.aim = aim; view.image = im; view.contentMode = .scaleAspectFill; view.frame = host.bounds; host.insertSubview(view, belowSubview: web)
@@ -455,10 +456,11 @@ final class SimCamera {
         return cg.cropping(to: r)
     }
     static func script(_ w: WKWebView) {
-        let e = ProcessInfo.processInfo.environment
-        guard let f = e["PSL_TEST_JS"], let js = try? String(contentsOfFile: f, encoding: .utf8), let out = e["PSL_TEST_OUT"] else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { w.evaluateJavaScript(js) { _, err in if let err = err { try? "js: \(err)".write(toFile: out, atomically: true, encoding: .utf8) } } }
-        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in w.evaluateJavaScript("window.__out||''") { v, _ in if let s = v as? String, !s.isEmpty { try? s.write(toFile: out, atomically: true, encoding: .utf8) } } }
+        guard let js = try? String(contentsOf: folder.appendingPathComponent("test.js"), encoding: .utf8) else { return }
+        let out = folder.appendingPathComponent("out.txt"), say = { (t: String) in try? t.write(to: out, atomically: true, encoding: .utf8) }
+        _ = say("app abierta")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { w.evaluateJavaScript(js) { _, err in if let err = err { _ = say("js: \(err)") } } }
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in w.evaluateJavaScript("window.__out||''") { v, _ in if let s = v as? String, !s.isEmpty { _ = say(s) } } }
     }
 }
 #endif
