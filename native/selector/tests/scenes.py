@@ -19,12 +19,13 @@ def scene(im, w_photo):
     big = Image.new("RGB", (int(im.width * 1.16),) * 2, (96, 78, 60)); o = (big.width - im.width) // 2; big.paste(im, (o, o)); big = big.rotate(random.uniform(-3, 3), Image.BICUBIC, fillcolor=(96, 78, 60))
     n = int(w_photo * 0.84 * 1.16); s = big.resize((n, n), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.9))
     return Image.fromarray((np.asarray(s).astype(np.float32) + np.random.default_rng(3).normal(0, 5, (n, n, 1))).clip(0, 255).astype("uint8"))
-def b64(im, m, q):
+def put(im, m, name):
     if im.width > m: im = im.resize((m, m), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, "JPEG", quality=q); return base64.b64encode(b.getvalue()).decode()
+    im.save(out + "/" + name, quality=86)
 T = []
 for i, r in enumerate(rows):
-    im = back(r, [1.4, 1.7, 2.0, 2.5][i % 4]); T.append({**r, "mm": [1.4, 1.7, 2.0, 2.5][i % 4], "photo": b64(scene(im, 3024), 2400, 86), "video": b64(scene(im, 1080), 1200, 86)})
+    mm = [1.4, 1.7, 2.0, 2.5][i % 4]; im = back(r, mm); T.append({**r, "mm": mm}); put(scene(im, 3024), 2400, f"photo{i}.jpg"); put(scene(im, 1080), 1200, f"video{i}.jpg")
     if i == 0:
         p = Image.new("RGB", (3024, 4032), (96, 78, 60)); s = im.resize((2480, 2480), Image.LANCZOS); p.paste(s, (272, 700)); p.filter(ImageFilter.GaussianBlur(0.9)).save(out + "/camera.jpg", quality=90)
-open(out + "/test.js", "w").write("const T=" + json.dumps(T) + ";\n" + open(__file__.replace("scenes.py", "run.js")).read())
+json.dump(T, open(out + "/list.json", "w")); import os
+open(out + "/test.js", "w").write("const T=" + json.dumps([rows[0]["title"], rows[0]["artist"], rows[0]["catno"]]) + ";\n" + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "run.js")).read())
