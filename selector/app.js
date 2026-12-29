@@ -80,7 +80,7 @@
       proL2: ["Your whole collection", "Sets of up to 40 records", "Every night in the Journal – the oracle learns", "Listen without limit", "The Booth: play the set live", "Every update"],
       buy: "Get Pro · US$29", haveKey: "I have a key", email: "E-mail you paid with", keyL: "Licence key", activate: "Activate", badKey: "That key doesn't match this e-mail. Copy it again, whole.",
       thanks: "Pro is yours. Thank you for backing Polaris Sound Lab.", trialLeft: (d) => `${d} days left of the full trial.`, trialOver: "Your trial ended – your crate stays yours.", already: "Pro is active on this device.",
-      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", restoredNoCov: "Collection restored. The cover memory didn't fit: it learns again by itself.", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
+      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", fromPhone: (n) => `Your ${n} records are back, from the copy on this phone.`, restoredNoCov: "Collection restored. The cover memory didn't fit: it learns again by itself.", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
       manualRec: "New record", tap: "tap", pcOut: (p, ok) => ok ? `Set the pitch to <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b> – past the fader, try half or double time`,
     },
     es: {
@@ -142,7 +142,7 @@
       proL2: ["Toda tu colección", "Sets de hasta 40 discos", "Cada noche en la Bitácora: el oráculo aprende", "Escuchar sin límite", "La Cabina: toca el set en vivo", "Todas las actualizaciones"],
       buy: "Obtener Pro · US$29", haveKey: "Ya tengo una clave", email: "Correo con el que pagaste", keyL: "Clave de licencia", activate: "Activar", badKey: "Esa clave no corresponde a este correo. Cópiala otra vez completa.",
       thanks: "Pro es tuyo. Gracias por apoyar a Polaris Sound Lab.", trialLeft: (d) => `Te quedan ${d} días de prueba completa.`, trialOver: "Terminó tu prueba: tu colección sigue siendo tuya.", already: "Pro está activo en este equipo.",
-      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", restoredNoCov: "Colección restaurada. No cupo la memoria de portadas: se vuelve a aprender sola.", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
+      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", fromPhone: (n) => `Tus ${n} discos están de vuelta, desde la copia de este teléfono.`, restoredNoCov: "Colección restaurada. No cupo la memoria de portadas: se vuelve a aprender sola.", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
       manualRec: "Disco nuevo", tap: "toca", pcOut: (p, ok) => ok ? `Pon el pitch en <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b>: se pasa del fader, prueba medio o doble tempo`,
     },
   };
@@ -152,9 +152,17 @@
   st.records ||= []; st.log ||= []; st.first ||= Date.now(); st.lang ||= (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
   st.oracle ||= { venue: "club", mood: "groovy", count: 10, range: 8, keylock: false }; st.listens ||= { m: "", n: 0 };
   /** the crate goes to the phone's storage. If there's no room, the cover memory (it can be learned again) makes way; if that isn't enough, we say so: never pretend */
+  /** the phone's own copy, in a file outside the web view (whose storage the phone may empty). `rev` tells which of the two is newer */
+  const box = { ok: false, ready: false, h: 0, plug: () => { try { const p = nativePlugin("PolarisVision"); return p && p.crateSave ? p : null; } catch { return null; } },
+    write() { clearTimeout(box.h); box.h = 0; if (!box.ready) return Promise.resolve(false); return box.plug().crateSave({ text: JSON.stringify(st) }).then(() => (box.ok = true), () => (box.ok = false)); } };
   const save = () => {
-    const put = () => { try { const j = JSON.stringify(st); localStorage.setItem(LS, j); return localStorage.getItem(LS) === j; } catch { return false; } };
+    st.rev = (st.rev || 0) + 1; const put = () => { try { const j = JSON.stringify(st); localStorage.setItem(LS, j); return localStorage.getItem(LS) === j; } catch { return false; } };
     let ok = put(); if (!ok) { try { localStorage.removeItem("polaris-selector-fp"); } catch {} ok = put(); }
+    if (ok) { if (box.ready && !box.h) box.h = setTimeout(box.write, 500); }
+    else if (box.ready && box.ok) { ok = true; box.write().then((y) => { if (!y) notSaved(false); }); } // the web view is full, the phone isn't
+    return notSaved(ok);
+  };
+  const notSaved = (ok) => {
     const b = document.getElementById("unsaved");
     if (ok) { if (b) b.remove(); } else if (!b && document.body) { document.body.insertAdjacentHTML("beforeend", `<div id="unsaved" role="alert"><span></span><button type="button"></button></div>`); const e = document.getElementById("unsaved"); const say = (k) => (W[st.lang] || W.en)[k]; e.firstChild.textContent = say("noRoom"); e.lastChild.textContent = say("noRoomB"); e.lastChild.onclick = () => $("#exportBtn").click(); }
     return ok;
@@ -1469,10 +1477,23 @@
   }
 
   // ------------------------------------------------------------ start
+  /** when the phone's copy is newer than the web view's (it was emptied, or it was full), the phone's is the good one */
+  (async () => {
+    const p = NATIVE && box.plug(); if (!p) return; const r = await p.crateLoad().catch(() => null); if (!r) return;
+    const read = (x) => { try { const j = JSON.parse(x); return j && Array.isArray(j.records) ? j : null; } catch { return null; } }, own = read(r.text) || read(r.before);
+    if (own && (own.rev || 0) > (st.rev || 0)) {
+      const back = own.records.length - st.records.length, mine = st.records.filter((x) => !own.records.some((y) => y.id === x.id)), was = st.rev || 0;
+      for (const k of Object.keys(st)) delete st[k]; Object.assign(st, own); st.log ||= []; st.oracle ||= { venue: "club", mood: "groovy", count: 10, range: 8, keylock: false }; st.listens ||= { m: "", n: 0 }; st.lang ||= "en";
+      if (!was) st.records.push(...mine); // added in the instant before this copy arrived
+      if (st.storePro) isPro = true; paintWords(); route(); if (back > 0) toast(t("fromPhone", own.records.length));
+    }
+    box.ready = true; await box.write(); try { localStorage.setItem(LS, JSON.stringify(st)); } catch {}
+  })();
+  addEventListener("visibilitychange", () => { if (document.hidden && box.h) box.write(); });
   if (st.storePro && NATIVE) isPro = true;
   (async () => { if (st.licence) isPro = isPro || await S.verifyLicence(st.licence.email, st.licence.key).catch(() => false); paintWords(); route(); })();
   paintWords(); route();
-  if (IOS_TRIAL && !st.trialStart && !st.trialOffered && !isPro) { const offer = () => { if (!$("#modal").hidden) return void setTimeout(offer, 1500); st.trialOffered = true; save(); proModal(); }; setTimeout(offer, 1600); } // never on top of the camera
+  if (IOS_TRIAL && !st.trialStart && !st.trialOffered && !isPro) { const offer = () => { if (st.trialStart || st.trialOffered || isPro) return; if (!$("#modal").hidden) return void setTimeout(offer, 1500); st.trialOffered = true; save(); proModal(); }; setTimeout(offer, 1600); } // never on top of the camera
   if (!NATIVE && "serviceWorker" in navigator) {
     const had = !!navigator.serviceWorker.controller; let once = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !once) { once = true; location.reload(); } });

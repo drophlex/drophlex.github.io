@@ -38,7 +38,9 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "camStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clipRead", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "clipLink", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "clipLink", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "crateSave", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "crateLoad", returnType: CAPPluginReturnPromise)
     ]
     private let queue = DispatchQueue(label: "mx.polarissoundlab.selector.vision", qos: .userInitiated)
     static let wanted = ["en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR"]
@@ -69,6 +71,35 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
         let want: Set<UIPasteboard.DetectionPattern> = [.probableWebURL]
         UIPasteboard.general.detectPatterns(for: want) { (r: Result<Set<UIPasteboard.DetectionPattern>, Error>) in
             if case .success(let f) = r { call.resolve(["link": f.contains(.probableWebURL)]) } else { call.resolve(["link": false]) }
+        }
+    }
+
+    // MARK: the collection, in a file of its own
+
+    /** iOS may empty the web view's storage when the phone runs out of room. This file it doesn't touch, and it travels in the phone's own backup */
+    private static let crateLine = DispatchQueue(label: "mx.polarissoundlab.selector.crate")
+    private static func crateURL(_ name: String) throws -> URL {
+        let d = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        return d.appendingPathComponent(name)
+    }
+    @objc func crateSave(_ call: CAPPluginCall) {
+        guard let text = call.getString("text"), let data = text.data(using: .utf8), !data.isEmpty else { call.reject("empty"); return }
+        Self.crateLine.async {
+            do {
+                let f = try Self.crateURL("crate.json"), old = try Self.crateURL("crate-before.json"), m = FileManager.default
+                if m.fileExists(atPath: f.path) { // one copy from another day stays, in case today's is the one with the mistake
+                    let made = (try? m.attributesOfItem(atPath: old.path))?[.modificationDate] as? Date
+                    if made == nil || Date().timeIntervalSince(made!) > 72000, let was = try? Data(contentsOf: f) { try was.write(to: old, options: .atomic) }
+                }
+                try data.write(to: f, options: .atomic)
+                call.resolve(["ok": true])
+            } catch { call.reject("write") }
+        }
+    }
+    @objc func crateLoad(_ call: CAPPluginCall) {
+        Self.crateLine.async {
+            let read = { (n: String) -> String in (try? Self.crateURL(n)).flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "" }
+            call.resolve(["text": read("crate.json"), "before": read("crate-before.json")])
         }
     }
 

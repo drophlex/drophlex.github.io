@@ -31,7 +31,14 @@ import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Reads a camera frame with Google's ML Kit, on the phone: the words on a sleeve or a centre label, and retail barcodes.
@@ -146,6 +153,55 @@ public class PolarisVisionPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("link", d != null && (d.hasMimeType("text/*") || d.hasMimeType(ClipDescription.MIMETYPE_TEXT_URILIST)));
         call.resolve(r);
+    }
+
+    /** the collection, in a file of its own: the web view's storage can be emptied, this one can't */
+    private static final ExecutorService crateLine = Executors.newSingleThreadExecutor();
+
+    private static byte[] readFile(File f) throws IOException {
+        try (FileInputStream in = new FileInputStream(f)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[65536];
+            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+            return out.toByteArray();
+        }
+    }
+
+    /** whole or not at all: it's written aside and then takes the place of the old one */
+    private static void writeFile(File f, byte[] b) throws IOException {
+        File t = new File(f.getPath() + ".new");
+        try (FileOutputStream out = new FileOutputStream(t)) { out.write(b); out.getFD().sync(); }
+        if (!t.renameTo(f)) throw new IOException("rename");
+    }
+
+    @PluginMethod
+    public void crateSave(PluginCall call) {
+        String text = call.getString("text", "");
+        if (text == null || text.isEmpty()) { call.reject("empty"); return; }
+        crateLine.execute(() -> {
+            try {
+                File d = getContext().getFilesDir(), f = new File(d, "crate.json"), old = new File(d, "crate-before.json");
+                // one copy from another day stays, in case today's is the one with the mistake
+                if (f.exists() && (!old.exists() || System.currentTimeMillis() - old.lastModified() > 72000000L)) writeFile(old, readFile(f));
+                writeFile(f, text.getBytes(StandardCharsets.UTF_8));
+                JSObject r = new JSObject();
+                r.put("ok", true);
+                call.resolve(r);
+            } catch (Exception e) { call.reject("write"); }
+        });
+    }
+
+    @PluginMethod
+    public void crateLoad(PluginCall call) {
+        crateLine.execute(() -> {
+            JSObject r = new JSObject();
+            for (String[] x : new String[][] { { "text", "crate.json" }, { "before", "crate-before.json" } }) {
+                String s = "";
+                try { File f = new File(getContext().getFilesDir(), x[1]); if (f.exists()) s = new String(readFile(f), StandardCharsets.UTF_8); } catch (Exception e) { s = ""; }
+                r.put(x[0], s);
+            }
+            call.resolve(r);
+        });
     }
 
     /** stickers and sheets through Android's print service (or Save as PDF from the same screen) */

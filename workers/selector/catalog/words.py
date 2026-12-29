@@ -62,6 +62,8 @@ def main(cat, out):
     for w, c in V.items():
         if c >= 3: sl.setdefault(slot(w), []).append((c, w))
     for s, l in sl.items(): l.sort(reverse=True); B[NP + s] = gzip.compress(" ".join(w + D36[min(35, c.bit_length())] for c, w in l[:60000]).encode(), 9, mtime=0)
+    # the words people really use, all in one small file, sorted: what the server cleans a misread cover with
+    open(os.path.join(os.path.dirname(os.path.abspath(out)), os.path.basename(out).replace("words", "vocab")), "wb").write(gzip.compress(" ".join(w + D36[min(35, c.bit_length())] for w, c in sorted(V.items()) if c >= 16).encode(), 9, mtime=0))
     N = NP + NV; cur = 24 + 8 * (N + 1); off = []
     with open(out, "wb") as f:
         f.write(b"PSLWRD01" + struct.pack("<2Id", NP, NV, os.path.getsize(cat)) + bytes(8 * (N + 1)))
