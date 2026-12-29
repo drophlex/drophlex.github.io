@@ -159,11 +159,11 @@
   /** the crate goes to the phone's storage. If there's no room, the cover memory (it can be learned again) makes way; if that isn't enough, we say so: never pretend */
   /** the phone's own copy, in a file outside the web view (whose storage the phone may empty). `rev` tells which of the two is newer */
   const box = { ok: false, ready: false, met: !PHONE, h: 0, wait: null, plug: () => { try { const p = nativePlugin("PolarisVision"); return p && p.crateSave ? p : null; } catch { return null; } },
-    write() { clearTimeout(box.h); box.h = 0; if (!box.ready) return Promise.resolve(false); return box.plug().crateSave({ text: JSON.stringify(st) }).then(() => (box.ok = true), () => (box.ok = false)); } };
+    write(first) { clearTimeout(box.h); box.h = 0; if (!box.ready) return Promise.resolve(false); return box.plug().crateSave({ text: JSON.stringify(st), first: !!first }).then(() => { if (!box.met) { box.met = true; try { localStorage.removeItem(LS + "-start"); } catch {} } return (box.ok = true); }, () => (box.ok = false)); } };
   const save = () => {
     // before the two copies have met, a change can't pass for the newest: the starting point is written down first
-    if (!box.met && !born.kept) { try { localStorage.setItem(LS + "-start", JSON.stringify({ rev: born.rev, rec: [...born.rec], log: [...born.log] })); born.kept = true; } catch {} }
-    st.rev = box.met || born.kept ? (st.rev || 0) + 1 : born.rev; const put = () => { try { const j = JSON.stringify(st); localStorage.setItem(LS, j); return localStorage.getItem(LS) === j; } catch { return false; } };
+    if (!box.met && !born.kept) { try { localStorage.setItem(LS + "-start", JSON.stringify({ rev: born.rev, rec: [...born.rec], log: [...born.log] })); born.kept = true; } catch { try { localStorage.removeItem(LS + "-start"); } catch {} return notSaved(false); } } // no room to write it down: then the change isn't saved, and we say so
+    st.rev = (st.rev || 0) + 1; const put = () => { try { const j = JSON.stringify(st); localStorage.setItem(LS, j); return localStorage.getItem(LS) === j; } catch { return false; } };
     let ok = put(); if (!ok) { try { localStorage.removeItem("polaris-selector-fp"); } catch {} ok = put(); }
     if (ok) { if (box.ready && !box.h) box.h = setTimeout(box.write, 500); }
     else if (box.ready && box.ok) { const w = box.wait = box.write().then((y) => { if (box.wait === w) box.wait = null; notSaved(y); return y; }); return true; } // the web view is full, the phone isn't: nobody says "saved" until the phone confirms it
@@ -1510,24 +1510,46 @@
   }
 
   // ------------------------------------------------------------ start
-  /** when the phone's copy is newer than the web view's (it was emptied, or it was full), the phone's is the good one */
-  (async () => {
-    const p = NATIVE && box.plug(); if (!p) return; const r = await p.crateLoad().catch(() => null); if (!r) return;
-    const read = (x) => { try { const j = JSON.parse(x); return j && Array.isArray(j.records) ? j : null; } catch { return null; } }, own = read(r.text) || read(r.before);
-    // same number, different contents: nobody can say which is newer, so nothing is thrown away
-    const twins = own && (own.rev || 0) === born.rev && !born.kept && JSON.stringify([own.records, own.log]) !== JSON.stringify([st.records, st.log]);
-    if (twins) { born.rec = new Map(); born.log = new Map(); }
-    if (own && ((own.rev || 0) > born.rev || twins)) {
-      // the phone's copy is the base; on top of it goes only what was added, changed or deleted since the app opened
-      const over = (was, now, base) => { const ids = new Set(now.map((x) => x.id)), mine = new Map(now.filter((x) => was.get(x.id) !== mark(x)).map((x) => [x.id, x])), gone = new Set([...was.keys()].filter((id) => !ids.has(id))), at = new Map(now.map((x) => [x.id, x]));
-        const out = base.filter((x) => !gone.has(x.id)).map((x) => { const y = mine.get(x.id); mine.delete(x.id); if (y) return y; const z = at.get(x.id); if (!z) return x; /* the same object: it may be open on screen */ for (const k of Object.keys(z)) delete z[k]; return Object.assign(z, x); }); return { fresh: [...mine.values()], out }; };
-      const R = over(born.rec, st.records, own.records), L = over(born.log, st.log, own.log || []), back = twins ? 0 : own.records.length - born.rec.size, now = { ...st };
-      for (const k of Object.keys(st)) delete st[k]; Object.assign(st, now, own, { records: [...R.out, ...R.fresh], log: [...L.fresh, ...L.out], rev: Math.max(own.rev, now.rev || 0) + 1 });
-      if (now.trialStart && !own.trialStart) st.trialStart = now.trialStart; if (now.trialOffered) st.trialOffered = now.trialOffered; if (now.storePro) st.storePro = now.storePro;
-      if (st.storePro) isPro = true; if ($("#modal").hidden) { paintWords(); route(); } else renderCrate(); if (back > 0) toast(t("fromPhone", own.records.length));
+  /** The start, on a phone. Two copies of the collection: the web view's and the phone's own file. Nothing can be touched until they have been compared,
+      a file that couldn't be read is not a file that doesn't exist, and when both say something, both stay. */
+  const isNil = (v) => v == null || v === "" || v === 0 || (Array.isArray(v) && !v.length);
+  function blend(a, b) { // the same record, changed on both sides: a's word first, and everything only b knows
+    const o = { ...b, ...a }; for (const k in b) if (isNil(a[k])) o[k] = b[k];
+    if (a.notes && b.notes && a.notes !== b.notes) o.notes = a.notes.includes(b.notes) ? a.notes : b.notes.includes(a.notes) ? b.notes : a.notes + "\n—\n" + b.notes;
+    if (Array.isArray(a.tracks) && Array.isArray(b.tracks)) {
+      const left = b.tracks.slice(), same = (x, y) => fold(x.title) === fold(y.title) && (!x.pos || !y.pos || x.pos === y.pos);
+      o.tracks = a.tracks.map((x) => { let n = left.findIndex((y) => same(x, y)); if (n < 0) return x; return blend(x, left.splice(n, 1)[0]); }).concat(left);
     }
-    // the starting point is only forgotten once the merged collection is safe in the phone
-    box.ready = true; if (await box.write()) { box.met = true; try { localStorage.setItem(LS, JSON.stringify(st)); localStorage.removeItem(LS + "-start"); } catch {} }
+    return o;
+  }
+  function meet(own) {
+    const twins = (own.rev || 0) === born.rev && !born.kept && JSON.stringify([own.records, own.log]) !== JSON.stringify([st.records, st.log]);
+    if (!twins && (own.rev || 0) <= born.rev) return 0; // the web view's is the newest, or both are the same
+    // the phone's copy is the base; on top of it goes what was added, changed or deleted here since the starting point. With the same number on both, nothing is dropped
+    const over = (was, here, base) => {
+      const at = new Map(here.map((x) => [x.id, x])), known = new Set(base.map((x) => x.id)), out = [];
+      for (const x of base) { const z = at.get(x.id), w = was.get(x.id);
+        if (!z) { if (twins || !w) out.push(x); continue; } // deleted here, or never seen here
+        const y = mark(z) === mark(x) || !twins && mark(z) === w ? x : !twins && mark(x) === w ? { ...z } : blend(z, x);
+        if (y !== z) { const c = { ...y }; for (const k of Object.keys(z)) delete z[k]; Object.assign(z, c); } out.push(z); } // the same object: it may be on screen
+      return { out, fresh: here.filter((x) => !known.has(x.id) && (twins || was.get(x.id) !== mark(x))) };
+    };
+    const n = st.records.length, R = over(born.rec, st.records, own.records), L = over(born.log, st.log, own.log || []), here = { ...st };
+    for (const k of Object.keys(st)) delete st[k];
+    Object.assign(st, here, own, { records: [...R.out, ...R.fresh], log: [...L.fresh, ...L.out], rev: Math.max(own.rev || 0, here.rev || 0) + 1 });
+    for (const k of ["trialStart", "trialOffered", "storePro", "licence", "reviewAt"]) if (here[k] && !own[k]) st[k] = here[k];
+    return Math.max(0, st.records.length - n);
+  }
+  (async () => {
+    const p = NATIVE && box.plug(); if (!p) { box.met = true; return; }
+    const free = () => { document.body.inert = false; }; document.body.inert = true; setTimeout(free, 3000);
+    let r = null; for (const ms of [0, 250, 700, 1500, 5000, 15000, 60000]) { if (ms) await new Promise((k) => setTimeout(k, ms)); try { r = await p.crateLoad(); break; } catch (e) { if (e && /unimplemented/i.test(e.code || e.message || "")) { box.met = true; return free(); } } }
+    if (!r) return free(); // it can't be read now: it isn't overwritten either, and the starting point stays written down for the next time
+    const read = (x) => { try { const j = JSON.parse(x); return j && Array.isArray(j.records) ? j : null; } catch { return null; } }, own = read(r.text) || read(r.before);
+    const back = own ? meet(own) : 0; if (st.storePro) isPro = true;
+    // the first writing of the day keeps what the phone had, whole or damaged, in a file aside. The starting point is only forgotten once the result is safe
+    box.ready = true; try { localStorage.setItem(LS, JSON.stringify(st)); } catch {} await box.write(true);
+    free(); if ($("#modal").hidden) { paintWords(); route(); } else renderCrate(); if (back) toast(t("fromPhone", st.records.length));
   })();
   addEventListener("visibilitychange", () => { if (document.hidden && box.h) box.write(); });
   if (st.storePro && NATIVE) isPro = true;

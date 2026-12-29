@@ -84,8 +84,13 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func crateSave(_ call: CAPPluginCall) {
         guard let text = call.getString("text"), let data = text.data(using: .utf8), !data.isEmpty else { call.reject("empty"); return }
+        let first = call.getBool("first") ?? false
         Self.crateLine.async {
             do {
+                if first { // what was there before this session, whole or damaged, stays in a file aside
+                    let f = try Self.crateURL("crate.json")
+                    if FileManager.default.fileExists(atPath: f.path) { let was = try Data(contentsOf: f); if was != data { try was.write(to: Self.crateURL("crate-session.json"), options: .atomic) } }
+                }
                 let f = try Self.crateURL("crate.json"), old = try Self.crateURL("crate-before.json"), m = FileManager.default
                 if m.fileExists(atPath: f.path) { // one copy from another day stays, in case today's is the one with the mistake
                     let made = (try? m.attributesOfItem(atPath: old.path))?[.modificationDate] as? Date
@@ -98,8 +103,14 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func crateLoad(_ call: CAPPluginCall) {
         Self.crateLine.async {
-            let read = { (n: String) -> String in (try? Self.crateURL(n)).flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "" }
-            call.resolve(["text": read("crate.json"), "before": read("crate-before.json")])
+            // a file that isn't there is an empty answer; one that is there and can't be read is an error, never "empty"
+            do {
+                let read = { (n: String) throws -> String in
+                    let f = try Self.crateURL(n); if !FileManager.default.fileExists(atPath: f.path) { return "" }
+                    return String(decoding: try Data(contentsOf: f), as: UTF8.self)
+                }
+                call.resolve(["text": try read("crate.json"), "before": (try? read("crate-before.json")) ?? ""])
+            } catch { call.reject("read") }
         }
     }
 

@@ -178,15 +178,21 @@ public class PolarisVisionPlugin extends Plugin {
     public void crateSave(PluginCall call) {
         String text = call.getString("text", "");
         if (text == null || text.isEmpty()) { call.reject("empty"); return; }
+        boolean first = Boolean.TRUE.equals(call.getBoolean("first", false));
         crateLine.execute(() -> {
             try {
                 File d = getContext().getFilesDir(), f = new File(d, "crate.json"), old = new File(d, "crate-before.json");
+                byte[] now = text.getBytes(StandardCharsets.UTF_8);
+                if (first && f.exists()) { // what was there before this session, whole or damaged, stays in a file aside
+                    byte[] had = readFile(f);
+                    if (!java.util.Arrays.equals(had, now)) writeFile(new File(d, "crate-session.json"), had);
+                }
                 // one copy from another day stays, in case today's is the one with the mistake
                 if (f.exists() && (!old.exists() || System.currentTimeMillis() - old.lastModified() > 72000000L)) {
                     byte[] was = readFile(f);
                     try { new org.json.JSONObject(new String(was, StandardCharsets.UTF_8)); writeFile(old, was); } catch (org.json.JSONException broken) { /* a damaged file never takes the place of a good one */ }
                 }
-                writeFile(f, text.getBytes(StandardCharsets.UTF_8));
+                writeFile(f, now);
                 JSObject r = new JSObject();
                 r.put("ok", true);
                 call.resolve(r);
@@ -198,11 +204,10 @@ public class PolarisVisionPlugin extends Plugin {
     public void crateLoad(PluginCall call) {
         crateLine.execute(() -> {
             JSObject r = new JSObject();
-            for (String[] x : new String[][] { { "text", "crate.json" }, { "before", "crate-before.json" } }) {
-                String s = "";
-                try { File f = new File(getContext().getFilesDir(), x[1]); if (f.exists()) s = new String(readFile(f), StandardCharsets.UTF_8); } catch (Exception e) { s = ""; }
-                r.put(x[0], s);
-            }
+            File d = getContext().getFilesDir(), f = new File(d, "crate.json"), old = new File(d, "crate-before.json");
+            // a file that isn't there is an empty answer; one that is there and can't be read is an error, never "empty"
+            try { r.put("text", f.exists() ? new String(readFile(f), StandardCharsets.UTF_8) : ""); } catch (Exception e) { call.reject("read"); return; }
+            try { r.put("before", old.exists() ? new String(readFile(old), StandardCharsets.UTF_8) : ""); } catch (Exception e) { r.put("before", ""); }
             call.resolve(r);
         });
     }
