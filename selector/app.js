@@ -713,7 +713,8 @@
         const paint = (l, note) => { list = l; res.style.pointerEvents = ""; res.innerHTML = l.length ? `<div class="slist">${l.slice(0, 12).map((c, i) => rowOf(c, i, true)).join("")}</div>${l.some((x) => x.src === "dg") ? dgCredit() : ""}` : note ? `<p class="hnone">${note}</p>` : "";
           $$(".srow", res).forEach((el, i) => { el.onclick = () => { inp.blur(); const c = list[i]; seen.q = q; if (c.asIs) return byHand(c.title); answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); }; });
           $$(".srow .btn", res).forEach((b, i) => { b.onclick = (e) => { e.stopPropagation(); inp.blur(); const c = list[i], mine = mineOf(c); if (mine) return found(mine); if (c.asIs) return byHand(c.title); if (c.some || c.n > 1) { seen.q = q; return answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); } add(c, "", null, b); }; }); }; // more than one pressing: say which one before it goes in
-        const look = async (now) => { clearTimeout(tm); const my = ++sn; clr.hidden = !q; res.style.pointerEvents = now ? "" : "none"; if (q.trim().length < 2) return paint([], ""); if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
+        const look = async (now) => { clearTimeout(tm); const my = ++sn; clr.hidden = !q; res.style.pointerEvents = "none"; // rows of the last search can't be touched until the new ones arrive
+           if (q.trim().length < 2) return paint([], ""); if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
           if (!res.querySelector(".srow")) res.innerHTML = wait(t("chipLook")); const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits); let l = [], bad = "";
           try { l = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch (e) { bad = /^lnk|^busy$/.test(e.message) ? e.message : "helpSlow"; } if (my !== sn || !here()) return;
           if (l.length === 1 && l[0].exact) { inp.blur(); seen.q = q; return answer(l, !l[0].some, evOf(), null, l[0].artist + " " + l[0].title); }
@@ -948,7 +949,7 @@
     const have = new Set(st.records.map((r) => r.discogsId).filter(Boolean)); let fresh = list.filter((r) => !have.has(r.discogsId)); const known = list.length - fresh.length;
     if (fresh.length) { const back = new Set(fresh.map((r) => r.discogsId)); st.dgSkip = (st.dgSkip || []).filter((id) => !back.has(id)); }
     const capped = false; fresh.forEach((r) => { r.dgColl = true; });
-    st.records.push(...fresh); save(); renderCrate(); dgFill(); learnCovers(); return { added: fresh.length, known, capped };
+    st.records.push(...fresh); if (!save()) { const no = new Set(fresh); st.records = st.records.filter((x) => !no.has(x)); renderCrate(); return { added: 0, known, capped }; } renderCrate(); dgFill(); learnCovers(); return { added: fresh.length, known, capped };
   }
   let dgRunning = false;
   async function dgFill() {
@@ -1082,16 +1083,17 @@
       };
       bind();
       $("#eAdd", m).onclick = () => { tracks.push({ pos: "", title: "", bpm: 0, key: "", energy: 0 }); $("#eTracks", m).insertAdjacentHTML("beforeend", row(tracks[tracks.length - 1], tracks.length - 1)); bind(); };
-      $("#eSave", m).onclick = () => {
+      const keepIt = () => {
         if ($("#eCat", m).value.trim() && $("#eCat", m).value.trim() !== (r.catno || "") && r.dgAny) { delete r.dgAny; r.dgGuessRelease = r.discogsId; delete r.discogsId; } // you wrote your record's number: the pressing we had guessed is no longer its name, only its album
         Object.assign(r, { artist: $("#eArtist", m).value.trim(), title: $("#eTitle", m).value.trim(), label: $("#eLabel", m).value.trim(), year: $("#eYear", m).value.trim(),
           genre: $("#eGenre", m).value.trim().toLowerCase(), catno: $("#eCat", m).value.trim(), country: $("#eCountry", m).value.trim(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
         delete r._new; if (isNew) st.records.push(r);
-        if (!save()) { if (isNew) st.records = st.records.filter((x) => x !== r); return; } // the red notice says it wasn't saved, and what you wrote stays on screen
-        closeModal(); toast(t("saved")); renderCrate();
+        if (!save()) { if (isNew) st.records = st.records.filter((x) => x !== r); return false; } // the red notice says it wasn't saved, and what you wrote stays on screen
+        closeModal(); toast(t("saved")); renderCrate(); return true;
       };
-      const stk = $("#eStk", m); if (stk) stk.onclick = () => { $("#eSave", m).click(); stickerModal(r); };
-      const del = $("#eDel", m); if (del) del.onclick = () => { if (r.discogsId) { st.dgSkip = [...new Set([...(st.dgSkip || []), r.discogsId])]; } st.records = st.records.filter((x) => x !== r); save(); closeModal(); toast(t("deleted")); renderCrate(); };
+      $("#eSave", m).onclick = keepIt;
+      const stk = $("#eStk", m); if (stk) stk.onclick = () => { if (keepIt()) stickerModal(r); };
+      const del = $("#eDel", m); if (del) del.onclick = () => { const was = [st.records, st.dgSkip]; if (r.discogsId) { st.dgSkip = [...new Set([...(st.dgSkip || []), r.discogsId])]; } st.records = st.records.filter((x) => x !== r); if (!save()) { [st.records, st.dgSkip] = was; return; } closeModal(); toast(t("deleted")); renderCrate(); };
     });
   }
 
@@ -1437,7 +1439,7 @@
         lastResult = { tracks, venue: s.venue, mood: s.mood, logged: s.id }; rescore(); keepSet(); location.hash = "oracle";
       };
       // the first touch asks, the second deletes
-      const x = $("[data-del]", e); x.onclick = () => { if (!x.classList.contains("sure")) { x.classList.add("sure"); x.textContent = t("delSure"); setTimeout(() => { if (x.isConnected) { x.classList.remove("sure"); x.textContent = "×"; } }, 3000); return; } st.log = st.log.filter((x) => x !== s); save(); renderJournal(); };
+      const x = $("[data-del]", e); x.onclick = () => { if (!x.classList.contains("sure")) { x.classList.add("sure"); x.textContent = t("delSure"); setTimeout(() => { if (x.isConnected) { x.classList.remove("sure"); x.textContent = "×"; } }, 3000); return; } const was = st.log; st.log = st.log.filter((x) => x !== s); if (!save()) st.log = was; renderJournal(); };
     });
   }
 
