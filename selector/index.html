@@ -14,7 +14,7 @@
 <meta property="og:description" content="The vinyl DJ's oracle. 30 days free.">
 <meta property="og:image" content="https://polarissoundlab.com/selector/og.png">
 <link rel="preload" href="../assets/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=3.15.2">
+<link rel="stylesheet" href="app.css?v=3.16.0">
 <script>try{const s=JSON.parse(localStorage.getItem("polaris-selector-v3")||"{}");document.documentElement.dataset.theme=s.theme||"day"}catch{}</script>
 </head>
 <body>
@@ -116,7 +116,7 @@
   <section class="view" id="v-tools">
     <div class="sh"><span class="n">05</span><span class="eyebrow" data-i="tools.eye">Tools</span><span class="jp">ツール</span><i class="bc" aria-hidden="true"></i></div>
     <h1 data-i="tools.h">The selector's <em>instruments.</em></h1>
-    <div class="mlist"><button data-do="exportBtn" data-i="crate.export">Back up</button><button data-do="importFile" data-i="crate.import">Restore</button><button data-do="discogsBtn" data-i="dg.btn">Import from Discogs</button><button data-do="stickerBtn" data-i="crate.stickers">BPM stickers</button></div>
+    <div class="mlist"><button id="missBtn" hidden></button><button data-do="exportBtn" data-i="crate.export">Back up</button><button data-do="importFile" data-i="crate.import">Restore</button><button data-do="discogsBtn" data-i="dg.btn">Import from Discogs</button><button data-do="stickerBtn" data-i="crate.stickers">BPM stickers</button></div>
     <div class="tools">
       <div class="panel tool" id="listenTool">
         <h3 data-i="tools.listen">Listen</h3>
@@ -149,6 +149,7 @@
     <span class="fmark" id="fmark" aria-hidden="true"></span><span class="fcode">PSL·SEL—01</span>
     <i class="bc" aria-hidden="true"></i>
     <span>Polaris Sound Lab · Mérida, Yucatán</span>
+    <span class="ver"></span>
     <a href="https://polarissoundlab.com/" data-i="foot.more">More from the lab</a>
     <a id="footPro" href="#" data-i="foot.pro">Polaris Selector Pro</a>
     <a id="storeLink" href="https://apps.apple.com/app/id6842079640" target="_blank" rel="noopener">App Store ↗</a>
@@ -159,9 +160,9 @@
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="x" id="mclose" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="engine.js?v=3.15.2"></script>
-<script src="vision.js?v=3.15.2"></script>
-<script src="reader.js?v=3.15.2"></script>
-<script src="app.js?v=3.15.2"></script>
+<script src="engine.js?v=3.16.0"></script>
+<script src="vision.js?v=3.16.0"></script>
+<script src="reader.js?v=3.16.0"></script>
+<script src="app.js?v=3.16.0"></script>
 </body>
 </html>

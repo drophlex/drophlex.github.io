@@ -9,6 +9,8 @@
     const t0 = performance.now(); document.querySelector("#shot").click();
     for (let i = 0; i < 600 && !document.querySelector(".sheet .sone, .sheet .fix"); i++) await wait(200);
     say(`respuesta en ${((performance.now() - t0) / 1000).toFixed(1)} s: ` + document.querySelector("#scanOut").innerText.replace(/\n+/g, " · ").slice(0, 400)); say("esperado: " + T.join(" · ")); await wait(1500);
+    // Discogs dentro de la app: abre la página de un disco real y se toma la foto de la pantalla
+    P.discogs({ q: "Rick Derringer Spring Fever", words: { add: "Add to my crate", idle: "Open your record and the button lights up", pick: "This is the album", ready: "Is this your record?", fail: "Discogs did not open", close: "Close", back: "Back", reload: "Reload" } }).then((r) => say("discogs " + JSON.stringify(r)), (e) => say("discogs ERROR " + e.message)); say("WEB"); await wait(26000);
   } catch (e) { say("ERROR " + ((e && e.message) || e)); }
   say("FIN");
 })(); 0

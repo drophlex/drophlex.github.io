@@ -39,6 +39,7 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clipRead", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clipLink", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "discogs", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "crateSave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "crateLoad", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "picSave", returnType: CAPPluginReturnPromise),
@@ -60,7 +61,21 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
             #if targetEnvironment(simulator)
             cam = SimCamera.picture != nil
             #endif
-            call.resolve(["text": true, "codes": true, "engine": "apple-vision", "cam": cam, "print": true])
+            call.resolve(["text": true, "codes": true, "engine": "apple-vision", "cam": cam, "print": true, "web": true,
+                          "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""])
+        }
+    }
+
+    // MARK: Discogs, inside the app
+
+    /** opens Discogs over the app. Resolves with the address of the record when the person touches the button, or with nothing if they close it */
+    @objc func discogs(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let host = self.bridge?.viewController, host.presentedViewController == nil else { call.reject("busy"); return }
+            var c = URLComponents(string: "https://www.discogs.com/search/")!
+            c.queryItems = [URLQueryItem(name: "q", value: call.getString("q") ?? ""), URLQueryItem(name: "type", value: "release"), URLQueryItem(name: "format_exact", value: "Vinyl")]
+            let page = PolarisWeb(c.url!, words: call.getObject("words") as? [String: String] ?? [:]) { link in call.resolve(["link": link ?? ""]) }
+            page.modalPresentationStyle = .fullScreen; host.present(page, animated: true)
         }
     }
 
@@ -639,4 +654,74 @@ extension StickerPrinter: UIPrintInteractionControllerDelegate {
         return UIPrintPaper.bestPaper(forPageSize: want, withPapersFrom: paperList)
     }
     func printInteractionControllerParentViewController(_ pc: UIPrintInteractionController) -> UIViewController? { host }
+}
+
+// MARK: - Discogs, inside the app
+
+/// Discogs' own site, whole and untouched, with one bar of ours under it. The only thing read is the address: when it is a record, the button lights up.
+/// Nothing is taken from the page, no word is typed for the person, and whatever Discogs asks (cookies, a check, a sign-in) is between them and Discogs.
+final class PolarisWeb: UIViewController, WKNavigationDelegate, WKUIDelegate {
+    private let start: URL, words: [String: String], web: WKWebView, add = UIButton(type: .system), note = UILabel()
+    private var done: ((String?) -> Void)?, eyes: [NSKeyValueObservation] = [], failed = false
+
+    init(_ url: URL, words: [String: String], done: @escaping (String?) -> Void) {
+        start = url; self.words = words; self.done = done; web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration()); super.init(nibName: nil, bundle: nil)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+    private func w(_ k: String) -> String { words[k] ?? k }
+
+    /// ("release" | "master", address) when the page is a record of discogs.com
+    static func record(_ u: URL?) -> (String, String)? {
+        guard let u = u, u.scheme == "https", let h = u.host?.lowercased(), h == "discogs.com" || h.hasSuffix(".discogs.com") else { return nil }
+        let p = u.path.split(separator: "/").map(String.init)
+        for (i, x) in p.enumerated() where (x == "release" || x == "master") && i + 1 < p.count && i <= 2 {
+            let id = p[i + 1].prefix(while: { $0.isASCII && $0.isNumber }); if id.isEmpty || id.count > 9 { return nil }
+            return (x, "https://www.discogs.com/\(x)/\(p[i + 1])")
+        }
+        return nil
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 0.95, green: 0.937, blue: 0.902, alpha: 1); overrideUserInterfaceStyle = .light
+        let ink = UIColor(red: 0.11, green: 0.11, blue: 0.12, alpha: 1)
+        func small(_ icon: String, _ say: String, _ act: Selector) -> UIButton {
+            let b = UIButton(type: .system); b.setImage(UIImage(systemName: icon, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal); b.tintColor = ink
+            b.accessibilityLabel = say; b.addTarget(self, action: act, for: .touchUpInside); b.widthAnchor.constraint(equalToConstant: 48).isActive = true; b.heightAnchor.constraint(equalToConstant: 48).isActive = true; return b
+        }
+        let close = small("xmark", w("close"), #selector(shut)), again = small("arrow.clockwise", w("reload"), #selector(reload)), name = UILabel()
+        name.text = "discogs.com"; name.font = .systemFont(ofSize: 15, weight: .semibold); name.textColor = ink; name.textAlignment = .center
+        let old = small("chevron.left", w("back"), #selector(prev))
+        let top = UIStackView(arrangedSubviews: [close, old, name, again]); top.alignment = .center
+        note.font = .preferredFont(forTextStyle: .subheadline); note.adjustsFontForContentSizeCategory = true; note.textColor = ink; note.numberOfLines = 0; note.textAlignment = .center
+        add.titleLabel?.font = .systemFont(ofSize: 18, weight: .bold); add.titleLabel?.numberOfLines = 2; add.titleLabel?.textAlignment = .center; add.layer.cornerRadius = 12; add.heightAnchor.constraint(greaterThanOrEqualToConstant: 56).isActive = true
+        add.addTarget(self, action: #selector(take), for: .touchUpInside); add.accessibilityIdentifier = "polaris-add"
+        let foot = UIStackView(arrangedSubviews: [note, add]); foot.axis = .vertical; foot.spacing = 8; foot.isLayoutMarginsRelativeArrangement = true; foot.directionalLayoutMargins = .init(top: 10, leading: 16, bottom: 10, trailing: 16)
+        for v in [top, web, foot] { v.translatesAutoresizingMaskIntoConstraints = false; view.addSubview(v) }
+        let g = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([top.topAnchor.constraint(equalTo: g.topAnchor), top.leadingAnchor.constraint(equalTo: g.leadingAnchor), top.trailingAnchor.constraint(equalTo: g.trailingAnchor),
+            web.topAnchor.constraint(equalTo: top.bottomAnchor), web.leadingAnchor.constraint(equalTo: view.leadingAnchor), web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            foot.topAnchor.constraint(equalTo: web.bottomAnchor), foot.leadingAnchor.constraint(equalTo: g.leadingAnchor), foot.trailingAnchor.constraint(equalTo: g.trailingAnchor), foot.bottomAnchor.constraint(equalTo: g.bottomAnchor)])
+        web.navigationDelegate = self; web.uiDelegate = self; web.allowsBackForwardNavigationGestures = true
+        eyes = [web.observe(\.url) { [weak self] _, _ in DispatchQueue.main.async { self?.look() } }]
+        look(); web.load(URLRequest(url: start))
+    }
+    private func look() {
+        let r = Self.record(web.url), on = r?.0 == "release"
+        note.text = failed ? w("fail") : on ? w("ready") : r != nil ? w("pick") : w("idle")
+        add.setTitle(w("add"), for: .normal); add.isEnabled = on && !failed
+        add.backgroundColor = on ? UIColor(red: 1, green: 0.302, blue: 0.102, alpha: 1) : UIColor(white: 0, alpha: 0.08)
+        add.setTitleColor(UIColor(red: 0.106, green: 0.051, blue: 0.024, alpha: 1), for: .normal); add.setTitleColor(UIColor(white: 0, alpha: 0.5), for: .disabled)
+    }
+    private func end(_ link: String?) { guard let d = done else { return }; done = nil; eyes = []; web.stopLoading(); dismiss(animated: true) { d(link) } }
+    @objc private func take() { if let r = Self.record(web.url), r.0 == "release" { UINotificationFeedbackGenerator().notificationOccurred(.success); end(r.1) } }
+    @objc private func shut() { end(nil) }
+    @objc private func prev() { if web.canGoBack { web.goBack() } }
+    @objc private func reload() { failed = false; look(); if web.url == nil { web.load(URLRequest(url: start)) } else { web.reload() } }
+    func webView(_ v: WKWebView, didCommit n: WKNavigation!) { failed = false; look() }
+    func webView(_ v: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { if (e as NSError).code != NSURLErrorCancelled && (e as NSError).code != 102 { failed = true; look() } }
+    func webViewWebContentProcessDidTerminate(_ v: WKWebView) { v.reload() }
+    func webView(_ v: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) { let k = a.request.url?.scheme?.lowercased() ?? ""; decisionHandler(["https", "http", "about", "blob", "data"].contains(k) ? .allow : .cancel) }
+    /// a link that wants another window opens in this one
+    func webView(_ v: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? { if a.targetFrame == nil { v.load(a.request) }; return nil }
 }

@@ -65,6 +65,8 @@ public class PolarisVisionPlugin extends Plugin {
         r.put("engine", "mlkit");
         r.put("live", false);
         r.put("print", true);
+        r.put("web", true);
+        try { r.put("build", String.valueOf(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0)))); } catch (Exception e) { r.put("build", ""); }
         call.resolve(r);
     }
 
@@ -210,6 +212,14 @@ public class PolarisVisionPlugin extends Plugin {
             try { r.put("before", old.exists() ? new String(readFile(old), StandardCharsets.UTF_8) : ""); } catch (Exception e) { r.put("before", ""); }
             call.resolve(r);
         });
+    }
+
+    /** Discogs' own site over the app, with one bar of ours under it. Only the address is read: when it is a record, the button lights up */
+    @PluginMethod
+    public void discogs(PluginCall call) {
+        final JSObject words = call.getObject("words", new JSObject());
+        final String q = call.getString("q", "");
+        getActivity().runOnUiThread(() -> new PolarisWeb(getActivity(), q, words, (link) -> { JSObject r = new JSObject(); r.put("link", link == null ? "" : link); call.resolve(r); }).show());
     }
 
     /** your photos, one small file each */

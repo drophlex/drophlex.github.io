@@ -41,6 +41,8 @@
       codeHave: "That barcode is already in your crate.", openRec: "Open it", scanNext: "Scan another", notThis: "Not this one", songsN: "tracks", mine: "yours", online: "Online",
       fix: "Words read on the sleeve – fix them if needed", search: "Search", dgTip: "Tip: link Discogs with your personal token (Import from Discogs) and searches use Discogs too – it knows far more vinyl.",
       helpH: "Help me find it", helpTap: "Touch the words of the artist and the title, or circle them with your finger.", helpType: "Write the artist or the title. A few words are enough.", helpPh: "Artist, title or Discogs link", helpAi: "Looking at the cover…", helpNone: "Nothing yet. Try another word, or fewer.", helpSlow: "The search didn't answer. Check your connection and try again.", yesAdd: "Add to my crate", another: "Another photo",
+      webGo: "Find it on Discogs and add it", webSay: "Discogs opens right here. Open your record and touch Add to my crate. Nothing to copy.", webHave: "Already have the link? Paste it", webIdle: "Open your record and the button lights up", webPick: "This is the album. Open your pressing", webReady: "Is this your record?", webFail: "Discogs didn't open. Check your connection and touch ↻", webSaving: "Saving it…", back1: "Back", reload1: "Reload",
+      missB: "Scanner misses", missH: "Records it couldn't tell", missL: "They stay on this phone. If you want, send them to the lab: your photo, what it read and what the record was.", missSend: "Send to the lab", missDel: "Delete them", missNone: "No misses noted.", missRead: "It read", missWas: "It was", missNot: "Not solved", missShare: "Save or send the file to PolarisSoundLab@gmail.com", lnkShort: "That short link doesn't say which record it is. Open the record on Discogs and copy its page address.",
       addH: "Add a record", collH: "Your collection", viewL: "List", viewC: "Covers", kMin: (n) => `${n} minor`, kMaj: (n) => `${n} major`, kWhat: (k, n) => `${k} is ${n}. The number is its place on the wheel; A means minor and B means major.`, kMix: "These usually sound good together. Your ears have the last word.", kSame: "Same key", kDown: "One step down", kUp: "One step up", kRel: (m) => (m ? "Its major sister" : "Its minor sister"), kSee: "See the records that go with it", kWheel: "See the wheel", kNote: "If you move the pitch without key lock, the key moves too.", kBar: (k, n) => `${n} record${n === 1 ? "" : "s"} that go with ${k}`, kOff: "Show all", kNone: "No records measured in these keys yet.", keyBtn: (k) => `Key ${k}: what goes with it`, backRec: "Back to the record",
       dgxH: "Find it on Discogs", dgx1: "Open Discogs", dgx2: "Open your pressing, tap Share and copy its link", dgx3: "Paste link", dgxKeep: "Your photo and your search stay here while you're away.", dgxBack: "Back from Discogs? Paste the link here.", backH: "Your record is still here", backL: "Paste the link you copied and it goes straight into your crate.", dropIt: "Forget this search", pasteLnk: "Paste Discogs link", findDg: "Find it on Discogs",
       addCrate: "Add to my crate", useEd: "Use this pressing", saveLnk: "Save with this link", lnkSaved: "Saved with its link. The rest can be completed any time.", lnkOff: "No connection right now. Save it with its link and the details come in later.", lnkNew: "That pressing isn't in our catalogue yet. Save it with its link and fill in what you know.", otherCopy: "I have another copy", copyAdded: "Another copy added", haveAlb: "You already have this album, with the pressing not confirmed.", fixIt: "It's that one: use this pressing", otherAlb: "This link is another album. Change it anyway?", edSet: "Pressing updated", albLnk: "The link is of the album, not of one pressing. You can choose yours later.",
@@ -108,6 +110,8 @@
       codeHave: "Ese código ya está en tu colección.", openRec: "Abrirlo", scanNext: "Escanear otro", notThis: "No es este", songsN: "canciones", mine: "tuyo", online: "En línea",
       fix: "Palabras leídas en la portada: corrígelas si hace falta", search: "Buscar", dgTip: "Consejo: vincula Discogs con tu token personal (Importar de Discogs) y las búsquedas usarán también Discogs, que conoce muchos más viniles.",
       helpH: "Ayúdame a encontrarlo", helpTap: "Toca las palabras del artista y del título, o enciérralas con el dedo.", helpType: "Escribe el artista o el título. Con unas palabras basta.", helpPh: "Artista, título o enlace Discogs", helpAi: "Mirando la portada…", helpNone: "Nada todavía. Prueba con otra palabra, o con menos.", helpSlow: "La búsqueda no contestó. Revisa tu conexión e intenta otra vez.", yesAdd: "Agregar a mi colección", another: "Otra foto",
+      webGo: "Buscarlo en Discogs y agregarlo", webSay: "Discogs se abre aquí mismo. Abre tu disco y toca Agregar a mi colección. No hay que copiar nada.", webHave: "¿Ya tienes el enlace? Pégalo", webIdle: "Abre tu disco y el botón se enciende", webPick: "Este es el álbum. Abre tu edición", webReady: "¿Es este tu disco?", webFail: "Discogs no abrió. Revisa tu conexión y toca ↻", webSaving: "Guardándolo…", back1: "Atrás", reload1: "Recargar",
+      missB: "Fallas del escáner", missH: "Discos que no reconoció", missL: "Se quedan en este teléfono. Si quieres, mándalas al laboratorio: tu foto, lo que leyó y qué disco era.", missSend: "Mandar al laboratorio", missDel: "Borrarlas", missNone: "No hay fallas anotadas.", missRead: "Leyó", missWas: "Era", missNot: "Sin resolver", missShare: "Guarda el archivo o mándalo a PolarisSoundLab@gmail.com", lnkShort: "Ese enlace corto no dice qué disco es. Abre el disco en Discogs y copia la dirección de su página.",
       addH: "Agregar un disco", collH: "Tu colección", viewL: "Lista", viewC: "Portadas", kMin: (n) => `${n} menor`, kMaj: (n) => `${n} mayor`, kWhat: (k, n) => `${k} es ${n}. El número es su lugar en la rueda; A quiere decir menor y B, mayor.`, kMix: "Estos suelen sonar bien juntos. Tu oído decide.", kSame: "Mismo tono", kDown: "Un paso abajo", kUp: "Un paso arriba", kRel: (m) => (m ? "Su pareja mayor" : "Su pareja menor"), kSee: "Ver los discos que combinan", kWheel: "Ver la rueda", kNote: "Si mueves el pitch sin key lock, el tono también se mueve.", kBar: (k, n) => `${n} disco${n === 1 ? "" : "s"} que combina${n === 1 ? "" : "n"} con ${k}`, kOff: "Ver todos", kNone: "Todavía no tienes discos medidos en estos tonos.", keyBtn: (k) => `Tono ${k}: qué combina con él`, backRec: "Volver al disco",
       dgxH: "Buscarlo en Discogs", dgx1: "Abrir Discogs", dgx2: "Abre tu edición, toca Compartir y copia su enlace", dgx3: "Pegar enlace", dgxKeep: "Tu foto y tu búsqueda se quedan aquí mientras vas.", dgxBack: "¿Ya volviste de Discogs? Pega aquí el enlace.", backH: "Tu disco sigue aquí", backL: "Pega el enlace que copiaste y entra directo a tu colección.", dropIt: "Olvidar esta búsqueda", pasteLnk: "Pegar enlace de Discogs", findDg: "Buscar en Discogs",
       addCrate: "Agregar a mi colección", useEd: "Usar esta edición", saveLnk: "Guardar con este enlace", lnkSaved: "Guardado con su enlace. Lo demás se completa cuando quieras.", lnkOff: "Ahora no hay conexión. Guárdalo con su enlace y los datos llegan después.", lnkNew: "Esa edición todavía no está en nuestro catálogo. Guárdala con su enlace y completa lo que sepas.", otherCopy: "Tengo otra copia", copyAdded: "Otra copia agregada", haveAlb: "Ya tienes este álbum, con la edición sin confirmar.", fixIt: "Es ese: usar esta edición", otherAlb: "Este enlace es de otro álbum. ¿Cambiarlo de todos modos?", edSet: "Edición actualizada", albLnk: "El enlace es del álbum, no de una edición. Puedes elegir la tuya después.",
@@ -488,7 +492,7 @@
     const k = path.findIndex((z) => /^(release|master)$/i.test(z)), id = k < 0 ? null : (path[k + 1] === "stats" ? path[k + 2] : path[k + 1] || "").match(/^(\d{1,9})(?:-(.*))?$/), par = url.match(/[?&](release|master)_id=(\d{1,9})/i);
     if (id) return { kind: path[k].toLowerCase(), id: +id[1], words: words(id[2] || (k ? path[k - 1] : "")) };
     if (par) return { kind: par[1].toLowerCase(), id: +par[2], words: "" };
-    return { kind: /^(sell|buy|shop)$/i.test(path[0] || "") ? "item" : "other", id: 0, words: "" };
+    return { kind: /app\.link\//i.test(url) ? "short" : /^(sell|buy|shop)$/i.test(path[0] || "") ? "item" : "other", id: 0, words: "" };
   }
   const dgUrl = (l) => `https://www.discogs.com/${l.kind}/${l.id}`, asLink = (l, later) => ({ src: "ph", id: uid(), title: l.words || `Discogs ${l.kind[0]}${l.id}`, artist: "", year: "", label: "", catno: "", fmt: "", thumb: "", codes: [], asIs: true, link: l, later: !!later });
   /** a record we only know by its link: nothing is made up, the link stays with it and the rest is filled in later, by the catalogue or by hand */
@@ -499,7 +503,7 @@
   }
   /** that exact pressing, or that album. When our catalogue doesn't have it, the words of the link still look for it, and the answer says so */
   async function linkOnline(l) {
-    if (!l.id) throw new Error(l.kind === "item" ? "lnkItem" : "lnkOther");
+    if (!l.id) throw new Error(l.kind === "item" ? "lnkItem" : l.kind === "short" ? "lnkShort" : "lnkOther");
     const get = (u) => fetch(API + u).then((r) => { if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status === 429 ? "busy" : "net"); });
     const near = l.words ? findOnline(l.words).catch(() => []) : Promise.resolve([]);
     if (l.kind === "release") {
@@ -556,11 +560,28 @@
   // ------------------------------------------------------------ the trip to Discogs and back: what you were looking for stays written down, even if the phone closes the app
   const TRIP = "polaris-selector-trip", trip = { get() { try { const x = JSON.parse(localStorage.getItem(TRIP)); return x && Date.now() - x.at < DAY ? x : null; } catch { return null; } },
     set(x) { try { localStorage.setItem(TRIP, JSON.stringify({ ...x, at: Date.now() })); } catch { try { localStorage.setItem(TRIP, JSON.stringify({ ...x, pic: "", at: Date.now() })); } catch {} } }, end() { try { localStorage.removeItem(TRIP); } catch {} } };
-  const dgSteps = (go) => `<section class="dgx${go ? " rdy" : ""}"><b class="dgh">${t(go ? "dgxBack" : "dgxH")}</b><div class="dgs"><i>1</i><button type="button" data-a="dg">${t("dgx1")} ↗</button></div><div class="dgs"><i>2</i><span>${t("dgx2")}</span></div><div class="dgs"><i>3</i><button type="button" class="btn" data-a="paste">${t("dgx3")}</button></div><p class="dgm" role="status">${go ? "" : t("dgxKeep")}</p></section>`;
+  /** in the app Discogs opens inside, with our button under it: one touch and the record is in. Elsewhere, the three steps */
+  const webIn = () => !!(pvWeb && pvPlugin && pvPlugin.discogs);
+  const dgSteps = (go) => webIn() ? `<section class="dgx one"><button type="button" class="btn act big wide" data-a="web">${t("webGo")}</button><p class="dgm" role="status">${t("webSay")}</p><button type="button" class="lk" data-a="paste">${t("webHave")}</button></section>` : dgThree(go);
+  /** Discogs inside the app. What comes back is only the address of the record the person chose */
+  async function webAdd(o) {
+    const x = o.keep ? o.keep() : {}, W = { add: t(o.rec ? "useEd" : "addCrate"), idle: t("webIdle"), pick: t("webPick"), ready: t("webReady"), fail: t("webFail"), close: t("close"), back: t("back1"), reload: t("reload1") };
+    trip.set({ q: o.q(), ...x }); let z = null; try { z = await pvPlugin.discogs({ q: String(o.q() || "").slice(0, 160), words: W }); } catch { z = null; } trip.end(); if (!z || !z.link) return;
+    const l = dgLink(z.link); if (!l || l.kind !== "release" || !l.id) return toast(t("lnkOther"));
+    const rec = o.rec, had = st.records.find((r) => r !== rec && r.discogsId === l.id && !r.dgAny); if (had && !rec) { missGot(had); closeModal(); toast(t("haveIt")); return openRecord(had); }
+    modal(`<div class="lnk"><div class="lookw"><span></span>${t("webSaving")}</div></div>`); const el = $("#mbody .lnk"); let list = null; try { const ask = linkOnline(l); ask.catch(() => 0); list = await within(ask, 9000, null); } catch { list = null; }
+    const c = (list && (list.find((y) => y.exact) || list.find((y) => y.asIs))) || asLink(l, true); if (!el.isConnected) return; // closed meanwhile
+    if (rec) { if (!sameRec(rec, c) && !c.asIs && !rec.ttlTmp && !(c.master && c.master === rec.master)) return linkCard(el, z.link, {}, rec); if (setEdition(rec, c)) { closeModal(); told(t("edSet")); openRecord(rec); } return; }
+    if (c.master && st.records.some((r) => r.dgAny && (r.master === c.master || sameRec(r, c)))) return linkCard(el, z.link, x); // the album is in, its pressing wasn't confirmed: one question
+    const id = uid(); if (x.pic) await pics.put(id, x.pic); const extra = { id, ...(x.code ? { barcode: x.code, codeSeen: 1 } : {}) }, r = c.asIs ? addByLink(c, extra) : await addCand(c, extra, true); if (!r) return;
+    if (x.pic && !photoOf(r)) await keepPhoto(r, x.pic); missGot(r); closeModal(); told(t("added")); renderCrate(); openRecord(r);
+  }
+  const dgThree = (go) => `<section class="dgx${go ? " rdy" : ""}"><b class="dgh">${t(go ? "dgxBack" : "dgxH")}</b><div class="dgs"><i>1</i><button type="button" data-a="dg">${t("dgx1")} ↗</button></div><div class="dgs"><i>2</i><span>${t("dgx2")}</span></div><div class="dgs"><i>3</i><button type="button" class="btn" data-a="paste">${t("dgx3")}</button></div><p class="dgm" role="status">${go ? "" : t("dgxKeep")}</p></section>`;
   /** o.q(): the words · o.keep(): what has to be waiting on return · o.onText(text): what was pasted. The clipboard is only read when Paste is touched */
   function dgBind(root, o) {
-    const x = $(".dgx", root); if (!x) return; let went = 0; const ready = () => { x.classList.add("rdy"); $(".dgh", x).textContent = t("dgxBack"); $(".dgm", x).textContent = ""; };
-    $('[data-a="dg"]', x).onclick = () => { went = Date.now(); trip.set({ q: o.q(), ...(o.keep ? o.keep() : {}) }); window.open(`https://www.discogs.com/search/?q=${encodeURIComponent(o.q())}&type=release&format_exact=Vinyl`, "_blank", "noopener"); };
+    const x = $(".dgx", root); if (!x) return; let went = 0; const wb = $('[data-a="web"]', x); if (wb) wb.onclick = async () => { if (wb.disabled) return; wb.disabled = true; await webAdd(o); wb.disabled = false; };
+    const ready = () => { x.classList.add("rdy"); $(".dgh", x).textContent = t("dgxBack"); $(".dgm", x).textContent = ""; };
+    if (!wb) $('[data-a="dg"]', x).onclick = () => { went = Date.now(); trip.set({ q: o.q(), ...(o.keep ? o.keep() : {}) }); window.open(`https://www.discogs.com/search/?q=${encodeURIComponent(o.q())}&type=release&format_exact=Vinyl`, "_blank", "noopener"); };
     $('[data-a="paste"]', x).onclick = async (e) => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; const z = (await clip()).trim(); b.disabled = false; if (!x.isConnected) return; if (z) o.onText(z.slice(0, 3000)); else { $(".dgm", x).textContent = t("pasteNo"); if (o.empty) o.empty(); } };
     const back = () => { if (!x.isConnected) return document.removeEventListener("visibilitychange", back); if (document.hidden || !went || Date.now() - went < 1500) return; went = 0; ready(); buzz("soft"); x.scrollIntoView({ block: "center" }); };
     document.addEventListener("visibilitychange", back);
@@ -617,6 +638,18 @@
     }
     if (!save()) { const o = JSON.parse(was); for (const k of Object.keys(r)) delete r[k]; Object.assign(r, o); return false; } dgFill(); setTimeout(findCovers, 1500); renderCrate(); return true;
   }
+
+  // ------------------------------------------------------------ the records the camera couldn't tell: noted on the phone, sent only if the person wants
+  const MISS = "polaris-selector-misses", misses = { get() { try { const l = JSON.parse(localStorage.getItem(MISS)); return Array.isArray(l) ? l : []; } catch { return []; } }, put(l) { for (let n = Math.min(l.length, 15); n >= 0; n--) try { return void localStorage.setItem(MISS, JSON.stringify(l.slice(-n || l.length))); } catch {} } };
+  let missNow = "";
+  function missAdd(m) { missNow = uid(); misses.put([...misses.get(), { id: missNow, at: new Date().toISOString(), app: `${VER} ${buildNo}`.trim(), ...m }]); showMiss(); }
+  function missGot(r) { if (!missNow) return; const l = misses.get(), m = l.find((x) => x.id === missNow); missNow = ""; if (m) { m.was = [r.artist, r.title, r.catno, r.discogsId ? "discogs " + r.discogsId : ""].filter(Boolean).join(" · "); misses.put(l); } }
+  function showMiss() { const b = $("#missBtn"), n = misses.get().length; if (b) { b.hidden = !n; b.textContent = `${t("missB")} · ${n}`; } }
+  setTimeout(showMiss, 0); addEventListener("hashchange", showMiss);
+  $("#missBtn").onclick = () => { const l = misses.get(); modal(`<h2>${t("missH")}</h2><p class="lede">${t(l.length ? "missL" : "missNone")}</p>${l.slice().reverse().map((m) => `<div class="mrow">${m.pic ? `<img src="${esc(m.pic)}" alt="">` : "<i></i>"}<div><b>${esc(m.was || t("missNot"))}</b><small>${t("missRead")}: ${esc((m.read || []).join(" / ") || m.code || "–")}</small></div></div>`).join("")}${l.length ? `<button class="btn act big wide" data-a="send">${t("missSend")}</button><button class="btn ghost wide" data-a="del">${t("missDel")}</button>` : ""}`, (m) => {
+    if (!l.length) return; $('[data-a="del"]', m).onclick = () => { misses.put([]); try { localStorage.removeItem(MISS); } catch {} showMiss(); closeModal(); };
+    $('[data-a="send"]', m).onclick = () => { const name = `selector-misses-${new Date().toISOString().slice(0, 10)}.json`, f = new File([JSON.stringify({ app: "polaris-selector-misses", misses: l }, null, 1)], name, { type: "application/json" }); if (navigator.canShare && navigator.canShare({ files: [f] })) return void navigator.share({ files: [f], title: name, text: t("missShare") }).catch(() => {}); const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = name; a.click(); toast(t("missShare")); };
+  }); };
 
   /** search while you type; every row adds with one tap and the list stays, ready for the next record */
   let qRun = 0, qTimer = 0, qLast = "";
@@ -692,8 +725,10 @@
   let pvOk = null, pvCam = false; // asked once at start: is the native reader in this build? and the phone's own camera?
   /** a native plugin of the app. The page has no @capacitor/core: iOS and Android put their plugins in Capacitor.Plugins */
   function nativePlugin(name) { try { const C = NATIVE && window.Capacitor; return C ? (C.Plugins && C.Plugins[name]) || (C.registerPlugin ? C.registerPlugin(name) : null) : null; } catch { return null; } }
+  let pvWeb = false, buildNo = ""; const VER = ((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/v=([\d.]+)/)?.[1] || "";
+  const showVer = () => $$(".ver").forEach((e) => { e.textContent = `Selector ${VER}${buildNo ? " · build " + buildNo : ""}`; }); showVer();
   const pvPlugin = nativePlugin("PolarisVision");
-  if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); pvCam = !!(r && r.cam); }, () => { pvOk = false; }); else pvOk = false;
+  if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); pvCam = !!(r && r.cam); pvWeb = !!(r && r.web); if (r && r.build) buildNo = String(r.build); showVer(); }, () => { pvOk = false; }); else pvOk = false;
   const PV = () => (pvOk ? pvPlugin : null);
   /** a picture (data URL) on a canvas */
   const imgCanvas = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); ok(c); }; im.onerror = no; im.src = src; });
@@ -839,7 +874,7 @@
       const add = async (c, code, f, btn) => {
         code ||= seen.code || ""; if (btn) { btn.disabled = true; btn.textContent = t("adding"); } // a barcode nobody knew: from now on it's this record
         const n = run, had = mineOf(c), snap = shotPic || seen.pic, id = uid(), mine = snap ? shrink(snap) : ""; if (mine) await pics.put(id, mine); // your photo first: whatever happens next, it's kept
-        const rec = await addCand(c, { id, ...(code ? { barcode: code, codeSeen: 1 } : {}) }, true); if (rec && mine && !photoOf(rec)) await keepPhoto(rec, mine); if (rec) { trip.end(); renderCrate(); }
+        const rec = await addCand(c, { id, ...(code ? { barcode: code, codeSeen: 1 } : {}) }, true); if (rec && mine && !photoOf(rec)) await keepPhoto(rec, mine); if (rec) { trip.end(); missGot(rec); renderCrate(); }
         if (!rec) { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = t(btn.dataset.a === "add" ? "yesAdd" : "addIt"); } return; }
         if (f && f[0]) teach(rec.id, f[0]); buzz("ok"); if (!alive(n)) return;
         rest = { id: rec.id, until: Date.now() + 6000 }; resume(); if (had) return;
@@ -933,7 +968,7 @@
         if (o.ai) { const tag = document.createElement("p"); tag.className = "hai"; tag.innerHTML = wait(t("helpAi")); res.before(tag); o.ai.then((j) => { tag.remove(); if (!here() || touched || !j || j.err || !(j.title || j.artist)) return; say([j.artist, j.title].filter(Boolean).join(" ")); }); }
         if (o.keys && !pic) setTimeout(() => here() && inp.focus(), 60);
       };
-      const nothing = (why, q, o) => { buzz("warn"); help(q, { why, ...o }); };
+      const nothing = (why, q, o) => { buzz("warn"); missAdd({ why, code: seen.code || "", read: seen.lines.slice(0, 24).map((x) => x.text), asked: q || "", pic: seen.pic ? shrink(seen.pic, 360) : "" }); help(q, { why, ...o }); };
       const wait = (txt) => `<div class="lookw"><span></span>${txt}</div>`;
 
       const onCode = async (code, notMine) => {
@@ -1270,7 +1305,7 @@
       $$(".meas", m).forEach((b) => b.onclick = () => { const x = tr[+b.dataset.m], box1 = $("#rdL", m); el.dataset.busy = 1; b.closest(".rt").after(box1); listen(box1, (res) => { Object.assign(x, { bpm: res.bpm || x.bpm, key: res.key || x.key, energy: res.energy || x.energy }); if (save()) told(t("saved")); delete el.dataset.busy; renderCrate(); if (el.isConnected) openRecord(r); }, r.genre); });
       const ed = async () => {
         const p = $(".rdEd", m), x = trip.get(), back = o.back && x && x.rid === r.id; if (!p.hidden) { p.hidden = true; delete el.dataset.busy; return; } el.dataset.busy = 1; p.hidden = false;
-        p.innerHTML = back ? `<div class="lnk"></div>${dgSteps(true)}<div class="eds"></div>` : `<div class="eds"></div><div class="lnk"></div>${dgSteps()}`; dgBind(p, { q: () => [r.artist, r.title, r.catno].filter(Boolean).join(" "), keep: () => ({ rid: r.id }), onText: (z) => linkCard($(".lnk", p), z, {}, r) }); p.scrollIntoView({ block: "start" });
+        p.innerHTML = back ? `<div class="lnk"></div>${dgSteps(true)}<div class="eds"></div>` : `<div class="eds"></div><div class="lnk"></div>${dgSteps()}`; dgBind(p, { q: () => [r.artist, r.title, r.catno].filter(Boolean).join(" "), rec: r, keep: () => ({ rid: r.id }), onText: (z) => linkCard($(".lnk", p), z, {}, r) }); p.scrollIntoView({ block: "start" });
         const id = r.discogsId || r.dgGuessRelease; if (!id || r.dgGone) return; const box1 = $(".eds", p); box1.innerHTML = `<div class="lookw"><span></span>${t("chipLook")}</div>`; const l = await within(pressings(id).catch(() => []), 9000, []); if (!box1.isConnected) return; if (!l.length) { box1.innerHTML = ""; return; }
         box1.innerHTML = `<p class="skick">${t("edList")} · ${l.length}</p>${l.length > 8 ? `<input class="efil" placeholder="${t("edFilter")}" autocapitalize="none" autocomplete="off" spellcheck="false">` : ""}<div class="slist"></div>`;
         const show = (q) => { const w = fold(q).split(/\s+/).filter(Boolean); $(".slist", box1).innerHTML = l.filter((e) => { const h = fold([e.year, e.label, e.catno, e.country, RD.catKey(e.catno)].join(" ")); return w.every((y) => h.includes(y)); }).slice(0, 80).map((e) => `<button class="erow${!r.dgAny && e.id === r.discogsId ? " hit" : ""}" data-id="${e.id}"><b>${esc(e.year || "–")}</b><span>${esc([e.label, e.catno].filter(Boolean).join(" · "))}</span><small>${esc(e.country)}</small></button>`).join("");
