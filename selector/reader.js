@@ -113,14 +113,15 @@
 
   /** the searches to run, most precise first (Discogs query strings) */
   function plan(ev) {
-    const q = [];
+    // many records share a number: the big words of the sleeve tell the archive whose drawer to open first (they only order, they never discard)
+    const q = [], near1 = ev.big.slice(0, 3).map((x) => x.text.replace(/[|&?#]/g, " ").trim().slice(0, 40)).filter(Boolean).join("|"), hint = near1 ? `&hint=${encodeURIComponent(near1)}` : "";
     for (const c of [...ev.cats.filter((x) => !x.weak).slice(0, 2), ...ev.cats.filter((x) => x.weak).slice(0, 3)]) {
-      q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.text)}` }); if (c.text !== c.key) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.key)}` });
+      q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.text)}` + hint }); if (c.text !== c.key) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.key)}` + hint });
       // the camera's usual slips inside the number part: O→0, I/L→1, S→5, B→8 (letters before the first digit stay letters)
       const m = c.text.match(/^([A-Z]*[\s.-]?)(.*)$/), fixd = m ? m[1] + m[2].replace(/[OQD]/g, "0").replace(/[IL|]/g, "1").replace(/S/g, "5").replace(/B/g, "8") : c.text;
-      if (fixd !== c.text) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(fixd)}` });
+      if (fixd !== c.text) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(fixd)}` + hint });
       // a label's name printed in front of the number: VERTIGO 6360 011 → 6360 011
-      const lw = c.text.match(/^([A-Z&]+)[\s.-]+(?=\d)/); if (lw && LABELS.has(fold(lw[1]))) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.text.slice(lw[0].length))}` });
+      const lw = c.text.match(/^([A-Z&]+)[\s.-]+(?=\d)/); if (lw && LABELS.has(fold(lw[1]))) q.push({ kind: "cat", qs: `catno=${encodeURIComponent(c.text.slice(lw[0].length))}` + hint });
     }
     const b = ev.big.map((x) => x.text.replace(/[^\p{L}\p{N}'&.\s-]/gu, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
     if (b.length >= 2) {
