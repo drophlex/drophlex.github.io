@@ -40,7 +40,11 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "clipRead", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clipLink", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "crateSave", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "crateLoad", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "crateLoad", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "picSave", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "picLoad", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "picList", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "picDrop", returnType: CAPPluginReturnPromise)
     ]
     private let queue = DispatchQueue(label: "mx.polarissoundlab.selector.vision", qos: .userInitiated)
     static let wanted = ["en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR"]
@@ -112,6 +116,33 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.resolve(["text": try read("crate.json"), "before": (try? read("crate-before.json")) ?? ""])
             } catch { call.reject("read") }
         }
+    }
+
+    // MARK: your photos, one small file each
+
+    private static func picURL(_ id: String?) -> URL? {
+        guard let id = id, id.range(of: "^[A-Za-z0-9_-]{1,64}$", options: .regularExpression) != nil, let d = try? crateURL("pics") else { return nil }
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d.appendingPathComponent(id + ".txt")
+    }
+    @objc func picSave(_ call: CAPPluginCall) {
+        guard let f = Self.picURL(call.getString("id")), let data = call.getString("data"), data.hasPrefix("data:image/"), data.count < 2_000_000 else { call.reject("picture"); return }
+        Self.crateLine.async { do { try Data(data.utf8).write(to: f, options: .atomic); call.resolve(["ok": true]) } catch { call.reject("write") } }
+    }
+    @objc func picLoad(_ call: CAPPluginCall) {
+        guard let f = Self.picURL(call.getString("id")) else { call.reject("picture"); return }
+        Self.crateLine.async { if let d = try? Data(contentsOf: f) { call.resolve(["data": String(decoding: d, as: UTF8.self)]) } else { call.reject("read") } }
+    }
+    @objc func picList(_ call: CAPPluginCall) {
+        Self.crateLine.async {
+            guard let d = try? Self.crateURL("pics") else { call.reject("read"); return }
+            let l = (try? FileManager.default.contentsOfDirectory(atPath: d.path)) ?? []
+            call.resolve(["ids": l.filter { $0.hasSuffix(".txt") }.map { String($0.dropLast(4)) }])
+        }
+    }
+    @objc func picDrop(_ call: CAPPluginCall) {
+        guard let f = Self.picURL(call.getString("id")) else { call.reject("picture"); return }
+        Self.crateLine.async { try? FileManager.default.removeItem(at: f); call.resolve(["ok": true]) }
     }
 
     // MARK: one picture

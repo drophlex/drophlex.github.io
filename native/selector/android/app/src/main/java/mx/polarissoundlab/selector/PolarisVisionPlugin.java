@@ -212,6 +212,40 @@ public class PolarisVisionPlugin extends Plugin {
         });
     }
 
+    /** your photos, one small file each */
+    private File picFile(String id) {
+        if (id == null || !id.matches("[A-Za-z0-9_-]{1,64}")) return null;
+        File d = new File(getContext().getFilesDir(), "pics"); d.mkdirs(); return new File(d, id + ".txt");
+    }
+
+    @PluginMethod
+    public void picSave(PluginCall call) {
+        final File f = picFile(call.getString("id")); final String data = call.getString("data", "");
+        if (f == null || data == null || !data.startsWith("data:image/") || data.length() > 2000000) { call.reject("picture"); return; }
+        crateLine.execute(() -> { try { writeFile(f, data.getBytes(StandardCharsets.UTF_8)); call.resolve(); } catch (Exception e) { call.reject("write"); } });
+    }
+
+    @PluginMethod
+    public void picLoad(PluginCall call) {
+        final File f = picFile(call.getString("id")); if (f == null) { call.reject("picture"); return; }
+        crateLine.execute(() -> { try { JSObject r = new JSObject(); r.put("data", new String(readFile(f), StandardCharsets.UTF_8)); call.resolve(r); } catch (Exception e) { call.reject("read"); } });
+    }
+
+    @PluginMethod
+    public void picList(PluginCall call) {
+        crateLine.execute(() -> {
+            com.getcapacitor.JSArray ids = new com.getcapacitor.JSArray(); String[] l = new File(getContext().getFilesDir(), "pics").list();
+            if (l != null) for (String n : l) if (n.endsWith(".txt")) ids.put(n.substring(0, n.length() - 4));
+            JSObject r = new JSObject(); r.put("ids", ids); call.resolve(r);
+        });
+    }
+
+    @PluginMethod
+    public void picDrop(PluginCall call) {
+        final File f = picFile(call.getString("id")); if (f == null) { call.reject("picture"); return; }
+        crateLine.execute(() -> { f.delete(); call.resolve(); });
+    }
+
     /** stickers and sheets through Android's print service (or Save as PDF from the same screen) */
     private WebView printWeb;
 

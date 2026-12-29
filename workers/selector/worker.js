@@ -79,7 +79,7 @@ function canon(x) { let d = x.replace(/\D/g, ""); if (d.length === 12) d = "0" +
 
 /** album [title, artist, genre, tracks, master, pressings] + one pressing → what the app expects */
 function row(al, p, bar) {
-  return { id: p[0], title: (p[6] || al[1]) + " - " + (p[5] || al[0]), year: p[1] ? String(p[1]) : "", country: p[2], label: p[3] ? [p[3]] : [], catno: p[4], format: ["Vinyl"], master_id: al[4], style: al[2] ? al[2].split(", ") : [], genre: [], thumb: "", cover_image: "", barcode: bar ? [bar] : [], n: al[5].length };
+  return { id: p[0], title: (p[6] || al[1]) + " - " + (p[5] || al[0]), artist: p[6] || al[1], year: p[1] ? String(p[1]) : "", country: p[2], label: p[3] ? [p[3]] : [], catno: p[4], format: ["Vinyl"], master_id: al[4], style: al[2] ? al[2].split(", ") : [], genre: [], thumb: "", cover_image: "", barcode: bar ? [bar] : [], n: al[5].length };
 }
 /** the pressing people mean: the oldest one with a year and a catalogue number */
 const main = (al) => al[5].find((p) => p[1] && p[4]) || al[5][0];
@@ -94,8 +94,13 @@ async function byNumber(rd, t, catno, { artist = "", hint = [], only = false }, 
   const all = await rd.look("c" + catKey(catno)), k = artist ? keyOf(artist) : "", mine = k ? [k] : hint.map(keyOf).filter((x) => x.length > 2).slice(0, 4);
   let signs = k && all.length > max ? await rd.look("a" + k) : [];
   if (only) { if (!signs.length) signs = await rd.look("a" + k); const home = new Set([k, ...signs].map((x) => fnv(x) % t.nS)); if (!all.some((x) => home.has(+x.split(".")[0]))) return []; } // none of them is in his drawers: nothing to open
-  const l = await byIds(rd, homeFirst(t, all, [...new Set([...mine, ...signs])]).slice(0, max)); let own = k ? l.filter((r) => keyOf(r.title).includes(k)) : l;
-  if (k && !own.length && l.length) { if (!signs.length) signs = await rd.look("a" + k); own = l.filter((r) => signs.includes(keyOf(r.title.split(" - ")[0]))); } // he signs it with others, or under another name
+  const l = await byIds(rd, homeFirst(t, all, [...new Set([...mine, ...signs])]).slice(0, max)); let own = l;
+  if (k) { // whose record it is, is read in the artist and nowhere else: "Other Artist – Tribute To Radiohead" isn't Radiohead's.
+    // who: 2 = him, or a name he signs with (alone or with others) · 1 = his words are part of the name ("derringer" for "Rick Derringer"): it can be shown, never taken for certain
+    const kw = words(artist), who = (r) => { const a = keyOf(r.artist); return a === k || signs.includes(a) ? 2 : kw.length && kw.every((w) => words(r.artist).includes(w)) ? 1 : 0; };
+    if (!signs.length && l.length && !l.some((r) => who(r) === 2)) signs = await rd.look("a" + k);
+    own = l.filter((r) => (r.who = who(r))).sort((a, b) => b.who - a.who);
+  }
   if (all.length > max && !(k && own.length)) own.more = all.length - max; return own;
 }
 async function byIds(rd, list, bar) {
@@ -233,9 +238,9 @@ function tidy(q, V, seldom) {
 async function forgiving(q, t, wt, ctx) {
   const rd = reader(t, ctx), mem = new Map(); let open = 0;
   // "derringer PZ 33423": a name and a number, in either order. When that artist has that number, it's his record: nothing else to look for. Up to four figures it is a title more often than a number (1999, 5150, 2112)
-  const W = q.trim().split(/\s+/), cuts = []; if (W.length > 1 && W.length < 9 && /\d{2}/.test(q)) {
+  const W = q.trim().split(/\s+/), cuts = [], maybe = []; if (W.length > 1 && W.length < 9 && /\d{2}/.test(q)) {
     for (let i = 1; i < W.length; i++) { const a = W.slice(0, i).join(" "), b = W.slice(i).join(" "); for (const [who, no] of [[a, b], [b, a]]) if (/\d{2}/.test(no) && !/\d/.test(who) && no.length < 24 && catKey(no).length > 2 && !/^\d{1,4}$/.test(catKey(no)) && keyOf(who).length > 2) cuts.push([who, no]); }
-    for (const [who, no] of cuts.sort((x, y) => catKey(x[1]).replace(/\d/g, "").length - catKey(y[1]).replace(/\d/g, "").length).slice(0, 4)) { const l = await byNumber(rd, t, no, { artist: who, only: true }, 10).catch(() => []), al = new Set(); if (l.length) return l.filter((r) => { const k = r.master_id || "r" + r.id; r.fit = 95; return !al.has(k) && al.add(k); }).slice(0, 12); }
+    for (const [who, no] of cuts.sort((x, y) => catKey(x[1]).replace(/\d/g, "").length - catKey(y[1]).replace(/\d/g, "").length).slice(0, 4)) { const l = await byNumber(rd, t, no, { artist: who, only: true }, 10).catch(() => []), al = new Set(); if (l.length && l[0].who < 2) { maybe.push(...l); continue; } if (l.length) return l.filter((r) => r.who === 2).filter((r) => { const k = r.master_id || "r" + r.id; r.fit = 95; return !al.has(k) && al.add(k); }).slice(0, 12); }
   }
   // pairs are too many to be worth caching: one trip each. The word lists are few and asked all the time
   const block = (n, text) => { if (!mem.has(n)) { const a = wt.O[n], b = wt.O[n + 1]; mem.set(n, b > a ? (text ? cached(`w${wt.O[0]}.${wt.O[wt.nP + wt.nV]}/${n}`, () => range(a, b, WORDS()), ctx) : ctx.left-- > 14 ? range(a, b, WORDS()) : Promise.reject(new Error("spent"))).then((z) => new Response(new Response(z).body.pipeThrough(new DecompressionStream("gzip")))[text ? "text" : "json"]()).catch((e) => spent(e) && (text ? "" : {})) : Promise.resolve(text ? "" : {})); } return mem.get(n); };
@@ -304,7 +309,7 @@ async function forgiving(q, t, wt, ctx) {
   mended.forEach((z, i) => { const k = z.master_id || "r" + z.id; if (!out.has(k)) out.set(k, [z.fit - i, z]); });
   const done = () => [...out.values()].sort((a, b) => b[0] - a[0]).slice(0, 12).map((x) => x[1]), l = done();
   if (l.length && l[0].fit >= 90) return l;
-  const extra = [];
+  const extra = maybe.map((r) => ({ ...r, fit: 85 }));
   // one word, words glued or split by the camera, catalogue numbers: the exact doors
   const say = T.map((w) => alt.get(w)[0]).join(" ");
   let more = 0;

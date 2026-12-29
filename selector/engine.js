@@ -273,6 +273,7 @@
     const tune = peaks.length > 3 ? Math.atan2(y, x) / (2 * Math.PI) : 0;
     for (const [midi, w] of peaks) { const v = midi - tune, near = Math.round(v), off = Math.abs(v - near); if (off < 0.3) chroma[((near % 12) + 12) % 12] += w * (1 - off); }
     if (!frames) return { key: "", confidence: 0 };
+    if (chroma.filter((v) => v > 0.06 * Math.max(...chroma)).length < 3) return { key: "", name: "", cents: 0, confidence: 0 }; // one note, or two, is not a key
     const corr = (prof, t) => { let mx = 0, mp = 0; for (let i = 0; i < 12; i++) { mx += chroma[(i + t) % 12]; mp += prof[i]; } mx /= 12; mp /= 12;
       let a = 0, b = 0, c = 0; for (let i = 0; i < 12; i++) { const x = chroma[(i + t) % 12] - mx, y = prof[i] - mp; a += x * y; b += x * x; c += y * y; } return a / Math.sqrt(b * c || 1); };
     let best = { r: -2 }, second = -2;
