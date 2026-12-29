@@ -182,7 +182,10 @@ public class PolarisVisionPlugin extends Plugin {
             try {
                 File d = getContext().getFilesDir(), f = new File(d, "crate.json"), old = new File(d, "crate-before.json");
                 // one copy from another day stays, in case today's is the one with the mistake
-                if (f.exists() && (!old.exists() || System.currentTimeMillis() - old.lastModified() > 72000000L)) writeFile(old, readFile(f));
+                if (f.exists() && (!old.exists() || System.currentTimeMillis() - old.lastModified() > 72000000L)) {
+                    byte[] was = readFile(f);
+                    try { new org.json.JSONObject(new String(was, StandardCharsets.UTF_8)); writeFile(old, was); } catch (org.json.JSONException broken) { /* a damaged file never takes the place of a good one */ }
+                }
                 writeFile(f, text.getBytes(StandardCharsets.UTF_8));
                 JSObject r = new JSObject();
                 r.put("ok", true);

@@ -89,7 +89,7 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
                 let f = try Self.crateURL("crate.json"), old = try Self.crateURL("crate-before.json"), m = FileManager.default
                 if m.fileExists(atPath: f.path) { // one copy from another day stays, in case today's is the one with the mistake
                     let made = (try? m.attributesOfItem(atPath: old.path))?[.modificationDate] as? Date
-                    if made == nil || Date().timeIntervalSince(made!) > 72000, let was = try? Data(contentsOf: f) { try was.write(to: old, options: .atomic) }
+                    if made == nil || Date().timeIntervalSince(made!) > 72000, let was = try? Data(contentsOf: f), (try? JSONSerialization.jsonObject(with: was)) != nil { try was.write(to: old, options: .atomic) }
                 }
                 try data.write(to: f, options: .atomic)
                 call.resolve(["ok": true])

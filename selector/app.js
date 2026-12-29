@@ -152,13 +152,18 @@
   st.records ||= []; st.log ||= []; st.first ||= Date.now(); st.lang ||= (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
   st.oracle ||= { venue: "club", mood: "groovy", count: 10, range: 8, keylock: false }; st.listens ||= { m: "", n: 0 };
   /** what this copy said when the app opened: the start compares against it, not against what was touched since */
-  const born = { rev: st.rev || 0, rec: new Map(st.records.map((r) => [r.id, JSON.stringify(r)])), log: new Map(st.log.map((r) => [r.id, JSON.stringify(r)])) };
+  const PHONE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()), mark = (x) => { const j = JSON.stringify(x); let h = 2166136261; for (let i = 0; i < j.length; i++) h = Math.imul(h ^ j.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + "." + j.length; };
+  const marks = (l) => new Map(l.filter((x) => x && x.id).map((x) => [x.id, mark(x)]));
+  // if the app was closed before comparing both copies, the starting point is the one written down then, not today's
+  const born = (() => { if (!PHONE) return null; try { const b = JSON.parse(localStorage.getItem(LS + "-start")); if (b && b.rec) return { rev: b.rev, rec: new Map(b.rec), log: new Map(b.log), kept: true }; } catch {} return { rev: st.rev || 0, rec: marks(st.records), log: marks(st.log), kept: false }; })();
   /** the crate goes to the phone's storage. If there's no room, the cover memory (it can be learned again) makes way; if that isn't enough, we say so: never pretend */
   /** the phone's own copy, in a file outside the web view (whose storage the phone may empty). `rev` tells which of the two is newer */
-  const box = { ok: false, ready: false, h: 0, wait: null, plug: () => { try { const p = nativePlugin("PolarisVision"); return p && p.crateSave ? p : null; } catch { return null; } },
+  const box = { ok: false, ready: false, met: !PHONE, h: 0, wait: null, plug: () => { try { const p = nativePlugin("PolarisVision"); return p && p.crateSave ? p : null; } catch { return null; } },
     write() { clearTimeout(box.h); box.h = 0; if (!box.ready) return Promise.resolve(false); return box.plug().crateSave({ text: JSON.stringify(st) }).then(() => (box.ok = true), () => (box.ok = false)); } };
   const save = () => {
-    st.rev = (st.rev || 0) + 1; const put = () => { try { const j = JSON.stringify(st); localStorage.setItem(LS, j); return localStorage.getItem(LS) === j; } catch { return false; } };
+    // before the two copies have met, a change can't pass for the newest: the starting point is written down first
+    if (!box.met && !born.kept) { try { localStorage.setItem(LS + "-start", JSON.stringify({ rev: born.rev, rec: [...born.rec], log: [...born.log] })); born.kept = true; } catch {} }
+    st.rev = box.met || born.kept ? (st.rev || 0) + 1 : born.rev; const put = () => { try { const j = JSON.stringify(st); localStorage.setItem(LS, j); return localStorage.getItem(LS) === j; } catch { return false; } };
     let ok = put(); if (!ok) { try { localStorage.removeItem("polaris-selector-fp"); } catch {} ok = put(); }
     if (ok) { if (box.ready && !box.h) box.h = setTimeout(box.write, 500); }
     else if (box.ready && box.ok) { const w = box.wait = box.write().then((y) => { if (box.wait === w) box.wait = null; notSaved(y); return y; }); return true; } // the web view is full, the phone isn't: nobody says "saved" until the phone confirms it
@@ -1509,16 +1514,20 @@
   (async () => {
     const p = NATIVE && box.plug(); if (!p) return; const r = await p.crateLoad().catch(() => null); if (!r) return;
     const read = (x) => { try { const j = JSON.parse(x); return j && Array.isArray(j.records) ? j : null; } catch { return null; } }, own = read(r.text) || read(r.before);
-    if (own && (own.rev || 0) > born.rev) {
+    // same number, different contents: nobody can say which is newer, so nothing is thrown away
+    const twins = own && (own.rev || 0) === born.rev && !born.kept && JSON.stringify([own.records, own.log]) !== JSON.stringify([st.records, st.log]);
+    if (twins) { born.rec = new Map(); born.log = new Map(); }
+    if (own && ((own.rev || 0) > born.rev || twins)) {
       // the phone's copy is the base; on top of it goes only what was added, changed or deleted since the app opened
-      const over = (was, now, base) => { const ids = new Set(now.map((x) => x.id)), mine = new Map(now.filter((x) => was.get(x.id) !== JSON.stringify(x)).map((x) => [x.id, x])), gone = new Set([...was.keys()].filter((id) => !ids.has(id)));
-        const out = base.filter((x) => !gone.has(x.id)).map((x) => { const y = mine.get(x.id); mine.delete(x.id); return y || x; }); return { fresh: [...mine.values()], out }; };
-      const R = over(born.rec, st.records, own.records), L = over(born.log, st.log, own.log || []), back = own.records.length - born.rec.size, now = { ...st };
+      const over = (was, now, base) => { const ids = new Set(now.map((x) => x.id)), mine = new Map(now.filter((x) => was.get(x.id) !== mark(x)).map((x) => [x.id, x])), gone = new Set([...was.keys()].filter((id) => !ids.has(id))), at = new Map(now.map((x) => [x.id, x]));
+        const out = base.filter((x) => !gone.has(x.id)).map((x) => { const y = mine.get(x.id); mine.delete(x.id); if (y) return y; const z = at.get(x.id); if (!z) return x; /* the same object: it may be open on screen */ for (const k of Object.keys(z)) delete z[k]; return Object.assign(z, x); }); return { fresh: [...mine.values()], out }; };
+      const R = over(born.rec, st.records, own.records), L = over(born.log, st.log, own.log || []), back = twins ? 0 : own.records.length - born.rec.size, now = { ...st };
       for (const k of Object.keys(st)) delete st[k]; Object.assign(st, now, own, { records: [...R.out, ...R.fresh], log: [...L.fresh, ...L.out], rev: Math.max(own.rev, now.rev || 0) + 1 });
       if (now.trialStart && !own.trialStart) st.trialStart = now.trialStart; if (now.trialOffered) st.trialOffered = now.trialOffered; if (now.storePro) st.storePro = now.storePro;
       if (st.storePro) isPro = true; if ($("#modal").hidden) { paintWords(); route(); } else renderCrate(); if (back > 0) toast(t("fromPhone", own.records.length));
     }
-    box.ready = true; await box.write(); try { localStorage.setItem(LS, JSON.stringify(st)); } catch {}
+    // the starting point is only forgotten once the merged collection is safe in the phone
+    box.ready = true; if (await box.write()) { box.met = true; try { localStorage.setItem(LS, JSON.stringify(st)); localStorage.removeItem(LS + "-start"); } catch {} }
   })();
   addEventListener("visibilitychange", () => { if (document.hidden && box.h) box.write(); });
   if (st.storePro && NATIVE) isPro = true;
