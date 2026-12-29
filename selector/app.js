@@ -80,7 +80,7 @@
       proL2: ["Your whole collection", "Sets of up to 40 records", "Every night in the Journal – the oracle learns", "Listen without limit", "The Booth: play the set live", "Every update"],
       buy: "Get Pro · US$29", haveKey: "I have a key", email: "E-mail you paid with", keyL: "Licence key", activate: "Activate", badKey: "That key doesn't match this e-mail. Copy it again, whole.",
       thanks: "Pro is yours. Thank you for backing Polaris Sound Lab.", trialLeft: (d) => `${d} days left of the full trial.`, trialOver: "Your trial ended – your crate stays yours.", already: "Pro is active on this device.",
-      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", noMatch: "Nothing in your crate with those words.", fromPhone: (n) => `Your ${n} records are back, from the copy on this phone.`, restoredNoCov: "Collection restored. The cover memory didn't fit: it learns again by itself.", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
+      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", already2: "This set is already in the Journal.", delSure: "Delete?", noMatch: "Nothing in your crate with those words.", fromPhone: (n) => `Your ${n} records are back, from the copy on this phone.`, restoredNoCov: "Collection restored. The cover memory didn't fit: it learns again by itself.", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
       manualRec: "New record", tap: "tap", pcOut: (p, ok) => ok ? `Set the pitch to <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b> – past the fader, try half or double time`,
     },
     es: {
@@ -142,7 +142,7 @@
       proL2: ["Toda tu colección", "Sets de hasta 40 discos", "Cada noche en la Bitácora: el oráculo aprende", "Escuchar sin límite", "La Cabina: toca el set en vivo", "Todas las actualizaciones"],
       buy: "Obtener Pro · US$29", haveKey: "Ya tengo una clave", email: "Correo con el que pagaste", keyL: "Clave de licencia", activate: "Activar", badKey: "Esa clave no corresponde a este correo. Cópiala otra vez completa.",
       thanks: "Pro es tuyo. Gracias por apoyar a Polaris Sound Lab.", trialLeft: (d) => `Te quedan ${d} días de prueba completa.`, trialOver: "Terminó tu prueba: tu colección sigue siendo tuya.", already: "Pro está activo en este equipo.",
-      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", noMatch: "Nada en tu cajón con esas palabras.", fromPhone: (n) => `Tus ${n} discos están de vuelta, desde la copia de este teléfono.`, restoredNoCov: "Colección restaurada. No cupo la memoria de portadas: se vuelve a aprender sola.", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
+      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", already2: "Este set ya está en la Bitácora.", delSure: "¿Borrar?", noMatch: "Nada en tu cajón con esas palabras.", fromPhone: (n) => `Tus ${n} discos están de vuelta, desde la copia de este teléfono.`, restoredNoCov: "Colección restaurada. No cupo la memoria de portadas: se vuelve a aprender sola.", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
       manualRec: "Disco nuevo", tap: "toca", pcOut: (p, ok) => ok ? `Pon el pitch en <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b>: se pasa del fader, prueba medio o doble tempo`,
     },
   };
@@ -1341,7 +1341,9 @@
     bar: '<path d="M5 4h14l-7 8zM12 12v7M8 20h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
     ambient: '<path d="M3 15c3-4 6-4 9 0s6 4 9 0M3 10c3-4 6-4 9 0s6 4 9 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   };
-  let lastResult = null, openAlt = -1;
+  // the set on screen is kept too: the phone may close the app between building it and playing it
+  let lastResult = st.lastSet && Array.isArray(st.lastSet.tracks) && st.lastSet.tracks.length && S.VENUES[st.lastSet.venue] ? st.lastSet : null, openAlt = -1;
+  const keepSet = () => { st.lastSet = lastResult; save(); };
   function renderOracle() {
     const o = st.oracle;
     $("#venues").innerHTML = Object.keys(S.VENUES).map((v) => `<button class="venue ${o.venue === v ? "on" : ""}" data-v="${v}"><svg viewBox="0 0 24 24">${ICON[v]}</svg><b>${t("venues")[v]}</b><small>${S.VENUES[v].bpm.join("–")} BPM</small></button>`).join("");
@@ -1361,7 +1363,7 @@
     let count = o.count; if (!full() && count > FREE.slots) { upsell(t("limitSlots", FREE.slots)); count = FREE.slots; }
     const L = learned();
     lastResult = { ...S.buildSet(st.records, { venue: o.venue, mood: o.mood, count, range: o.range, keylock: o.keylock, golden: L.golden, plays: L.plays }), venue: o.venue, mood: o.mood };
-    openAlt = -1; paintSet(true);
+    openAlt = -1; keepSet(); paintSet(true);
   };
   function rescore() { const o = st.oracle, L = learned(); const r = S.scoreSet(lastResult.tracks, { venue: lastResult.venue, mood: lastResult.mood, range: o.range, keylock: o.keylock, golden: L.golden, plays: L.plays }); Object.assign(lastResult, r); }
   function paintSet(scroll) {
@@ -1385,13 +1387,14 @@
     $$("[data-pick]").forEach((a) => a.onclick = () => {
       const [rid, ti] = a.dataset.pick.split(":"), rec = st.records.find((x) => x.id === rid), tr = rec.tracks[+ti];
       lastResult.tracks[openAlt] = { ...tr, rid, ti: +ti, artist: rec.artist, record: rec.title, cover: rec.cover || "", genre: (tr.genre || rec.genre || "").toLowerCase() };
-      openAlt = -1; rescore(); paintSet();
+      openAlt = -1; rescore(); delete lastResult.logged; keepSet(); paintSet();
     });
     $("#again").onclick = () => $("#consult").click();
     $("#toJournal").onclick = () => {
+      if (r.logged && st.log.some((x) => x.id === r.logged)) return void toast(t("already2")); // the same set, twice
       if (!full() && st.log.length >= FREE.sets) { upsell(t("limitSet", FREE.sets)); return; }
-      st.log.unshift({ id: uid(), at: Date.now(), venue: r.venue, mood: r.mood, score: r.score, rating: 0, notes: "", tracks: r.tracks.map((x) => ({ rid: x.rid, ti: x.ti, title: x.title, artist: x.artist, record: x.record, bpm: x.bpm, key: x.key, energy: x.energy, pitch: x.pitch, trans: x.trans, cover: x.cover })) });
-      save(); toast(t("saved"));
+      const was = st.log, id = uid(); st.log = [{ id, at: Date.now(), venue: r.venue, mood: r.mood, score: r.score, rating: 0, notes: "", tracks: r.tracks.map((x) => ({ rid: x.rid, ti: x.ti, title: x.title, artist: x.artist, record: x.record, bpm: x.bpm, key: x.key, energy: x.energy, pitch: x.pitch, trans: x.trans, cover: x.cover })) }, ...st.log];
+      r.logged = id; if (save()) toast(t("saved")); else { st.log = was; delete r.logged; }
     };
     $("#toBooth").onclick = () => { st.booth = { tracks: r.tracks, i: 0, start: Date.now() }; save(); location.hash = "booth"; };
     if (scroll) $("#setOut").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1401,7 +1404,7 @@
   function renderBooth() {
     const el = $("#booth");
     if (!full()) { el.innerHTML = `<div class="empty"><div class="disc"></div><p>${t("limitBooth")}</p><button class="btn gold" id="bPro">${t("buy")}</button></div>`; $("#bPro").onclick = proModal; return; }
-    const b = st.booth; if (!b || !b.tracks || !b.tracks.length) { el.innerHTML = `<div class="empty"><div class="disc"></div><p>${t("boothEmpty")}</p></div>`; return; }
+    const b = st.booth; if (b && b.tracks) b.i = Math.max(0, Math.min(b.i | 0, b.tracks.length - 1)); if (!b || !b.tracks || !b.tracks.length) { el.innerHTML = `<div class="empty"><div class="disc"></div><p>${t("boothEmpty")}</p></div>`; return; }
     const x = b.tracks[b.i], nx = b.tracks[b.i + 1];
     el.innerHTML = `<div class="booth"><div class="platter" id="platter">${x.cover ? `<img src="${esc(x.cover)}" alt="">` : `<div class="lab"></div>`}</div>
       <div class="now"><small>${t("nowPlaying")} · ${b.i + 1}/${b.tracks.length}</small><h2>${esc(x.title || x.record)}</h2><div class="by">${esc(x.artist)} · ${esc(x.record)} ${x.pos ? "· " + esc(x.pos) : ""}</div>
@@ -1426,12 +1429,13 @@
     $$(".entry", el).forEach((e) => {
       const s = st.log.find((x) => x.id === e.dataset.id);
       $$("[data-r]", e).forEach((b) => b.onclick = () => { s.rating = +b.dataset.r; save(); renderJournal(); if (s.rating >= 4) askReview(); });
-      $("[data-n]", e).onchange = (ev) => { s.notes = ev.target.value; save(); };
+      let nt = 0; $("[data-n]", e).oninput = (ev) => { s.notes = ev.target.value; clearTimeout(nt); nt = setTimeout(save, 400); }; $("[data-n]", e).onchange = () => { clearTimeout(nt); save(); };
       $("[data-open]", e).onclick = () => {
         const tracks = s.tracks.map((x) => { const rec = st.records.find((r) => r.id === x.rid); const tr = rec && rec.tracks[x.ti]; return tr ? { ...x, ...tr, rid: x.rid, ti: x.ti, artist: rec.artist, record: rec.title, cover: rec.cover || "" } : x; });
-        lastResult = { tracks, venue: s.venue, mood: s.mood }; rescore(); location.hash = "oracle";
+        lastResult = { tracks, venue: s.venue, mood: s.mood, logged: s.id }; rescore(); keepSet(); location.hash = "oracle";
       };
-      $("[data-del]", e).onclick = () => { st.log = st.log.filter((x) => x !== s); save(); renderJournal(); };
+      // the first touch asks, the second deletes
+      const x = $("[data-del]", e); x.onclick = () => { if (!x.classList.contains("sure")) { x.classList.add("sure"); x.textContent = t("delSure"); setTimeout(() => { if (x.isConnected) { x.classList.remove("sure"); x.textContent = "×"; } }, 3000); return; } st.log = st.log.filter((x) => x !== s); save(); renderJournal(); };
     });
   }
 
