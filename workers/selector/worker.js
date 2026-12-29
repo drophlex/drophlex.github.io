@@ -268,7 +268,7 @@ export default {
       }
       if (u.pathname === "/f") { const q = s(u.searchParams.get("q") || "", 90); if (!q) return json({ error: "query" }, 400); const [t, w] = await Promise.all([open(ctx), openWords(ctx)]); return json({ results: await forgiving(q, t, w, ctx) }, 200, old); }
       if (/^\/e\/\d{1,9}$/.test(u.pathname)) { const r = await editions(+u.pathname.slice(3), await open(ctx), ctx); return r ? json({ results: r }, 200, old) : json({ error: "none" }, 404); }
-      if (/^\/m\/\d{1,9}$/.test(u.pathname)) { const rd = reader(await open(ctx), ctx), r = await byIds(rd, (await rd.look("m" + +u.pathname.slice(3))).slice(0, 1)); return r.length ? json({ results: r }, 200, old) : json({ error: "none" }, 404); }
+      if (/^\/m\/\d{1,9}$/.test(u.pathname)) { const rd = reader(await open(ctx), ctx), r = await byIds(rd, (await rd.look("m" + +u.pathname.slice(3))).slice(0, 4)); return r.length ? json({ results: r.sort((a, b) => b.n - a.n) }, 200, old) : json({ error: "none" }, 404); }
       if (/^\/r\/\d{1,9}$/.test(u.pathname)) { const r = await release(+u.pathname.slice(3), await open(ctx), ctx); return r ? json(r, 200, old) : json({ error: "none" }, 404); }
     } catch (e) { console.log(String((e && e.stack) || e)); return json({ error: "net" }, 502); }
     return json({ error: "path" }, 404);

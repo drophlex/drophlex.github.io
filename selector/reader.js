@@ -4,7 +4,7 @@
    the archives give back against that evidence, and says how sure it is. Pure logic: no camera, no network. */
 (() => {
   "use strict";
-  const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[øßæœłđ]/g, (c) => ({ ø: "o", ß: "ss", æ: "ae", œ: "oe", ł: "l", đ: "d" })[c]);
+  const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[øßæœłđ]/g, (c) => ({ ø: "o", ß: "ss", æ: "ae", œ: "oe", ł: "l", đ: "d" })[c]).normalize("NFC");
   // letters of any alphabet count: 坂本龍一 is a name, not an empty string
   const squash = (s) => fold(s).replace(/[^\p{L}\p{N}]/gu, "");
   const words = (s) => fold(s).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);

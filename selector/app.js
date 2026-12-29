@@ -41,7 +41,7 @@
       codeHave: "That barcode is already in your crate.", openRec: "Open it", scanNext: "Scan another", notThis: "Not this one", songsN: "tracks", mine: "yours", online: "Online",
       fix: "Words read on the sleeve – fix them if needed", search: "Search", dgTip: "Tip: link Discogs with your personal token (Import from Discogs) and searches use Discogs too – it knows far more vinyl.",
       helpH: "Help me find it", helpTap: "Touch the words of the artist and the title, or circle them with your finger.", helpType: "Write the artist or the title. A few words are enough.", helpPh: "Artist, title or Discogs link", helpAi: "Looking at the cover…", helpNone: "Nothing yet. Try another word, or fewer.", helpSlow: "The search didn't answer. Check your connection and try again.", yesAdd: "Yes, add it", another: "Another photo",
-      edition: "Pressing", change: "Change", pickEd: "Which one is yours?", edAny: "Several pressings: choose yours", edFilter: "Filter: year, label, number, country…", dgOpen: "Discogs ↗", dgPaste: "On Discogs, copy the record's link and paste it above.", catnoL: "Catalogue no.", countryL: "Country", paste: "Paste", pasteNo: "Nothing copied yet. On Discogs open the record, copy its link and come back.", lnkItem: "That link is a seller's listing. Open the record itself on Discogs and copy that link.", lnkOther: "That Discogs link isn't a record. Open the record and copy its link.", lnkNone: "That one isn't in our vinyl catalogue yet. Write its name and we'll look for it.", lnkNear: "That exact pressing isn't in our vinyl catalogue yet. The closest ones:", asIs: "Add it as written", clear: "Clear",
+      edition: "Pressing", change: "Change", pickEd: "Which one is yours?", edAny: "Several pressings: choose yours", edFilter: "Filter: year, label, number, country…", dgOpen: "Discogs ↗", dgPaste: "On Discogs, copy the record's link and paste it above.", catnoL: "Catalogue no.", edPend: "Pressing not confirmed: check the number on your record.", countryL: "Country", paste: "Paste", pasteNo: "Nothing copied yet. On Discogs open the record, copy its link and come back.", lnkItem: "That link is a seller's listing. Open the record itself on Discogs and copy that link.", lnkOther: "That Discogs link isn't a record. Open the record and copy its link.", lnkNone: "That one isn't in our vinyl catalogue yet. Write its name and we'll look for it.", lnkNear: "That exact pressing isn't in our vinyl catalogue yet. The closest ones:", asIs: "Add it as written", clear: "Clear",
       shot: "Search online", nativeCode: "Barcode", nativeHint: "Point at the barcode on the back of the sleeve", typeIt: "Type it", byHand: "Add by hand", camNo: "The camera is off. Allow it in Settings, or pick a photo below.",
       stDark: "Too dark: turn on the light", stMove: "Hold still…", stFocus: "Focusing…", camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: "That barcode isn't in the catalogue.",
       reading: "Looking for your record…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't tell which record it is. Try the centre label, with no glare, or type the artist.",
@@ -103,7 +103,7 @@
       codeHave: "Ese código ya está en tu colección.", openRec: "Abrirlo", scanNext: "Escanear otro", notThis: "No es este", songsN: "canciones", mine: "tuyo", online: "En línea",
       fix: "Palabras leídas en la portada: corrígelas si hace falta", search: "Buscar", dgTip: "Consejo: vincula Discogs con tu token personal (Importar de Discogs) y las búsquedas usarán también Discogs, que conoce muchos más viniles.",
       helpH: "Ayúdame a encontrarlo", helpTap: "Toca las palabras del artista y del título, o enciérralas con el dedo.", helpType: "Escribe el artista o el título. Con unas palabras basta.", helpPh: "Artista, título o enlace Discogs", helpAi: "Mirando la portada…", helpNone: "Nada todavía. Prueba con otra palabra, o con menos.", helpSlow: "La búsqueda no contestó. Revisa tu conexión e intenta otra vez.", yesAdd: "Sí, agregarlo", another: "Otra foto",
-      edition: "Edición", change: "Cambiar", pickEd: "¿Cuál es la tuya?", edAny: "Hay varias ediciones: elige la tuya", edFilter: "Filtra: año, sello, número, país…", dgOpen: "Discogs ↗", dgPaste: "En Discogs copia el enlace del disco y pégalo aquí arriba.", catnoL: "Núm. de catálogo", countryL: "País", paste: "Pegar", pasteNo: "Aún no hay nada copiado. En Discogs abre el disco, copia su enlace y regresa.", lnkItem: "Ese enlace es el anuncio de un vendedor. Abre el disco en Discogs y copia ese enlace.", lnkOther: "Ese enlace de Discogs no es de un disco. Abre el disco y copia su enlace.", lnkNone: "Ese todavía no está en nuestro catálogo de vinil. Escribe su nombre y lo buscamos.", lnkNear: "Esa edición exacta todavía no está en nuestro catálogo de vinil. Lo más parecido:", asIs: "Agregarlo como lo escribí", clear: "Borrar",
+      edition: "Edición", change: "Cambiar", pickEd: "¿Cuál es la tuya?", edAny: "Hay varias ediciones: elige la tuya", edFilter: "Filtra: año, sello, número, país…", dgOpen: "Discogs ↗", dgPaste: "En Discogs copia el enlace del disco y pégalo aquí arriba.", catnoL: "Núm. de catálogo", edPend: "Edición sin confirmar: revisa el número en tu disco.", countryL: "País", paste: "Pegar", pasteNo: "Aún no hay nada copiado. En Discogs abre el disco, copia su enlace y regresa.", lnkItem: "Ese enlace es el anuncio de un vendedor. Abre el disco en Discogs y copia ese enlace.", lnkOther: "Ese enlace de Discogs no es de un disco. Abre el disco y copia su enlace.", lnkNone: "Ese todavía no está en nuestro catálogo de vinil. Escribe su nombre y lo buscamos.", lnkNear: "Esa edición exacta todavía no está en nuestro catálogo de vinil. Lo más parecido:", asIs: "Agregarlo como lo escribí", clear: "Borrar",
       shot: "Buscar en línea", nativeCode: "Código de barras", nativeHint: "Apunta al código de barras de la contraportada", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "La cámara está apagada. Permítela en Ajustes o elige una foto aquí abajo.",
       stDark: "Está oscuro: prende la luz", stMove: "No lo muevas…", stFocus: "Enfocando…", camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: "Ese código no está en el catálogo.",
       reading: "Buscando tu disco…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude reconocerlo. Prueba con la galleta del centro, sin reflejo, o escribe el artista.",
@@ -403,13 +403,17 @@
     out.insertAdjacentHTML("afterbegin", `<p class="mono found-h">${t("inCrate")}</p>` + list.map((r) => `<div class="res mine" data-id="${r.id}">${coverHtml(r, "ph cov")}<div><b>${esc(r.title)}</b><small>${esc([r.artist, r.year, r.label].filter(Boolean).join(" · "))}</small></div><span class="pct"><b>✓</b>${t("mine")}</span></div>`).join("") + `<p class="mono found-h">${t("online")}</p>`);
     $$(".res.mine", out).forEach((el) => el.onclick = () => { const r = st.records.find((x) => x.id === el.dataset.id); if (r) { closeModal(); editRecord(r); } });
   }
+  /** is it in the crate already? The open archive knows albums by a group number, whichever pressing went in */
+  const ownOf = (c) => st.records.find((r) => c.src === "dg" ? r.discogsId === c.id : c.src === "mb" ? r.mbid === c.id || !!(c.rg && r.rg === c.rg) : false);
   /** add a found record to the crate (or open it if it's already there) */
   async function addCand(c, extra = {}, quiet = false) {
-    const have = st.records.find((r) => (c.src === "mb" ? r.mbid === c.id : r.discogsId === c.id)); if (have) { toast(t("haveIt")); return have; }
+    const have = ownOf(c); if (have) { toast(t("haveIt")); return have; }
     if (!canAddRecord()) return null;
-    if (c.src === "mb") { const v = c.rg && !c.fmt.match(/vinyl/i) ? await within(mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`rgid:${c.rg} AND format:(vinyl OR "12\\" vinyl" OR "7\\" vinyl" OR "10\\" vinyl")`)}&fmt=json&limit=25`, 1).then((j) => (j.releases || []).sort((a, b) => (b.status === "Official") - (a.status === "Official") || String(a.date || "9").localeCompare(String(b.date || "9")))[0]).catch(() => null), 4000, null) : null; return addFromMB(v ? v.id : c.id, extra, quiet); }
+    if (c.src === "mb") { const v = c.rg && !c.fmt.match(/vinyl/i) ? await within(mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`rgid:${c.rg} AND format:(vinyl OR "12\\" vinyl" OR "7\\" vinyl" OR "10\\" vinyl")`)}&fmt=json&limit=25`, 1).then((j) => (j.releases || []).sort((a, b) => (b.status === "Official") - (a.status === "Official") || String(a.date || "9").localeCompare(String(b.date || "9")))[0]).catch(() => null), 4000, null) : null; const e2 = c.rg ? { ...extra, rg: c.rg, dgAny: true } : extra; return addFromMB(v ? v.id : c.id, e2, quiet); }
     if (c.src === "ph") { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; st.records.push(rec); save(); renderCrate(); setTimeout(findCovers, 800); return rec; }
-    const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, country: c.country, labels: [{ name: c.label, catno: c.catno }], cover_image: c.cover, styles: c.styles, genres: c.genres }, c.some ? { ...extra, dgAny: true } : extra); // dgAny: the album is certain, the pressing isn't
+    // which pressing? Certain only when it was chosen, came in an exact link, or there is no other. A barcode can be shared
+    const sure = !c.some && (c.n <= 1 || c.exact || c.picked);
+    const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, country: c.country, labels: [{ name: c.label, catno: c.catno }], cover_image: c.cover, styles: c.styles, genres: c.genres }, sure ? extra : { ...extra, dgAny: true }); // dgAny: the album is certain, the pressing isn't
     st.records.push(rec); save(); if (!quiet) toast(t("added")); renderCrate(); dgFill(); learnCovers(); setTimeout(findCovers, 800); return rec;
   }
 
@@ -419,14 +423,14 @@
   /** search while you type; every row adds with one tap and the list stays, ready for the next record */
   let qRun = 0, qTimer = 0, qLast = "";
   async function findNow(force) {
-    clearTimeout(qTimer); const q = $("#q").value.trim(), out = $("#results"); if (!force && q === qLast) return; qLast = q; const n = ++qRun;
+    clearTimeout(qTimer); const q = $("#q").value.trim(), out = $("#results"); if (!force && q === qLast) { out.style.pointerEvents = ""; return; } qLast = q; const n = ++qRun;
     if (q.length < 2) { out.innerHTML = ""; return; }
     const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits), mine = localFind(q);
     out.innerHTML = `<p class="lookw"><span></span>${t("searching")}</p>`; showLocal(mine, out);
     let list = [], err = "";
     try { await within(server(), 2500); list = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch (e) { err = e.message; }
     if (n !== qRun) return;
-    const have = (c) => st.records.some((r) => c.src === "mb" ? r.mbid === c.id : r.discogsId === c.id);
+    out.style.pointerEvents = ""; const have = (c) => !!ownOf(c);
     out.innerHTML = list.length ? list.map((c, i) => `<div class="res" data-i="${i}"><img src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))"><div><b>${esc(c.title)}</b><small>${esc([c.artist, c.year, c.label, c.catno].filter(Boolean).join(" · "))}</small></div><button class="plus${have(c) ? " on" : ""}" aria-label="${t("addIt")}">${have(c) ? "✓" : "+"}</button></div>`).join("") + (list.some((c) => c.src === "dg") ? dgCredit() : "")
       : mine.length ? "" : `<p class="lede">${t(/^lnk/.test(err) || err === "busy" ? err : "noRes")}</p>`;
     showLocal(mine, out);
@@ -434,7 +438,7 @@
       const rec = await addCand(list[+el.dataset.i], code ? { barcode: digits } : {}); b.disabled = false; b.textContent = rec ? "✓" : "+"; b.classList.toggle("on", !!rec); });
   }
   $("#search").onsubmit = (e) => { e.preventDefault(); findNow(true); $("#q").blur(); };
-  $("#q").oninput = () => { clearTimeout(qTimer); const q = $("#q").value.trim(); if (q.length < 3) { if (!q) findNow(true); else { ++qRun; qLast = ""; $("#results").innerHTML = ""; } return; } qTimer = setTimeout(findNow, 550); };
+  $("#q").oninput = () => { clearTimeout(qTimer); const q = $("#q").value.trim(); if (q.length < 3) { if (!q) findNow(true); else { ++qRun; qLast = ""; $("#results").innerHTML = ""; } return; } if (q !== qLast) $("#results").style.pointerEvents = "none"; qTimer = setTimeout(findNow, 550); };
   async function addFromMB(id, extra = {}, quiet = false) {
     if (!canAddRecord()) return null;
     try {
@@ -625,7 +629,7 @@
         $('[data-a="open"]', out).onclick = () => { closeModal(); editRecord(r); };
         $('[data-a="no"]', out).onclick = () => { if (notIt) return notIt(); reject.add(r.id); resume(); };
       };
-      const mineOf = (c) => st.records.find((r) => c.src === "dg" ? r.discogsId === c.id : c.src === "mb" ? r.mbid === c.id : false);
+      const mineOf = ownOf;
       const add = async (c, code, f, btn) => {
         code ||= seen.code || ""; if (btn) { btn.disabled = true; btn.textContent = t("adding"); } // a barcode nobody knew: from now on it's this record
         const n = run, had = mineOf(c), rec = await addCand(c, { ...(code ? { barcode: code } : {}), ...(!c.cover && !c.thumb && c.src === "dg" && shotPic && f ? { cover: small(shotPic) } : {}) }, true);
@@ -647,12 +651,12 @@
           ${others.length ? `<p class="skick">${t("others")}</p><div class="slist">${others.map((o, i) => rowOf(o, i)).join("")}</div>` : ""}${list.some((x) => x.src === "dg") ? dgCredit() : ""}`);
         // the numbers read on the record: they say which pressing it is
         const want = [...new Set([...ev.cats, ...(seen.cats || [])].filter((x) => !x.weak).map((x) => x.key))], has = (x) => String(x.catno || "").split(/[,;/]/).map(RD.catKey).some((k) => k && want.includes(k));
-        const swap = (e) => { const k = { ...c, ...e, thumb: c.thumb, cover: c.cover, n: c.n, some: false, title: e.title || c.title, artist: e.artist || c.artist }; answer([k, ...list.slice(1)], sure, ev, f, q); };
+        const swap = (e, chosen = true) => { const k = { ...c, ...e, thumb: c.thumb, cover: c.cover, n: c.n, some: false, picked: chosen, title: e.title || c.title, artist: e.artist || c.artist }; answer([k, ...list.slice(1)], sure, ev, f, q); };
         $('[data-a="add"]', out).onclick = (e) => add(c, code, f, e.currentTarget);
         $('[data-a="no"]', out).onclick = () => help(q);
-        if (many) $('[data-a="ed"]', out).onclick = () => { asked++; editionsOf(c, swap, () => answer(list, sure, ev, f, q), has); };
+        if (many) $('[data-a="ed"]', out).onclick = () => { asked++; editionsOf(c, (e) => swap(e), () => answer(list, sure, ev, f, q), has); };
         $$(".srow", out).forEach((el, i) => { el.onclick = () => { const k = others[i]; answer([k, ...list.filter((x) => x !== k)], false, ev, f, q); }; });
-        if (many && want.length && !has(c)) within(pressings(c.id).catch(() => []), 5000, []).then((l) => { const e = l.find(has); if (e && tk === asked && alive(n) && $('[data-a="ed"]', out)) swap(e); }); // only if nobody chose meanwhile
+        if (many && want.length && !has(c)) within(pressings(c.id).catch(() => []), 5000, []).then((l) => { const e = l.filter(has); if (e.length && tk === asked && alive(n) && $('[data-a="ed"]', out)) swap(e[0], e.length === 1); }); // only if nobody chose meanwhile
       };
       const rowOf = (o, i, btn) => `<div class="srow${btn ? " add" : ""}" data-n="${i}" role="button">${cov(o.thumb || o.cover)}<div><b>${esc(o.title)}</b><small>${esc([o.artist, o.year, o.catno].filter(Boolean).join(" · "))}</small></div>${btn ? `<button class="btn gold sm" data-n="${i}">${mineOf(o) ? "✓" : t("addIt")}</button>` : `<span class="go">›</span>`}</div>`;
       /** every pressing of the album: year, label, number, country */
@@ -686,7 +690,7 @@
         const look = async (now) => { clearTimeout(tm); const my = ++sn; clr.hidden = !q; if (q.trim().length < 2) return paint([], ""); if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
           if (!res.querySelector(".srow")) res.innerHTML = wait(t("chipLook")); const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits); let l = [], bad = "";
           try { l = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch (e) { bad = /^lnk|^busy$/.test(e.message) ? e.message : "helpSlow"; } if (my !== sn || !here()) return;
-          if (l.length === 1 && l[0].exact) { inp.blur(); seen.q = q; return answer(l, true, evOf(), null, l[0].artist + " " + l[0].title); }
+          if (l.length === 1 && l[0].exact) { inp.blur(); seen.q = q; return answer(l, !l[0].some, evOf(), null, l[0].artist + " " + l[0].title); }
           paint(l, t(bad || "helpNone")); if (l.note) res.insertAdjacentHTML("afterbegin", `<p class="hnone">${t(l.note)}</p>`); };
         const say = (txt) => { q = txt.replace(/\s+/g, " ").trim(); inp.value = q; look(true); };
         inp.oninput = () => { touched = true; picked.length = 0; $$(".hbox.on", out).forEach((b) => b.classList.remove("on")); q = inp.value; look(false); };
@@ -1025,7 +1029,7 @@
         <label>${t("genre")}<input id="eGenre" value="${esc(r.genre || "")}" placeholder="house, disco…"></label>
         <label>&nbsp;<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent((r.artist || "") + " " + (r.title || ""))}&type=release">${t("discogs")} ↗</a></label>
       </div></div>
-      <div class="trk trh"><span>${t("side")}</span><span>${t("track")}</span><span>${t("bpm")}</span><span>${t("key")}</span><span>${t("energy")}</span><span></span><span></span><span></span></div>
+      ${r.dgAny ? `<p class="pend">${t("edPend")}</p>` : ""}<div class="trk trh"><span>${t("side")}</span><span>${t("track")}</span><span>${t("bpm")}</span><span>${t("key")}</span><span>${t("energy")}</span><span></span><span></span><span></span></div>
       <div id="eTracks">${(r.tracks || []).map(row).join("")}</div>
       <button class="btn ghost sm" id="eAdd">${t("addTrack")}</button>
       <div id="eListen" class="readout"></div>
@@ -1051,6 +1055,7 @@
       bind();
       $("#eAdd", m).onclick = () => { tracks.push({ pos: "", title: "", bpm: 0, key: "", energy: 0 }); $("#eTracks", m).insertAdjacentHTML("beforeend", row(tracks[tracks.length - 1], tracks.length - 1)); bind(); };
       $("#eSave", m).onclick = () => {
+        if ($("#eCat", m).value.trim() && $("#eCat", m).value.trim() !== (r.catno || "")) delete r.dgAny; // you wrote your record's number: now it is confirmed
         Object.assign(r, { artist: $("#eArtist", m).value.trim(), title: $("#eTitle", m).value.trim(), label: $("#eLabel", m).value.trim(), year: $("#eYear", m).value.trim(),
           genre: $("#eGenre", m).value.trim().toLowerCase(), catno: $("#eCat", m).value.trim(), country: $("#eCountry", m).value.trim(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
         delete r._new; if (isNew) st.records.push(r); save(); closeModal(); toast(t("saved")); renderCrate();
