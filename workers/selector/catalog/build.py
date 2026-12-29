@@ -103,13 +103,15 @@ def pack1(a):
                 rs.sort(key=lambda r: (r[4] or "9999", int(r[1]))); best = next((r for r in rs if r[3] and r[12]), None) or next((r for r in rs if r[12]), rs[0])
                 # a pressing that says it another way ("The Man-Machine" of "Die Mensch-Maschine") keeps its own title and artist
                 L.append([best[7], best[6], best[11], best[12], int(m) if m[0] != "r" else 0, [[int(r[1]), int(r[4] or 0), r[5], r[8], r[9].replace("\x1f", ", ")] + ([r[7] if r[7] != best[7] else 0, r[6] if r[6] != best[6] else 0] if r[7] != best[7] or r[6] != best[6] else []) for r in rs[:1500]]])
-                n = len(rs); at = f"{s}.{rs[0][1]}"
+                kept = {str(p[0]) for p in L[-1][5]}; n = len(rs); at = f"{s}.{rs[0][1]}"
                 for z in {key(r[7]) for r in rs}: ix("t" + z, f"{at}.{n}")
+                if m[0] != "r": ix("m" + m, at) # the album by its Discogs master number
                 for r in rs:
+                    me = f"{s}.{r[1]}" + ("" if r[1] in kept else f"~{rs[0][1]}") # not listed: say whose album it is
                     for c in r[9].split("\x1f"):
                         c = ck(c)
-                        if 3 <= len(c) <= 20: ix("c" + c, f"{s}.{r[1]}")
-                    for b in r[10].split(): ix("b" + b, f"{s}.{r[1]}")
+                        if 3 <= len(c) <= 20: ix("c" + c, me)
+                    for b in r[10].split(): ix("b" + b, me)
                     for z in r[13].split(): ix("a" + z, k)
                     ix("a" + k, k)
             L.sort(key=lambda x: -len(x[5])); o[k] = L[:1200]

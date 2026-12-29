@@ -41,7 +41,7 @@
       codeHave: "That barcode is already in your crate.", openRec: "Open it", scanNext: "Scan another", notThis: "Not this one", songsN: "tracks", mine: "yours", online: "Online",
       fix: "Words read on the sleeve – fix them if needed", search: "Search", dgTip: "Tip: link Discogs with your personal token (Import from Discogs) and searches use Discogs too – it knows far more vinyl.",
       helpH: "Help me find it", helpTap: "Touch the words of the artist and the title, or circle them with your finger.", helpType: "Write the artist or the title. A few words are enough.", helpPh: "Artist, title or Discogs link", helpAi: "Looking at the cover…", helpNone: "Nothing yet. Try another word, or fewer.", helpSlow: "The search didn't answer. Check your connection and try again.", yesAdd: "Yes, add it", another: "Another photo",
-      edition: "Pressing", change: "Change", pickEd: "Which one is yours?", edAny: "Several pressings: choose yours", edFilter: "Filter: year, label, number, country…", dgOpen: "Discogs ↗", dgPaste: "On Discogs, copy the record's link and paste it above.", paste: "Paste", asIs: "Add it as written", clear: "Clear",
+      edition: "Pressing", change: "Change", pickEd: "Which one is yours?", edAny: "Several pressings: choose yours", edFilter: "Filter: year, label, number, country…", dgOpen: "Discogs ↗", dgPaste: "On Discogs, copy the record's link and paste it above.", catnoL: "Catalogue no.", countryL: "Country", paste: "Paste", pasteNo: "Nothing copied yet. On Discogs open the record, copy its link and come back.", lnkItem: "That link is a seller's listing. Open the record itself on Discogs and copy that link.", lnkOther: "That Discogs link isn't a record. Open the record and copy its link.", lnkNone: "That one isn't in our vinyl catalogue yet. Write its name and we'll look for it.", lnkNear: "That exact pressing isn't in our vinyl catalogue yet. The closest ones:", asIs: "Add it as written", clear: "Clear",
       shot: "Search online", nativeCode: "Barcode", nativeHint: "Point at the barcode on the back of the sleeve", typeIt: "Type it", byHand: "Add by hand", camNo: "The camera is off. Allow it in Settings, or pick a photo below.",
       stDark: "Too dark: turn on the light", stMove: "Hold still…", stFocus: "Focusing…", camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: "That barcode isn't in the catalogue.",
       reading: "Looking for your record…", readPct: (p) => `Reading the cover… ${p}%`, readNo: "I couldn't tell which record it is. Try the centre label, with no glare, or type the artist.",
@@ -103,7 +103,7 @@
       codeHave: "Ese código ya está en tu colección.", openRec: "Abrirlo", scanNext: "Escanear otro", notThis: "No es este", songsN: "canciones", mine: "tuyo", online: "En línea",
       fix: "Palabras leídas en la portada: corrígelas si hace falta", search: "Buscar", dgTip: "Consejo: vincula Discogs con tu token personal (Importar de Discogs) y las búsquedas usarán también Discogs, que conoce muchos más viniles.",
       helpH: "Ayúdame a encontrarlo", helpTap: "Toca las palabras del artista y del título, o enciérralas con el dedo.", helpType: "Escribe el artista o el título. Con unas palabras basta.", helpPh: "Artista, título o enlace Discogs", helpAi: "Mirando la portada…", helpNone: "Nada todavía. Prueba con otra palabra, o con menos.", helpSlow: "La búsqueda no contestó. Revisa tu conexión e intenta otra vez.", yesAdd: "Sí, agregarlo", another: "Otra foto",
-      edition: "Edición", change: "Cambiar", pickEd: "¿Cuál es la tuya?", edAny: "Hay varias ediciones: elige la tuya", edFilter: "Filtra: año, sello, número, país…", dgOpen: "Discogs ↗", dgPaste: "En Discogs copia el enlace del disco y pégalo aquí arriba.", paste: "Pegar", asIs: "Agregarlo como lo escribí", clear: "Borrar",
+      edition: "Edición", change: "Cambiar", pickEd: "¿Cuál es la tuya?", edAny: "Hay varias ediciones: elige la tuya", edFilter: "Filtra: año, sello, número, país…", dgOpen: "Discogs ↗", dgPaste: "En Discogs copia el enlace del disco y pégalo aquí arriba.", catnoL: "Núm. de catálogo", countryL: "País", paste: "Pegar", pasteNo: "Aún no hay nada copiado. En Discogs abre el disco, copia su enlace y regresa.", lnkItem: "Ese enlace es el anuncio de un vendedor. Abre el disco en Discogs y copia ese enlace.", lnkOther: "Ese enlace de Discogs no es de un disco. Abre el disco y copia su enlace.", lnkNone: "Ese todavía no está en nuestro catálogo de vinil. Escribe su nombre y lo buscamos.", lnkNear: "Esa edición exacta todavía no está en nuestro catálogo de vinil. Lo más parecido:", asIs: "Agregarlo como lo escribí", clear: "Borrar",
       shot: "Buscar en línea", nativeCode: "Código de barras", nativeHint: "Apunta al código de barras de la contraportada", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "La cámara está apagada. Permítela en Ajustes o elige una foto aquí abajo.",
       stDark: "Está oscuro: prende la luz", stMove: "No lo muevas…", stFocus: "Enfocando…", camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: "Ese código no está en el catálogo.",
       reading: "Buscando tu disco…", readPct: (p) => `Leyendo la portada… ${p}%`, readNo: "No pude reconocerlo. Prueba con la galleta del centro, sin reflejo, o escribe el artista.",
@@ -357,19 +357,36 @@
     return findCache.get(k).then((l) => l.map((c) => ({ ...c })));
   }
   const pressings = (id) => fetch(`${API}/e/${id}`).then((r) => (r.ok ? r.json() : { results: [] })).then((j) => (j.results || []).map(fromDG));
-  /** a Discogs link (or r123) pasted in any search box: that exact pressing. If our catalogue doesn't have it yet, the words of the link still name it */
+  /** a Discogs link (or r123, m123, [r=123]) pasted in any search box, however it was copied: what it points to, its number and the words it carries */
   function dgLink(q) {
-    const m = q.match(/discogs\.com\/(?:[a-z]{2}\/)?(?:([^\s/?#]+)\/)?(release|master)\/(\d{1,9})(?:-([^\s/?#]+))?/i), r = m ? null : q.trim().match(/^\[?r(\d{2,9})\]?$/i); if (!m && !r) return null;
-    let slug = m ? m[4] || m[1] || "" : ""; try { slug = decodeURIComponent(slug); } catch {} return { release: r || m[2].toLowerCase() === "release" ? +(r ? r[1] : m[3]) : 0, words: slug.replace(/[-+_]+/g, " ").trim() };
+    const x = String(q).trim(), tag = x.match(/^\[?([rm])=?(\d{2,9})\]?$/i); if (tag) return { kind: /r/i.test(tag[1]) ? "release" : "master", id: +tag[2], words: "" };
+    const at = x.search(/(?:[a-z]+\.)*discogs\.(?:com|app\.link)\//i); if (at < 0) return null;
+    const url = x.slice(at).split(/[\s<>"]/)[0], path = url.split(/[?#]/)[0].split("/").slice(1).filter(Boolean), said = x.slice(0, at).replace(/https?:\/\/$/i, "").trim();
+    const plain = (z) => { z = String(z || "").replace(/(?:%[0-9a-f]?)$/i, ""); for (let i = 0; i < 4; i++) { try { return decodeURIComponent(z).replace(/[-+_]+/g, " ").trim(); } catch { z = z.replace(/%[0-9a-f]{2}$/i, ""); } } return ""; };
+    if (path[0] && /^[a-z]{2}(?:[_-][a-z]{2})?$/i.test(path[0])) path.shift(); // the site's language
+    const words = (z) => (z && !/^(sell|buy|stats|marketplace|shop)$/i.test(z) ? plain(z) : "") || (said.length < 120 ? said.replace(/^(check out|mira|look at)\s+/i, "").replace(/\s+(on|en)\s+discogs[:.]?$/i, "") : "");
+    const k = path.findIndex((z) => /^(release|master)$/i.test(z)), id = k < 0 ? null : (path[k + 1] === "stats" ? path[k + 2] : path[k + 1] || "").match(/^(\d{1,9})(?:-(.*))?$/), par = url.match(/[?&](release|master)_id=(\d{1,9})/i);
+    if (id) return { kind: path[k].toLowerCase(), id: +id[1], words: words(id[2] || (k ? path[k - 1] : "")) };
+    if (par) return { kind: par[1].toLowerCase(), id: +par[2], words: "" };
+    return { kind: /^(sell|buy|shop)$/i.test(path[0] || "") ? "item" : "other", id: 0, words: "" };
   }
+  /** that exact pressing, or that album. When our catalogue doesn't have it, the words of the link still look for it, and the answer says so */
   async function linkOnline(l) {
-    const j = l.release ? await fetch(`${API}/r/${l.release}`).then((r) => (r.ok ? r.json() : null)) : null;
-    if (j) return [fromDG({ id: j.id, title: `${(j.artists[0] || {}).name || ""} - ${j.title}`, year: j.year, country: j.country, label: [(j.labels[0] || {}).name || ""], catno: (j.labels[0] || {}).catno, format: ["Vinyl"], style: j.styles })];
-    if (!l.words) return []; const near = await findOnline(l.words).catch(() => []);
-    return [...near.filter((c) => (c.fit || 0) >= 60).slice(0, 5), { src: "ph", id: uid(), title: l.words, artist: "", year: "", label: "", catno: "", fmt: "", thumb: "", codes: [], asIs: true }];
+    if (!l.id) throw new Error(l.kind === "item" ? "lnkItem" : "lnkOther");
+    const get = (u) => fetch(API + u).then((r) => { if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status === 429 ? "busy" : "net"); });
+    const near = l.words ? findOnline(l.words).catch(() => []) : Promise.resolve([]);
+    if (l.kind === "release") {
+      const j = await get(`/r/${l.id}`), lab = (j && j.labels && j.labels[0]) || {};
+      if (j) return [{ ...fromDG({ id: j.id, title: `${(j.artists[0] || {}).name || ""} - ${j.title}`, year: j.year, country: j.country, label: [lab.name || ""], catno: lab.catno, format: ["Vinyl"], style: j.styles }), exact: true }];
+    } else {
+      const m = await get(`/m/${l.id}`).catch(() => null), hit = m && (m.results || []).map(fromDG)[0] || (await near).find((c) => c.master === l.id);
+      if (hit) return [{ ...hit, ...(hit.n > 1 ? { some: true, catno: "", label: "", country: "" } : {}), exact: true }]; // an album link doesn't say which pressing
+    }
+    const list = (await near).filter((c) => (c.fit || 0) >= 60).slice(0, 5); if (!l.words) throw new Error("lnkNone");
+    return Object.assign([...list, { src: "ph", id: uid(), title: l.words, artist: "", year: "", label: "", catno: "", fmt: "", thumb: "", codes: [], asIs: true }], { note: "lnkNear" });
   }
   async function textOnline(q, fromCover) {
-    const link = dgLink(q); if (link) return linkOnline(link);
+    const link = dgLink(q); if (link) { const l = await linkOnline(link); if (l[0].exact && !l[0].thumb) await within(mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(`artist:(${l[0].artist.replace(/[^\p{L}\p{N}]+/gu, " ")}) AND releasegroup:(${l[0].title.replace(/[^\p{L}\p{N}]+/gu, " ")})`)}&fmt=json&limit=6`, 1).then((j) => lendCovers(l, (j["release-groups"] || []).map(fromRG))).catch(() => 0), 1300, 0); return l; }
     const clean = q.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").replace(/\s+/g, " ").trim();
     const query = fromCover ? `releasegroup:(${clean}) OR artist:(${clean})` : `(artist:(${clean}) AND releasegroup:(${clean})) OR (${clean})`;
     const mbP = mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=50`, 2).then((j) => (j["release-groups"] || []).map(fromRG)).catch(() => []);
@@ -390,11 +407,14 @@
   async function addCand(c, extra = {}, quiet = false) {
     const have = st.records.find((r) => (c.src === "mb" ? r.mbid === c.id : r.discogsId === c.id)); if (have) { toast(t("haveIt")); return have; }
     if (!canAddRecord()) return null;
-    if (c.src === "mb") return addFromMB(c.id, extra, quiet);
+    if (c.src === "mb") { const v = c.rg && !c.fmt.match(/vinyl/i) ? await within(mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`rgid:${c.rg} AND format:(vinyl OR "12\\" vinyl" OR "7\\" vinyl" OR "10\\" vinyl")`)}&fmt=json&limit=25`, 1).then((j) => (j.releases || []).sort((a, b) => (b.status === "Official") - (a.status === "Official") || String(a.date || "9").localeCompare(String(b.date || "9")))[0]).catch(() => null), 4000, null) : null; return addFromMB(v ? v.id : c.id, extra, quiet); }
     if (c.src === "ph") { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; st.records.push(rec); save(); renderCrate(); setTimeout(findCovers, 800); return rec; }
-    const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, labels: [{ name: c.label }], cover_image: c.cover, styles: c.styles, genres: c.genres }, extra);
+    const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, country: c.country, labels: [{ name: c.label, catno: c.catno }], cover_image: c.cover, styles: c.styles, genres: c.genres }, c.some ? { ...extra, dgAny: true } : extra); // dgAny: the album is certain, the pressing isn't
     st.records.push(rec); save(); if (!quiet) toast(t("added")); renderCrate(); dgFill(); learnCovers(); setTimeout(findCovers, 800); return rec;
   }
+
+  /** what was copied: the phone's own clipboard in the app, the browser's elsewhere */
+  const clip = async () => { const p = PV(); if (p && p.clipRead) { const r = await p.clipRead().catch(() => null); if (r) return r.text || ""; } return navigator.clipboard?.readText ? navigator.clipboard.readText().catch(() => "") : ""; };
 
   /** search while you type; every row adds with one tap and the list stays, ready for the next record */
   let qRun = 0, qTimer = 0, qLast = "";
@@ -408,13 +428,13 @@
     if (n !== qRun) return;
     const have = (c) => st.records.some((r) => c.src === "mb" ? r.mbid === c.id : r.discogsId === c.id);
     out.innerHTML = list.length ? list.map((c, i) => `<div class="res" data-i="${i}"><img src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))"><div><b>${esc(c.title)}</b><small>${esc([c.artist, c.year, c.label, c.catno].filter(Boolean).join(" · "))}</small></div><button class="plus${have(c) ? " on" : ""}" aria-label="${t("addIt")}">${have(c) ? "✓" : "+"}</button></div>`).join("") + (list.some((c) => c.src === "dg") ? dgCredit() : "")
-      : mine.length ? "" : `<p class="lede">${t(err === "busy" ? "busy" : "noRes")}</p>`;
+      : mine.length ? "" : `<p class="lede">${t(/^lnk/.test(err) || err === "busy" ? err : "noRes")}</p>`;
     showLocal(mine, out);
     $$(".res[data-i]", out).forEach((el) => el.onclick = async () => { const b = $(".plus", el); if (b.classList.contains("on") || b.disabled) return; b.disabled = true; b.textContent = "…";
       const rec = await addCand(list[+el.dataset.i], code ? { barcode: digits } : {}); b.disabled = false; b.textContent = rec ? "✓" : "+"; b.classList.toggle("on", !!rec); });
   }
   $("#search").onsubmit = (e) => { e.preventDefault(); findNow(true); $("#q").blur(); };
-  $("#q").oninput = () => { clearTimeout(qTimer); const q = $("#q").value.trim(); if (q.length < 3) { if (!q) findNow(true); return; } qTimer = setTimeout(findNow, 550); };
+  $("#q").oninput = () => { clearTimeout(qTimer); const q = $("#q").value.trim(); if (q.length < 3) { if (!q) findNow(true); else { ++qRun; qLast = ""; $("#results").innerHTML = ""; } return; } qTimer = setTimeout(findNow, 550); };
   async function addFromMB(id, extra = {}, quiet = false) {
     if (!canAddRecord()) return null;
     try {
@@ -617,8 +637,9 @@
         $("button", undo).onclick = () => { st.records = st.records.filter((x) => x !== rec); save(); renderCrate(); session--; count.hidden = !session; count.textContent = t("addedN", session); undo.hidden = true; rest = { id: "", until: 0 }; };
       };
       /** the best answer, big: yes or no. The other candidates are one tap away, and so is the exact pressing */
+      let asked = 0;
       const answer = (list, sure, ev, f, q) => {
-        const c = list[0], mine = mineOf(c); if (mine) return found(mine, f && f[0], list.length > 1 ? () => answer(list.slice(1), false, ev, f, q) : () => help(q));
+        const tk = ++asked, c = list[0], mine = mineOf(c); if (mine) return found(mine, f && f[0], list.length > 1 ? () => answer(list.slice(1), false, ev, f, q) : () => help(q));
         freeze(); const n = run, code = ev.codes[0] || "", others = list.slice(1, 5), many = c.src === "dg" && (c.n > 1 || c.some);
         sheet(`<p class="skick${sure ? " ok" : ""}">${t(sure ? "sureH" : "isThis")}</p><div class="sone">${cov(c.cover || c.thumb || (f && shotPic ? small(shotPic) : ""))}<div><b>${esc(c.title)}</b><span>${esc(c.artist)}</span><small>${esc(meta(c))}</small></div></div>
           ${many ? `<button class="edn" data-a="ed"><span>${c.some ? t("edAny") : `${t("edition")} · ${esc([c.year, c.catno, c.country].filter(Boolean).join(" · "))}`}</span><u>${t("change")}</u></button>` : ""}
@@ -629,9 +650,9 @@
         const swap = (e) => { const k = { ...c, ...e, thumb: c.thumb, cover: c.cover, n: c.n, some: false, title: e.title || c.title, artist: e.artist || c.artist }; answer([k, ...list.slice(1)], sure, ev, f, q); };
         $('[data-a="add"]', out).onclick = (e) => add(c, code, f, e.currentTarget);
         $('[data-a="no"]', out).onclick = () => help(q);
-        if (many) $('[data-a="ed"]', out).onclick = () => editionsOf(c, swap, () => answer(list, sure, ev, f, q), has);
+        if (many) $('[data-a="ed"]', out).onclick = () => { asked++; editionsOf(c, swap, () => answer(list, sure, ev, f, q), has); };
         $$(".srow", out).forEach((el, i) => { el.onclick = () => { const k = others[i]; answer([k, ...list.filter((x) => x !== k)], false, ev, f, q); }; });
-        if (many && want.length && !has(c)) within(pressings(c.id).catch(() => []), 5000, []).then((l) => { const e = l.find(has); if (e && alive(n) && $('[data-a="ed"]', out)) swap(e); });
+        if (many && want.length && !has(c)) within(pressings(c.id).catch(() => []), 5000, []).then((l) => { const e = l.find(has); if (e && tk === asked && alive(n) && $('[data-a="ed"]', out)) swap(e); }); // only if nobody chose meanwhile
       };
       const rowOf = (o, i, btn) => `<div class="srow${btn ? " add" : ""}" data-n="${i}" role="button">${cov(o.thumb || o.cover)}<div><b>${esc(o.title)}</b><small>${esc([o.artist, o.year, o.catno].filter(Boolean).join(" · "))}</small></div>${btn ? `<button class="btn gold sm" data-n="${i}">${mineOf(o) ? "✓" : t("addIt")}</button>` : `<span class="go">›</span>`}</div>`;
       /** every pressing of the album: year, label, number, country */
@@ -647,7 +668,7 @@
       /** the phone couldn't tell. The photo stays, every word it read can be touched, a finger can circle the title, you can write,
           and the answers appear below while you do any of the three */
       const help = (q0, o = {}) => {
-        const pic = seen.pic, n = ++run; paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = ""; let q = q0 || "", touched = false, sn = 0, tm = 0, list = o.list || []; const picked = [];
+        const pic = seen.pic, n = ++run; paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = ""; let q = q0 || "", touched = false, went = 0, sn = 0, tm = 0, list = o.list || []; const picked = [];
         const W = pic ? pic.width : 1, H = pic ? pic.height : 1, boxes = [];
         for (const l of [...seen.lines].filter((l) => (l.conf ?? 1) >= 0.3 && RD.squash(l.text).length > 1).sort((a, b) => b.h * b.w - a.h * a.w)) { const cx = l.x + l.w / 2, cy = l.y + l.h / 2; if (boxes.length < 26 && !boxes.some((b) => cx > b.x && cx < b.x + b.w && cy > b.y && cy < b.y + b.h)) boxes.push(l); }
         const pc = (v) => (100 * Math.max(0, Math.min(1, v))).toFixed(2) + "%";
@@ -663,15 +684,20 @@
           $$(".srow", res).forEach((el, i) => { el.onclick = () => { inp.blur(); const c = list[i]; seen.q = q; if (c.asIs) return byHand(c.title); answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); }; });
           $$(".srow .btn", res).forEach((b, i) => { b.onclick = (e) => { e.stopPropagation(); inp.blur(); const c = list[i], mine = mineOf(c); if (mine) return found(mine); if (c.asIs) return byHand(c.title); if (c.some || c.n > 1) { seen.q = q; return answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); } add(c, "", null, b); }; }); }; // more than one pressing: say which one before it goes in
         const look = async (now) => { clearTimeout(tm); const my = ++sn; clr.hidden = !q; if (q.trim().length < 2) return paint([], ""); if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
-          if (!res.querySelector(".srow")) res.innerHTML = wait(t("chipLook")); const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits); let l = [], bad = false;
-          try { l = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch { bad = true; } if (my !== sn || !here()) return; paint(l, t(bad ? "helpSlow" : "helpNone")); };
+          if (!res.querySelector(".srow")) res.innerHTML = wait(t("chipLook")); const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits); let l = [], bad = "";
+          try { l = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch (e) { bad = /^lnk|^busy$/.test(e.message) ? e.message : "helpSlow"; } if (my !== sn || !here()) return;
+          if (l.length === 1 && l[0].exact) { inp.blur(); seen.q = q; return answer(l, true, evOf(), null, l[0].artist + " " + l[0].title); }
+          paint(l, t(bad || "helpNone")); if (l.note) res.insertAdjacentHTML("afterbegin", `<p class="hnone">${t(l.note)}</p>`); };
         const say = (txt) => { q = txt.replace(/\s+/g, " ").trim(); inp.value = q; look(true); };
         inp.oninput = () => { touched = true; picked.length = 0; $$(".hbox.on", out).forEach((b) => b.classList.remove("on")); q = inp.value; look(false); };
         $(".hq", out).onsubmit = (e) => { e.preventDefault(); inp.blur(); look(true); };
         clr.onclick = () => { touched = true; picked.length = 0; $$(".hbox.on", out).forEach((b) => b.classList.remove("on")); say(""); inp.focus(); };
         $('[data-a="again"]', out).onclick = resume; $('[data-a="close"]', out).onclick = closeModal; $('[data-a="hand"]', out).onclick = () => byHand(q);
-        $('[data-a="dg"]', out).onclick = () => { $(".hdg", out).hidden = false; window.open(`https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release&format_exact=Vinyl`, "_blank", "noopener"); };
-        $('[data-a="paste"]', out).onclick = async () => { const x = await navigator.clipboard.readText().catch(() => ""); touched = true; if (x.trim()) say(x.trim().slice(0, 300)); else inp.focus(); };
+        $('[data-a="dg"]', out).onclick = () => { $(".hdg", out).hidden = false; went = Date.now(); window.open(`https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release&format_exact=Vinyl`, "_blank", "noopener"); };
+        $('[data-a="paste"]', out).onclick = async () => { const x = (await clip()).trim(); if (!here()) return; touched = true; if (x) say(x.slice(0, 3000)); else { res.innerHTML = `<p class="hnone">${t("pasteNo")}</p>`; inp.focus(); } };
+        // back from Discogs with a link copied: the Paste button lights up. Nothing is read until it is touched
+        const back = async () => { if (!here()) return document.removeEventListener("visibilitychange", back); if (document.hidden || !went || Date.now() - went < 1500) return; went = 0; if (!PV() || !PV().clipLink) return; const k = await PV().clipLink().catch(() => ({})); if (k.link && here()) { $(".hdg", out).classList.add("rdy"); buzz("soft"); } };
+        document.addEventListener("visibilitychange", back);
         if (pic) {
           const hp = $(".hpic", out), sel = $(".hsel", out); $("img", hp).src = pic.toDataURL("image/jpeg", 0.82); let d = null;
           const at = (e) => { const r = hp.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; };
@@ -698,13 +724,14 @@
       const nothing = (why, q, o) => { buzz("warn"); help(q, { why, ...o }); };
       const wait = (txt) => `<div class="lookw"><span></span>${txt}</div>`;
 
-      const onCode = async (code) => {
-        const mine = st.records.find((r) => recCode(r) === code); if (mine && resting(mine.id)) return false;
-        freeze(); if (mine) { found(mine); return true; }
+      const onCode = async (code, notMine) => {
+        const mine = notMine ? null : st.records.find((r) => recCode(r) === code); if (mine && resting(mine.id)) return false;
+        freeze(); if (mine) { found(mine, null, () => onCode(code, true)); return true; } // the same barcode on another pressing: "not this one" keeps looking
         if (!canAddRecord()) return true;
         seen = { pic: null, lines: [], q: "", code }; const n = ++run; buzz("tick"); sheet(wait(`${t("byCode")} ${esc(code)}`));
         const ev = RD.evidence([], [code]); let res = null, err = null; try { res = await identify(ev, null); } catch (e) { err = e; }
         if (!alive(n)) return true;
+        if (res && notMine) res.ranked = res.ranked.filter((c) => !mineOf(c));
         if (res && res.ranked.length) answer(res.ranked, !res.ranked[0].some && (res.verdict.sure || res.ranked.length === 1), ev, null); else nothing(err && err.message === "busy" ? "busy" : "noCode", "");
         return true;
       };
@@ -880,9 +907,11 @@
     throw new Error("busy");
   }
   const dgCredit = () => `<p class="dgcredit">${t("dgData")} <a href="https://www.discogs.com" target="_blank" rel="noopener">Discogs</a>. ${t("dgNot")} ${t("dgFree")}</p>`;
+  /** what tells one pressing from another: number and country */
+  const pressOf = (b) => { const c = ((b.labels || [])[0] || {}).catno, o = {}; if (c && c.toLowerCase() !== "none") o.catno = c; if (b.country) o.country = b.country; return o; };
   function dgRecord(b, extra = {}) {
     const artist = (b.artists || []).map((a, i, A) => dgName(a.anv || a.name) + (i < A.length - 1 ? ` ${a.join && a.join !== "," ? a.join + " " : ", "}`.replace(/\s+,/, ",") : "")).join("").replace(/\s+/g, " ").trim();
-    return { id: uid(), discogsId: b.id, artist, title: b.title || "", label: ((b.labels || [])[0] || {}).name ? dgName(b.labels[0].name) : "", year: b.year ? String(b.year) : "",
+    return { id: uid(), discogsId: b.id, artist, title: b.title || "", label: ((b.labels || [])[0] || {}).name ? dgName(b.labels[0].name) : "", year: b.year ? String(b.year) : "", ...pressOf(b),
       genre: [...(b.styles || []), ...(b.genres || [])].slice(0, 2).join(", "), cover: b.cover_image || b.thumb || "", tracks: [], dgPending: true, added: Date.now(), ...extra };
   }
   function dgAdd(list) {
@@ -901,7 +930,7 @@
         try {
           const j = await dgGet(`${DG}/releases/${r.discogsId}`), tracks = [];
           (j.tracklist || []).forEach((tr) => { if (tr.type_ === "index" && tr.sub_tracks) tr.sub_tracks.forEach((s) => tracks.push({ pos: s.position || "", title: s.title, bpm: 0, key: "", energy: 0 })); else if (tr.type_ !== "heading") tracks.push({ pos: tr.position || "", title: tr.title, bpm: 0, key: "", energy: 0 }); });
-          if (!r.tracks.length) r.tracks = tracks; if (!r.genre && j.styles) r.genre = (j.styles || []).slice(0, 2).join(", ");
+          if (!r.tracks.length) r.tracks = tracks; if (!r.dgAny) { const o = pressOf(j); r.catno ||= o.catno; r.country ||= o.country; } if (!r.genre && j.styles) r.genre = (j.styles || []).slice(0, 2).join(", ");
           if (!r.cover && j.images && j.images[0]) r.cover = j.images[0].uri150 || j.images[0].uri || ""; const bc = (j.identifiers || []).find((x) => x.type === "Barcode"); if (bc) r.barcode = bc.value.replace(/\D/g, "");
         } catch (e) { if (e.message === "net" || e.message === "busy") { setTimeout(() => { dgRunning = false; dgFill(); }, 60000); return; } }
         delete r.dgPending; save();
@@ -992,6 +1021,7 @@
       <div class="ed">${coverHtml(r)}<div class="fields">
         <label>${t("artist")}<input id="eArtist" value="${esc(r.artist)}"></label><label>${t("title")}<input id="eTitle" value="${esc(r.title)}"></label>
         <label>${t("label")}<input id="eLabel" value="${esc(r.label || "")}"></label><label>${t("year")}<input id="eYear" value="${esc(r.year || "")}"></label>
+        <label>${t("catnoL")}<input id="eCat" value="${esc(r.catno || "")}"></label><label>${t("countryL")}<input id="eCountry" value="${esc(r.country || "")}"></label>
         <label>${t("genre")}<input id="eGenre" value="${esc(r.genre || "")}" placeholder="house, disco…"></label>
         <label>&nbsp;<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent((r.artist || "") + " " + (r.title || ""))}&type=release">${t("discogs")} ↗</a></label>
       </div></div>
@@ -1022,7 +1052,7 @@
       $("#eAdd", m).onclick = () => { tracks.push({ pos: "", title: "", bpm: 0, key: "", energy: 0 }); $("#eTracks", m).insertAdjacentHTML("beforeend", row(tracks[tracks.length - 1], tracks.length - 1)); bind(); };
       $("#eSave", m).onclick = () => {
         Object.assign(r, { artist: $("#eArtist", m).value.trim(), title: $("#eTitle", m).value.trim(), label: $("#eLabel", m).value.trim(), year: $("#eYear", m).value.trim(),
-          genre: $("#eGenre", m).value.trim().toLowerCase(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
+          genre: $("#eGenre", m).value.trim().toLowerCase(), catno: $("#eCat", m).value.trim(), country: $("#eCountry", m).value.trim(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
         delete r._new; if (isNew) st.records.push(r); save(); closeModal(); toast(t("saved")); renderCrate();
       };
       const stk = $("#eStk", m); if (stk) stk.onclick = () => { $("#eSave", m).click(); stickerModal(r); };

@@ -3,6 +3,7 @@
    GET  /f?q=…                   the forgiving search: any words, any order, misspelt or misread by a camera
    GET  /r/123                   one record (tracklist)
    GET  /e/123                   every pressing of that record's album
+   GET  /m/123                   the album with that Discogs master number
    POST /ai {image}              name the record in a photo (Workers AI, free daily quota)
    GET  /                        what is switched on
    The catalogue is one file built from the Discogs monthly data dump (CC0), read by ranges. See catalog/build.py.
@@ -84,10 +85,11 @@ function row(al, p, bar) {
 const main = (al) => al[5].find((p) => p[1] && p[4]) || al[5][0];
 async function byIds(rd, list, bar) {
   const out = await Promise.all(list.slice(0, 16).map(async (x) => {
-    const [sh, id] = x.split(".").map(Number), j = await rd.shard(sh), big = [];
-    for (const k in j) for (const al of j[k]) { const p = al[5].find((q) => q[0] === id); if (p) return row(al, p, bar); if (al[5].length === 60) big.push(al); }
+    const [a, b] = x.split("."), sh = +a, [id, al0] = b.split("~").map(Number), j = await rd.shard(sh), big = [];
+    for (const k in j) for (const al of j[k]) { const p = al[5].find((q) => q[0] === id); if (p) return row(al, p, bar); if (al0 ? al[5].some((q) => q[0] === al0) : al[5].length === 60) big.push(al); }
     // records pressed more than 60 times keep only 60 in the file: the number is theirs, the pressing isn't listed. Say the album, never the pressing
-    return big.length && big.length < 4 ? big.map((al) => ({ ...row(al, main(al), bar), catno: "", country: "", label: [], some: true })) : null;
+    return big.length === 1 ? // two big albums in the same drawer: which one is it? Nobody knows, so nobody says
+      big.map((al) => ({ ...row(al, main(al), bar), catno: "", country: "", label: [], some: true })) : null;
   }));
   return out.flat().filter(Boolean);
 }
@@ -258,7 +260,7 @@ export default {
     ctx = budget(ctx);
     if (tooMany(ip, "d", 120, 60e3)) return json({ error: "busy" }, 429, { "Retry-After": "20" });
     try {
-      const old = { "Cache-Control": "public, max-age=3600" }; if (/^\/(s|f|[re]\/\d+)$/.test(u.pathname)) await edition();
+      const old = { "Cache-Control": "public, max-age=3600" }; if (/^\/(s|f|[rem]\/\d+)$/.test(u.pathname)) await edition();
       if (u.pathname === "/s") {
         const p = {}; for (const k of ["q", "barcode", "catno", "artist", "release_title"]) { const v = s(u.searchParams.get(k) || ""); if (v) p[k] = v; }
         if (!Object.keys(p).length) return json({ error: "query" }, 400);
@@ -266,6 +268,7 @@ export default {
       }
       if (u.pathname === "/f") { const q = s(u.searchParams.get("q") || "", 90); if (!q) return json({ error: "query" }, 400); const [t, w] = await Promise.all([open(ctx), openWords(ctx)]); return json({ results: await forgiving(q, t, w, ctx) }, 200, old); }
       if (/^\/e\/\d{1,9}$/.test(u.pathname)) { const r = await editions(+u.pathname.slice(3), await open(ctx), ctx); return r ? json({ results: r }, 200, old) : json({ error: "none" }, 404); }
+      if (/^\/m\/\d{1,9}$/.test(u.pathname)) { const rd = reader(await open(ctx), ctx), r = await byIds(rd, (await rd.look("m" + +u.pathname.slice(3))).slice(0, 1)); return r.length ? json({ results: r }, 200, old) : json({ error: "none" }, 404); }
       if (/^\/r\/\d{1,9}$/.test(u.pathname)) { const r = await release(+u.pathname.slice(3), await open(ctx), ctx); return r ? json(r, 200, old) : json({ error: "none" }, 404); }
     } catch (e) { console.log(String((e && e.stack) || e)); return json({ error: "net" }, 502); }
     return json({ error: "path" }, 404);

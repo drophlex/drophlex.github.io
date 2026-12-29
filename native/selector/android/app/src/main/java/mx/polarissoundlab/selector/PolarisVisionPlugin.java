@@ -3,6 +3,9 @@ package mx.polarissoundlab.selector;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
@@ -117,6 +120,32 @@ public class PolarisVisionPlugin extends Plugin {
             call.resolve(out);
             bmp.recycle();
         });
+    }
+
+    /** what was copied: a record's link */
+    @PluginMethod
+    public void clipRead(PluginCall call) {
+        getBridge().executeOnMainThread(() -> {
+            JSObject r = new JSObject();
+            String t = "";
+            try {
+                ClipboardManager m = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData c = m == null ? null : m.getPrimaryClip();
+                if (c != null && c.getItemCount() > 0) { CharSequence s = c.getItemAt(0).coerceToText(getContext()); if (s != null) t = s.toString(); }
+            } catch (Exception e) { t = ""; }
+            r.put("text", t);
+            call.resolve(r);
+        });
+    }
+
+    /** is there text to read? Answers without reading it */
+    @PluginMethod
+    public void clipLink(PluginCall call) {
+        ClipboardManager m = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipDescription d = m == null || !m.hasPrimaryClip() ? null : m.getPrimaryClipDescription();
+        JSObject r = new JSObject();
+        r.put("link", d != null && (d.hasMimeType("text/*") || d.hasMimeType(ClipDescription.MIMETYPE_TEXT_URILIST)));
+        call.resolve(r);
     }
 
     /** stickers and sheets through Android's print service (or Save as PDF from the same screen) */

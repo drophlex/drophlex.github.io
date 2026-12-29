@@ -36,7 +36,9 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "camFocus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "camShoot", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "camStop", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clipRead", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clipLink", returnType: CAPPluginReturnPromise)
     ]
     private let queue = DispatchQueue(label: "mx.polarissoundlab.selector.vision", qos: .userInitiated)
     static let wanted = ["en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR"]
@@ -53,6 +55,20 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
             cam = SimCamera.picture != nil
             #endif
             call.resolve(["text": true, "codes": true, "engine": "apple-vision", "cam": cam, "print": true])
+        }
+    }
+
+    // MARK: what was copied (a record's link)
+
+    /** the copied text. iPhone asks the person before handing it over */
+    @objc func clipRead(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { let p = UIPasteboard.general; call.resolve(["text": p.string ?? p.url?.absoluteString ?? ""]) }
+    }
+    /** is there a web link in there? Answers without reading it, so nobody is asked anything */
+    @objc func clipLink(_ call: CAPPluginCall) {
+        let want: Set<UIPasteboard.DetectionPattern> = [.probableWebURL]
+        UIPasteboard.general.detectPatterns(for: want) { (r: Result<Set<UIPasteboard.DetectionPattern>, Error>) in
+            if case .success(let f) = r { call.resolve(["link": f.contains(.probableWebURL)]) } else { call.resolve(["link": false]) }
         }
     }
 

@@ -4,9 +4,10 @@
    the archives give back against that evidence, and says how sure it is. Pure logic: no camera, no network. */
 (() => {
   "use strict";
-  const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const squash = (s) => fold(s).replace(/[^a-z0-9]/g, "");
-  const words = (s) => fold(s).replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+  const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[øßæœłđ]/g, (c) => ({ ø: "o", ß: "ss", æ: "ae", œ: "oe", ł: "l", đ: "d" })[c]);
+  // letters of any alphabet count: 坂本龍一 is a name, not an empty string
+  const squash = (s) => fold(s).replace(/[^\p{L}\p{N}]/gu, "");
+  const words = (s) => fold(s).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
 
   // words printed on almost every sleeve or label: never the name of the record
   const STOP = new Set(("the a an of and or y el la los las de del en un una le les et du des der die das und il lo e o " +
