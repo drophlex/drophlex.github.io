@@ -87,8 +87,11 @@ async function byIds(rd, list, bar) {
   const out = await Promise.all(list.slice(0, 16).map(async (x) => {
     const [a, b] = x.split("."), sh = +a, [id, al0] = b.split("~").map(Number), j = await rd.shard(sh), big = [];
     for (const k in j) for (const al of j[k]) { const p = al[5].find((q) => q[0] === id); if (p) return row(al, p, bar); if (al0 ? al[5].some((q) => q[0] === al0) : al[5].length === 60) big.push(al); }
-    // records pressed more than 60 times keep only 60 in the file: the number is theirs, the pressing isn't listed. Say the album, never the pressing
-    return big.length === 1 ? // two big albums in the same drawer: which one is it? Nobody knows, so nobody says
+    // a number is missing from its drawer for two reasons only: its album lists 60 pressings and it had more, or its artist (Various) lists 1200 albums and had more.
+    // In a drawer with such an artist nobody can tell, so nobody says
+    const cut = !al0 && Object.values(j).some((l) => l.length >= 1200);
+    // an album with too many pressings doesn't list them all: the number is theirs, the pressing isn't there. Say the album, never the pressing
+    return big.length === 1 && !cut ?
       big.map((al) => ({ ...row(al, main(al), bar), catno: "", country: "", label: [], some: true })) : null;
   }));
   return out.flat().filter(Boolean);

@@ -80,7 +80,7 @@
       proL2: ["Your whole collection", "Sets of up to 40 records", "Every night in the Journal – the oracle learns", "Listen without limit", "The Booth: play the set live", "Every update"],
       buy: "Get Pro · US$29", haveKey: "I have a key", email: "E-mail you paid with", keyL: "Licence key", activate: "Activate", badKey: "That key doesn't match this e-mail. Copy it again, whole.",
       thanks: "Pro is yours. Thank you for backing Polaris Sound Lab.", trialLeft: (d) => `${d} days left of the full trial.`, trialOver: "Your trial ended – your crate stays yours.", already: "Pro is active on this device.",
-      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
+      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", restoredNoCov: "Collection restored. The cover memory didn't fit: it learns again by itself.", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
       manualRec: "New record", tap: "tap", pcOut: (p, ok) => ok ? `Set the pitch to <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b> – past the fader, try half or double time`,
     },
     es: {
@@ -142,7 +142,7 @@
       proL2: ["Toda tu colección", "Sets de hasta 40 discos", "Cada noche en la Bitácora: el oráculo aprende", "Escuchar sin límite", "La Cabina: toca el set en vivo", "Todas las actualizaciones"],
       buy: "Obtener Pro · US$29", haveKey: "Ya tengo una clave", email: "Correo con el que pagaste", keyL: "Clave de licencia", activate: "Activar", badKey: "Esa clave no corresponde a este correo. Cópiala otra vez completa.",
       thanks: "Pro es tuyo. Gracias por apoyar a Polaris Sound Lab.", trialLeft: (d) => `Te quedan ${d} días de prueba completa.`, trialOver: "Terminó tu prueba: tu colección sigue siendo tuya.", already: "Pro está activo en este equipo.",
-      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
+      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", restoredNoCov: "Colección restaurada. No cupo la memoria de portadas: se vuelve a aprender sola.", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
       manualRec: "Disco nuevo", tap: "toca", pcOut: (p, ok) => ok ? `Pon el pitch en <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b>: se pasa del fader, prueba medio o doble tempo`,
     },
   };
@@ -156,7 +156,7 @@
     const put = () => { try { const j = JSON.stringify(st); localStorage.setItem(LS, j); return localStorage.getItem(LS) === j; } catch { return false; } };
     let ok = put(); if (!ok) { try { localStorage.removeItem("polaris-selector-fp"); } catch {} ok = put(); }
     const b = document.getElementById("unsaved");
-    if (ok) { if (b) b.remove(); } else if (!b && document.body) { document.body.insertAdjacentHTML("beforeend", `<div id="unsaved" role="alert"><span></span><button type="button"></button></div>`); const e = document.getElementById("unsaved"); e.firstChild.textContent = t("noRoom"); e.lastChild.textContent = t("noRoomB"); e.lastChild.onclick = () => $("#exportBtn").click(); }
+    if (ok) { if (b) b.remove(); } else if (!b && document.body) { document.body.insertAdjacentHTML("beforeend", `<div id="unsaved" role="alert"><span></span><button type="button"></button></div>`); const e = document.getElementById("unsaved"); const say = (k) => (W[st.lang] || W.en)[k]; e.firstChild.textContent = say("noRoom"); e.lastChild.textContent = say("noRoomB"); e.lastChild.onclick = () => $("#exportBtn").click(); }
     return ok;
   };
   // Remove the legacy persisted token, leaving the collection and preferences intact.
@@ -387,7 +387,7 @@
       if (j) return [{ ...fromDG({ id: j.id, title: `${(j.artists[0] || {}).name || ""} - ${j.title}`, year: j.year, country: j.country, label: [lab.name || ""], catno: lab.catno, format: ["Vinyl"], style: j.styles }), exact: true }];
     } else {
       const m = await get(`/m/${l.id}`).catch(() => null), hit = m && (m.results || []).map(fromDG)[0] || (await near).find((c) => c.master === l.id);
-      if (hit) return [{ ...hit, ...(hit.n > 1 ? { some: true, catno: "", label: "", country: "" } : {}), exact: true }]; // an album link doesn't say which pressing
+      if (hit) return [{ ...hit, some: true, catno: "", label: "", country: "", exact: true }]; // an album link doesn't say which pressing, even if we only know one
     }
     const list = (await near).filter((c) => (c.fit || 0) >= 60).slice(0, 5); if (!l.words) throw new Error("lnkNone");
     return Object.assign([...list, { src: "ph", id: uid(), title: l.words, artist: "", year: "", label: "", catno: "", fmt: "", thumb: "", codes: [], asIs: true }], { note: "lnkNear" });
@@ -410,6 +410,8 @@
     out.insertAdjacentHTML("afterbegin", `<p class="mono found-h">${t("inCrate")}</p>` + list.map((r) => `<div class="res mine" data-id="${r.id}">${coverHtml(r, "ph cov")}<div><b>${esc(r.title)}</b><small>${esc([r.artist, r.year, r.label].filter(Boolean).join(" · "))}</small></div><span class="pct"><b>✓</b>${t("mine")}</span></div>`).join("") + `<p class="mono found-h">${t("online")}</p>`);
     $$(".res.mine", out).forEach((el) => el.onclick = () => { const r = st.records.find((x) => x.id === el.dataset.id); if (r) { closeModal(); editRecord(r); } });
   }
+  /** in the crate only if it was really saved */
+  const keep = (rec) => { st.records.push(rec); if (save()) return true; st.records = st.records.filter((x) => x !== rec); return false; };
   /** is it in the crate already? The open archive knows albums by a group number, whichever pressing went in */
   const ownOf = (c) => st.records.find((r) => c.src === "dg" ? r.discogsId === c.id : c.src === "mb" ? r.mbid === c.id || !!(c.rg && r.rg === c.rg) : false);
   /** add a found record to the crate (or open it if it's already there) */
@@ -417,11 +419,11 @@
     const have = ownOf(c); if (have) { toast(t("haveIt")); return have; }
     if (!canAddRecord()) return null;
     if (c.src === "mb") { const v = c.rg && !c.fmt.match(/vinyl/i) ? await within(mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`rgid:${c.rg} AND format:(vinyl OR "12\\" vinyl" OR "7\\" vinyl" OR "10\\" vinyl")`)}&fmt=json&limit=25`, 1).then((j) => (j.releases || []).sort((a, b) => (b.status === "Official") - (a.status === "Official") || String(a.date || "9").localeCompare(String(b.date || "9")))[0]).catch(() => null), 4000, null) : null; const e2 = c.rg ? { ...extra, rg: c.rg, dgAny: true } : extra; return addFromMB(v ? v.id : c.id, e2, quiet); }
-    if (c.src === "ph") { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; st.records.push(rec); save(); renderCrate(); setTimeout(findCovers, 800); return rec; }
+    if (c.src === "ph") { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; if (!keep(rec)) return null; renderCrate(); setTimeout(findCovers, 800); return rec; }
     // which pressing? Certain only when it was chosen, came in an exact link, or there is no other. A barcode can be shared
     const sure = !c.some && (c.n <= 1 || c.exact || c.picked);
     const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, country: c.country, labels: [{ name: c.label, catno: c.catno }], cover_image: c.cover, styles: c.styles, genres: c.genres }, sure ? extra : { ...extra, dgAny: true }); // dgAny: the album is certain, the pressing isn't
-    st.records.push(rec); save(); if (!quiet) toast(t("added")); renderCrate(); dgFill(); learnCovers(); setTimeout(findCovers, 800); return rec;
+    if (!keep(rec)) return null; if (!quiet) toast(t("added")); renderCrate(); dgFill(); learnCovers(); setTimeout(findCovers, 800); return rec;
   }
 
   /** what was copied: the phone's own clipboard in the app, the browser's elsewhere */
@@ -445,7 +447,7 @@
       const rec = await addCand(list[+el.dataset.i], code ? { barcode: digits } : {}); b.disabled = false; b.textContent = rec ? "✓" : "+"; b.classList.toggle("on", !!rec); });
   }
   $("#search").onsubmit = (e) => { e.preventDefault(); findNow(true); $("#q").blur(); };
-  $("#q").oninput = () => { clearTimeout(qTimer); const q = $("#q").value.trim(); if (q.length < 3) { if (!q) findNow(true); else { ++qRun; qLast = ""; $("#results").innerHTML = ""; } return; } if (q !== qLast) $("#results").style.pointerEvents = "none"; qTimer = setTimeout(findNow, 550); };
+  $("#q").oninput = () => { clearTimeout(qTimer); const q = $("#q").value.trim(); if (q.length < 3) { if (!q) findNow(true); else { ++qRun; qLast = ""; $("#results").innerHTML = ""; } return; } if (q !== qLast) { ++qRun; qLast = ""; $("#results").style.pointerEvents = "none"; } qTimer = setTimeout(findNow, 550); };
   async function addFromMB(id, extra = {}, quiet = false) {
     if (!canAddRecord()) return null;
     try {
@@ -455,14 +457,14 @@
       (j.media || []).forEach((m, mi) => (m.tracks || []).forEach((tr) => tracks.push({ pos: tr.number || `${mi + 1}.${tr.position}`, title: tr.title, bpm: 0, key: "", energy: 0 })));
       const rec = { id: uid(), mbid: id, artist: (j["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join(""), title: j.title, label: ((j["label-info"] || [])[0] || {}).label?.name || "",
         year: (j.date || "").slice(0, 4), genre, cover: `https://coverartarchive.org/release/${id}/front-250`, tracks, added: Date.now(), ...(j.barcode ? { barcode: j.barcode } : {}), ...extra };
-      st.records.push(rec); save(); if (!quiet) toast(t("added")); renderCrate(); learnCovers(); return rec;
+      if (!keep(rec)) return null; if (!quiet) toast(t("added")); renderCrate(); learnCovers(); return rec;
     } catch { toast(t("noRes")); return null; }
   }
 
   // ------------------------------------------------------------ cover memory: a fingerprint of every sleeve in the crate, learned in the background
   const FPK = "polaris-selector-fp";
   const fpStore = (() => { try { return JSON.parse(localStorage.getItem(FPK)) || {}; } catch { return {}; } })();
-  const fpSave = () => { try { localStorage.setItem(FPK, JSON.stringify(fpStore)); } catch {} };
+  const fpSave = () => { try { localStorage.setItem(FPK, JSON.stringify(fpStore)); return true; } catch { return false; } };
   let fpLib = null;
   function library() {
     if (fpLib) return fpLib; const ids = new Set(st.records.map((r) => r.id));
@@ -1062,7 +1064,7 @@
       bind();
       $("#eAdd", m).onclick = () => { tracks.push({ pos: "", title: "", bpm: 0, key: "", energy: 0 }); $("#eTracks", m).insertAdjacentHTML("beforeend", row(tracks[tracks.length - 1], tracks.length - 1)); bind(); };
       $("#eSave", m).onclick = () => {
-        if ($("#eCat", m).value.trim() && $("#eCat", m).value.trim() !== (r.catno || "")) delete r.dgAny; // you wrote your record's number: now it is confirmed
+        if ($("#eCat", m).value.trim() && $("#eCat", m).value.trim() !== (r.catno || "") && r.dgAny) { delete r.dgAny; r.dgAlbum = r.discogsId; delete r.discogsId; } // you wrote your record's number: the pressing we had guessed is no longer its name, only its album
         Object.assign(r, { artist: $("#eArtist", m).value.trim(), title: $("#eTitle", m).value.trim(), label: $("#eLabel", m).value.trim(), year: $("#eYear", m).value.trim(),
           genre: $("#eGenre", m).value.trim().toLowerCase(), catno: $("#eCat", m).value.trim(), country: $("#eCountry", m).value.trim(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
         delete r._new; if (isNew) st.records.push(r); save(); closeModal(); toast(t("saved")); renderCrate();
@@ -1083,13 +1085,13 @@
     try { const j = JSON.parse(await e.target.files[0].text()); if (j.app !== "polaris-selector" || !Array.isArray(j.records)) throw 0;
       // only what is really a record or a set goes in; if it can't be saved, nothing changes
       const obj = (x) => x && typeof x === "object" && !Array.isArray(x), txt = (x) => (typeof x === "string" ? x : typeof x === "number" ? String(x) : "");
-      const good = j.records.filter((r) => obj(r) && txt(r.id) && (txt(r.title) || txt(r.artist))).map((r) => ({ ...r, id: txt(r.id), title: txt(r.title), artist: txt(r.artist), label: txt(r.label), year: txt(r.year), genre: txt(r.genre), cover: txt(r.cover), tracks: (Array.isArray(r.tracks) ? r.tracks : []).filter(obj) }));
+      const good = j.records.filter((r) => obj(r) && txt(r.id) && (txt(r.title) || txt(r.artist))).map((r) => ({ ...r, id: txt(r.id), title: txt(r.title), artist: txt(r.artist), label: txt(r.label), year: txt(r.year), genre: txt(r.genre), cover: txt(r.cover), tracks: (Array.isArray(r.tracks) ? r.tracks : []).filter(obj).map((x) => ({ ...x, pos: txt(x.pos), title: txt(x.title), key: S.parseKey(txt(x.key)), bpm: x.bpm > 0 && x.bpm < 400 ? +x.bpm : 0, energy: x.energy >= 1 && x.energy <= 10 ? Math.round(x.energy) : 0 })) }));
       if (j.records.length && !good.length) throw 0;
       const was = [st.records, st.log], ids = new Set(st.records.map((r) => r.id)), lids = new Set(st.log.map((s) => s.id));
       st.records = [...st.records, ...good.filter((r) => !ids.has(r.id) && ids.add(r.id))]; st.log = [...st.log, ...(Array.isArray(j.log) ? j.log : []).filter((s) => obj(s) && s.id && !lids.has(s.id))];
       if (!save()) { [st.records, st.log] = was; save(); renderCrate(); return void (e.target.value = ""); }
-      if (obj(j.covers)) { for (const id in j.covers) if (!fpStore[id] && obj(j.covers[id])) fpStore[id] = j.covers[id]; fpLib = null; fpSave(); }
-      toast(t("restored")); renderCrate();
+      if (obj(j.covers)) { for (const id in j.covers) if (!fpStore[id] && obj(j.covers[id])) fpStore[id] = j.covers[id]; fpLib = null; }
+      toast(t(obj(j.covers) && !fpSave() ? "restoredNoCov" : "restored")); renderCrate();
     } catch { toast(t("badFile")); } e.target.value = "";
   };
   $("#demoBtn").onclick = () => {
