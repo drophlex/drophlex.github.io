@@ -119,7 +119,7 @@
     s += 0.20 * (de >= 0 && de <= 2 ? 100 : de < 0 ? Math.max(20, 100 + de * 18) : Math.max(30, 100 - (de - 2) * 25));
     const gold = ctx.golden && ctx.golden[trackKey(a) + ">" + trackKey(b)];
     if (gold) s = Math.min(100, s + 6 * gold);
-    return { score: Math.round(s), pct: p.pct };
+    return { score: Math.round(s), pct: p.pct, gap: aBpm && b.bpm ? Math.round(p.gap * 10) / 10 : 0 }; // gap: how far the two tempos stay, in %, with the fader at its best
   };
   const tagFit = (t, tags) => !tags || !tags.length ? 0.5 : (tags.some((g) => (t.genre || "").includes(g)) || (t.tags || []).some((g) => tags.includes(String(g).toLowerCase())) ? 1 : 0);
 
@@ -161,7 +161,7 @@
         cands.sort((a, b) => b.v - a.v);
         for (const c of cands.slice(0, 5)) {
           const used = new Set(bm.used); used.add(uniqueRecords ? c.t.rid : trackKey(c.t));
-          next.push({ seq: [...bm.seq, { ...c.t, pitch: c.tr.pct }], used, s: bm.s + c.v, tr: [...bm.tr, c.tr.score] });
+          next.push({ seq: [...bm.seq, { ...c.t, pitch: c.tr.gap > 1.5 ? 0 : c.tr.pct }], used, s: bm.s + c.v, tr: [...bm.tr, c.tr.score] });
         }
       }
       if (!next.length) break;
@@ -181,7 +181,7 @@
     for (let i = 0; i < n; i++) fit += E.slotFit(seq[i], n === 1 ? 0 : i / (n - 1), opts.venue, opts.mood, ctx);
     for (let i = 1; i < n; i++) {
       const tr = E.transition(tracks[i - 1], seq[i], ctx);
-      tracks.push({ ...seq[i], pitch: tr.pct, trans: tr.score }); flow += tr.score;
+      tracks.push({ ...seq[i], pitch: tr.gap > 1.5 ? 0 : tr.pct, trans: tr.score, gap: tr.gap }); flow += tr.score;
     }
     flow = n > 1 ? flow / (n - 1) : 80; fit /= n;
     const score = Math.round(Math.max(1, Math.min(100, 0.6 * flow + 0.4 * fit)));

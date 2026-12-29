@@ -22,7 +22,7 @@
   // ------------------------------------------------------------ words
   const W = {
     en: {
-      "nav.crate": "Crate", "nav.oracle": "Oracle", "nav.booth": "Booth", "nav.journal": "Journal", "nav.tools": "Tools",
+      "nav.crate": "Collection", "nav.oracle": "Sets", "nav.scan": "Scan", "nav.booth": "Live", "nav.tools": "More", "seg.build": "Build a set", "seg.log": "History",
       "crate.eye": "Your crate", recsL: "RECORDS", "crate.h": "Your records, <em>ready to play.</em>",
       "crate.lede": "Point the camera at a sleeve, a centre label or a barcode. Cover, year and tracks come in by themselves.",
       "crate.ph": "Artist, album, or barcode…", "crate.find": "Find", "crate.manual": "Add by hand", "crate.filter": "Filter: artist, title, genre, 8A, 120…",
@@ -31,7 +31,7 @@
       "oracle.eye": "The oracle", "oracle.h": "Tell it the room. <em>It reads the set.</em>", "oracle.where": "Where are you playing?", "oracle.mood": "What should it feel like?",
       "oracle.count": "Records", "oracle.range": "Pitch range", "oracle.keylock": "Key lock / master tempo", "oracle.go": "Consult the oracle",
       "journal.eye": "Journal", "journal.h": "Every night teaches <em>the next one.</em>", "journal.lede": "Rate your sets and mark the records that lit the room. The oracle learns from them.",
-      "tools.eye": "Tools", "tools.h": "The selector's <em>instruments.</em>", "tools.listen": "Listen", "tools.listenL": "Hold the phone near the speaker for 20 seconds. Polaris reads the tempo, the key and the energy.",
+      "tools.eye": "More", "tools.h": "The selector's <em>instruments.</em>", "tools.listen": "Listen", "tools.listenL": "Hold the phone near the speaker for 20 seconds. Polaris reads the tempo, the key and the energy.",
       "tools.listenGo": "Listen", "tools.tap": "Tap tempo", "tools.tapL": "tap with the kick", "tools.reset": "Reset", "tools.pitch": "Pitch", "tools.from": "Record BPM", "tools.to": "Target BPM",
       "tools.wheel": "Camelot wheel", "tools.wheelL": "Tap a key: the bright ones mix with it.",
       "foot.more": "More from the lab", "foot.pro": "Polaris Selector Pro",
@@ -70,7 +70,7 @@
       stkEye: "Stickers", stkH: "BPM on the <em>sleeve.</em>", stkL: "Tempo, key and energy printed on a sticker: find the record in the crate without pulling it out. Sheets for any printer, or a label printer roll.", stkFilter: "Filter: artist, title, label…", stkNew: "Not printed yet", stkPaper: "Paper", stkSheet: "Sheet", stkBw: "Black & white (thermal)", stkTracks: "Tracks on the sticker", stkMark: "Polaris mark", stkCal: "Line it up with your sheet", stkCalL: "Print a test on plain paper and hold it against the sheet to the light. Moved? Nudge it here. Half-used sheet? Skip the stickers already gone.", stkSkip: "Skip", stkPrev: "Preview", stkTip: "Tip: on iPhone the same sheet saves a PDF – pinch the preview out, then Share.", stkN: (n) => `${n} sticker${n === 1 ? "" : "s"}`, stkMiss: (n) => `${n} without BPM yet – tap ◉ or ♩ on the record`, stkGo: (n) => `Print ${n} sticker${n === 1 ? "" : "s"}`, stkNone: "Pick a record.", stkNoBpm: "no BPM", stkErr: "Couldn't open printing on this device.", stkPro: "Pro prints stickers without the Polaris mark.", stkEmpty: "Add a record first.", stkOne: "Print its sticker", tapT: "Tap tempo for this track", tapFor: "Tap tempo ·", tapUse: "Put it on the track", tapSet: (b) => `${b} BPM on the track. Save to keep it.`, save: "Save", del: "Delete", cancel: "Cancel", side: "Side", track: "Track", bpm: "BPM", key: "Key", energy: "Energy", listenT: "Listen to this track", fireT: "Fires the room",
       discogs: "Find on Discogs", needData: "Add some records to your crate first – scan, search or import from Discogs.", estNote: (n) => `${n} of these records have no tempo yet, so the oracle used the usual tempo of their style (marked ~). Use Listen on the ones you'll play to make it exact.`,
       score: "MIX SCORE", flow: "flow", fit: "fits the room", swap: "Swap", pitchTo: "pitch", mixQ: "mix", openBooth: "Play it in the Booth", saveSet: "Save to the Journal", again: "Read again",
-      boothEmpty: "Nothing in the booth yet. Ask the oracle for a set first.", nowPlaying: "NOW PLAYING", upNext: "Up next", prev: "◂ Back", nextB: "Next ▸", end: "End of the set",
+      boothEmpty: "Nothing in the booth yet. Ask the oracle for a set first.", nowPlaying: "NOW PLAYING", upNext: "Up next", prev: "◂ Back", nextB: "Mark as played ▸", setDone: "Set finished", freeMix: (g) => `tempos don't meet (${g}% apart): cut or let it breathe`, end: "End of the set",
       jEmpty: "No sets yet. Save one from the oracle and rate it after the gig.", tracksN: (n) => `${n} records`, open: "Open", rate: "How did it go?",
       limitRec: (n) => `Free plan: up to ${n} records. Pro keeps your whole collection.`, limitSet: (n) => `Free plan: ${n} saved sets. Pro keeps every night.`,
       limitSlots: (n) => `Free plan: sets of up to ${n} records. Pro reads whole nights.`, limitBooth: "The Booth is part of Pro.",
@@ -84,7 +84,7 @@
       manualRec: "New record", tap: "tap", pcOut: (p, ok) => ok ? `Set the pitch to <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b> – past the fader, try half or double time`,
     },
     es: {
-      "nav.crate": "Discos", "nav.oracle": "Oráculo", "nav.booth": "Cabina", "nav.journal": "Bitácora", "nav.tools": "Herramientas",
+      "nav.crate": "Colección", "nav.oracle": "Sets", "nav.scan": "Escanear", "nav.booth": "En vivo", "nav.tools": "Más", "seg.build": "Armar un set", "seg.log": "Historial",
       "crate.eye": "Tu colección", recsL: "DISCOS", "crate.h": "Tus discos, <em>listos para tocar.</em>",
       "crate.lede": "Apunta la cámara a la portada, a la galleta o al código de barras. La portada, el año y las canciones llegan solos.",
       "crate.ph": "Artista, disco o código de barras…", "crate.find": "Buscar", "crate.manual": "Agregar a mano", "crate.filter": "Filtra: artista, título, género, 8A, 120…",
@@ -93,7 +93,7 @@
       "oracle.eye": "El oráculo", "oracle.h": "Dile el lugar. <em>Él lee el set.</em>", "oracle.where": "¿Dónde vas a tocar?", "oracle.mood": "¿Cómo debe sentirse?",
       "oracle.count": "Discos", "oracle.range": "Rango del pitch", "oracle.keylock": "Key lock / master tempo", "oracle.go": "Consultar al oráculo",
       "journal.eye": "Bitácora", "journal.h": "Cada noche le enseña <em>a la siguiente.</em>", "journal.lede": "Califica tus sets y marca los discos que encendieron la pista. El oráculo aprende de ellos.",
-      "tools.eye": "Herramientas", "tools.h": "Los instrumentos <em>del selector.</em>", "tools.listen": "Escuchar", "tools.listenL": "Acerca el teléfono a la bocina 20 segundos. Polaris lee el tempo, la tonalidad y la energía.",
+      "tools.eye": "Más", "tools.h": "Los instrumentos <em>del selector.</em>", "tools.listen": "Escuchar", "tools.listenL": "Acerca el teléfono a la bocina 20 segundos. Polaris lee el tempo, la tonalidad y la energía.",
       "tools.listenGo": "Escuchar", "tools.tap": "Tap tempo", "tools.tapL": "toca con el bombo", "tools.reset": "Reiniciar", "tools.pitch": "Pitch", "tools.from": "BPM del disco", "tools.to": "BPM objetivo",
       "tools.wheel": "Rueda Camelot", "tools.wheelL": "Toca una tonalidad: las que brillan mezclan con ella.",
       "foot.more": "Más del laboratorio", "foot.pro": "Polaris Selector Pro",
@@ -132,7 +132,7 @@
       stkEye: "Stickers", stkH: "El BPM en la <em>funda.</em>", stkL: "Tempo, tono y energía en un sticker: encuentras el disco en la caja sin sacarlo. Hojas para cualquier impresora, o rollo de impresora de etiquetas.", stkFilter: "Filtrar: artista, título, sello…", stkNew: "Sin imprimir", stkPaper: "Papel", stkSheet: "Hoja", stkBw: "Blanco y negro (térmica)", stkTracks: "Tracks en el sticker", stkMark: "Marca Polaris", stkCal: "Alinéalo con tu hoja", stkCalL: "Imprime una prueba en papel normal y ponla contra la hoja a contraluz. ¿Se movió? Ajústalo aquí. ¿Hoja a medio usar? Sáltate los stickers que ya no están.", stkSkip: "Saltar", stkPrev: "Vista previa", stkTip: "Tip: en iPhone la misma ventana guarda un PDF: abre la vista previa con dos dedos y luego Compartir.", stkN: (n) => `${n} sticker${n === 1 ? "" : "s"}`, stkMiss: (n) => `${n} aún sin BPM: toca ◉ o ♩ en el disco`, stkGo: (n) => `Imprimir ${n} sticker${n === 1 ? "" : "s"}`, stkNone: "Elige un disco.", stkNoBpm: "sin BPM", stkErr: "No se pudo abrir la impresión en este dispositivo.", stkPro: "Pro imprime stickers sin la marca Polaris.", stkEmpty: "Primero agrega un disco.", stkOne: "Imprimir su sticker", tapT: "Tap tempo de este track", tapFor: "Tap tempo ·", tapUse: "Ponerlo en el track", tapSet: (b) => `${b} BPM en el track. Guarda para conservarlo.`, save: "Guardar", del: "Borrar", cancel: "Cancelar", side: "Lado", track: "Track", bpm: "BPM", key: "Tono", energy: "Energía", listenT: "Escuchar este track", fireT: "Enciende la pista",
       discogs: "Buscar en Discogs", needData: "Primero agrega discos a tu colección: escanéalos, búscalos o impórtalos de Discogs.", estNote: (n) => `${n} de estos discos aún no tienen tempo, así que el oráculo usó el tempo típico de su estilo (marcado con ~). Usa Escuchar en los que vayas a tocar para hacerlo exacto.`,
       score: "PUNTAJE", flow: "fluidez", fit: "va con el lugar", swap: "Cambiar", pitchTo: "pitch", mixQ: "mezcla", openBooth: "Tocarlo en la Cabina", saveSet: "Guardar en la Bitácora", again: "Leer otra vez",
-      boothEmpty: "Aún no hay nada en la cabina. Pídele un set al oráculo.", nowPlaying: "SONANDO", upNext: "Sigue", prev: "◂ Atrás", nextB: "Siguiente ▸", end: "Fin del set",
+      boothEmpty: "Aún no hay nada en la cabina. Pídele un set al oráculo.", nowPlaying: "SONANDO", upNext: "Sigue", prev: "◂ Atrás", nextB: "Marcar como reproducido ▸", setDone: "Set terminado", freeMix: (g) => `los tempos no empatan (${g}% de diferencia): corte o deja respirar`, end: "Fin del set",
       jEmpty: "Aún no hay sets. Guarda uno desde el oráculo y califícalo después de tocar.", tracksN: (n) => `${n} discos`, open: "Abrir", rate: "¿Cómo te fue?",
       limitRec: (n) => `Plan gratis: hasta ${n} discos. Pro guarda toda tu colección.`, limitSet: (n) => `Plan gratis: ${n} sets guardados. Pro guarda cada noche.`,
       limitSlots: (n) => `Plan gratis: sets de hasta ${n} discos. Pro lee noches completas.`, limitBooth: "La Cabina es parte de Pro.",
@@ -233,10 +233,13 @@
     const v = (location.hash || "#crate").slice(1).split("/")[0];
     const id = ["crate", "oracle", "booth", "journal", "tools"].includes(v) ? v : "crate";
     $$(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + id));
-    $$("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === id));
+    $$("#nav button").forEach((b) => { const on = b.dataset.v === (id === "journal" ? "oracle" : id); b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); }); document.documentElement.dataset.view = id;
+    if (route.was !== id) { route.was = id; scrollTo(0, 0); }
     ({ crate: renderCrate, oracle: renderOracle, booth: renderBooth, journal: renderJournal, tools: renderTools })[id]();
   }
-  $$("#nav button").forEach((b) => b.onclick = () => { location.hash = b.dataset.v; });
+  $$("#nav button[data-v]").forEach((b) => b.onclick = () => { if (location.hash === "#" + b.dataset.v) scrollTo({ top: 0, behavior: "smooth" }); location.hash = b.dataset.v; });
+  $$(".seg [data-to]").forEach((b) => b.onclick = () => { location.hash = b.dataset.to; });
+  $$(".mlist [data-do]").forEach((b) => b.onclick = () => $("#" + b.dataset.do).click());
   addEventListener("hashchange", route);
 
   function modal(html, onOpen) { stopCamSafe(); $("#modal").classList.remove("full"); $("#mbody").innerHTML = html; $("#modal").hidden = false; onOpen && onOpen($("#mbody")); }
@@ -910,7 +913,7 @@
     });
     $("#modal").classList.add("full");
   }
-  $("#scanBtn").onclick = scanModal;
+  $("#scanBtn").onclick = $("#navScan").onclick = scanModal;
   // ------------------------------------------------------------ Discogs: link a collection, import it, fill tracklists in the background
   const DG = "https://api.discogs.com", dgName = (a) => String(a || "").replace(/\s\(\d+\)$/, "").replace(/\*$/, "");
   // Personal access is session-only. No shared credentials in web or native bundles.
@@ -1381,7 +1384,7 @@
       <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" style="stroke:var(--soft)" stroke-width="14"/><circle cx="75" cy="75" r="64" fill="none"  stroke-width="14" stroke-linecap="butt" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - r.score / 100)}" style="stroke:var(--hot);transition:stroke-dashoffset 1s"/></svg><b>${r.score}<small>${t("score")}</small></b></div>
       <div><svg class="curve" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><polyline points="${target}" fill="none" style="stroke:var(--dim)" stroke-width="2" stroke-dasharray="3 5"/><polyline points="${real}" fill="none" style="stroke:var(--hot)" stroke-width="3"/>${r.tracks.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.energy || 5)}" r="5" style="fill:var(--ink)"/>`).join("")}</svg>
         <div class="subs"><span>${t("flow")} <b>${r.flow}</b></span><span>${t("fit")} <b>${r.fit}</b></span><span>${t("venues")[r.venue]}${r.mood ? " · " + t("moods")[r.mood] : ""}</span><span>${n} ${st.lang === "es" ? "discos" : "records"}</span></div></div></div>
-      ${r.tracks.some((x) => x.est) ? `<p class="lede tip">${t("estNote", r.tracks.filter((x) => x.est).length)}</p>` : ""}<div class="set">${r.tracks.map((x, i) => `${i ? `<div class="mix"><span class="q ${q(x.trans)}">${t("mixQ")} ${x.trans}</span><span>${t("pitchTo")} ${x.est || r.tracks[i - 1].est ? "~" : ""}${x.pitch > 0 ? "+" : ""}${x.pitch}%</span></div>` : ""}
+      ${r.tracks.some((x) => x.est) ? `<p class="lede tip">${t("estNote", r.tracks.filter((x) => x.est).length)}</p>` : ""}<div class="set">${r.tracks.map((x, i) => `${i ? `<div class="mix"><span class="q ${q(x.trans)}">${t("mixQ")} ${x.trans}</span><span>${x.gap > 1.5 ? t("freeMix", Math.round(x.gap)) : `${t("pitchTo")} ${x.est || r.tracks[i - 1].est ? "~" : ""}${x.pitch > 0 ? "+" : ""}${x.pitch}%`}</span></div>` : ""}
         <div class="slot" data-slot="${i}"><span class="n">${i + 1}</span>${x.cover ? `<img src="${esc(x.cover)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">` : `<div class="ph"></div>`}
           <div><b>${esc(x.title || x.record)}</b><small>${esc(x.artist)} · ${esc(x.record)} ${x.pos ? "· " + esc(x.pos) : ""}</small></div>
           <div class="r">${x.bpm ? `<span class="tag b">${x.est ? "~" : ""}${Math.round(x.bpm * 10) / 10}</span>` : ""}${x.key ? `<span class="tag k">${x.key}</span>` : ""}${x.energy ? `<span class="tag">${x.est ? "~" : ""}E${x.energy}</span>` : ""}<button class="btn ghost sm" data-swap="${i}">${t("swap")}</button></div>
@@ -1397,7 +1400,7 @@
     $("#toJournal").onclick = () => {
       if (r.logged && st.log.some((x) => x.id === r.logged)) return void toast(t("already2")); // the same set, twice
       if (!full() && st.log.length >= FREE.sets) { upsell(t("limitSet", FREE.sets)); return; }
-      const was = st.log, id = uid(); st.log = [{ id, at: Date.now(), venue: r.venue, mood: r.mood, score: r.score, rating: 0, notes: "", tracks: r.tracks.map((x) => ({ rid: x.rid, ti: x.ti, title: x.title, artist: x.artist, record: x.record, bpm: x.bpm, key: x.key, energy: x.energy, pitch: x.pitch, trans: x.trans, cover: x.cover })) }, ...st.log];
+      const was = st.log, id = uid(); st.log = [{ id, at: Date.now(), venue: r.venue, mood: r.mood, score: r.score, rating: 0, notes: "", tracks: r.tracks.map((x) => ({ rid: x.rid, ti: x.ti, title: x.title, artist: x.artist, record: x.record, bpm: x.bpm, key: x.key, energy: x.energy, pitch: x.pitch, trans: x.trans, gap: x.gap, cover: x.cover })) }, ...st.log];
       r.logged = id; if (save()) toast(t("saved")); else { st.log = was; delete r.logged; }
     };
     $("#toBooth").onclick = () => { st.booth = { tracks: r.tracks, i: 0, start: Date.now() }; save(); location.hash = "booth"; };
@@ -1413,8 +1416,8 @@
     el.innerHTML = `<div class="booth"><div class="platter" id="platter">${x.cover ? `<img src="${esc(x.cover)}" alt="">` : `<div class="lab"></div>`}</div>
       <div class="now"><small>${t("nowPlaying")} · ${b.i + 1}/${b.tracks.length}</small><h2>${esc(x.title || x.record)}</h2><div class="by">${esc(x.artist)} · ${esc(x.record)} ${x.pos ? "· " + esc(x.pos) : ""}</div>
         <div class="big3"><div><b>${x.bpm ? Math.round(x.bpm * (1 + (x.pitch || 0) / 100) * 10) / 10 : "–"}</b>BPM</div><div><b>${x.pitch > 0 ? "+" : ""}${x.pitch || 0}%</b>PITCH</div><div><b>${x.key || "–"}</b>${st.lang === "es" ? "TONO" : "KEY"}</div><div><b>${x.energy || "–"}</b>${st.lang === "es" ? "ENERGÍA" : "ENERGY"}</div></div>
-        ${nx ? `<small>${t("upNext")}</small><div class="next">${nx.cover ? `<img src="${esc(nx.cover)}" alt="">` : `<div class="ph"></div>`}<div><b>${esc(nx.title || nx.record)}</b><br><small>${esc(nx.artist)} · ${t("pitchTo")} ${nx.pitch > 0 ? "+" : ""}${nx.pitch}% · ${nx.key || "–"} · ${t("mixQ")} ${nx.trans}</small></div></div>` : `<small>${t("end")}</small>`}
-        <div class="bctl"><button class="btn ghost" id="bPrev" ${b.i ? "" : "disabled"}>${t("prev")}</button><button class="btn gold big" id="bNext" ${nx ? "" : "disabled"}>${t("nextB")}</button><button class="btn ghost fire ${x.fire ? "on" : ""}" id="bFire">✦ ${t("fireT")}</button><span class="timer" id="bTime"></span></div></div></div>`;
+        ${nx ? `<small>${t("upNext")}</small><div class="next">${nx.cover ? `<img src="${esc(nx.cover)}" alt="">` : `<div class="ph"></div>`}<div><b>${esc(nx.title || nx.record)}</b><br><small>${esc(nx.artist)} · ${nx.gap > 1.5 ? t("freeMix", Math.round(nx.gap)) : `${t("pitchTo")} ${nx.pitch > 0 ? "+" : ""}${nx.pitch}%`} · ${nx.key || "–"} · ${t("mixQ")} ${nx.trans}</small></div></div>` : `<small>${t("end")}</small>`}
+        <div class="bctl"><button class="btn ghost" id="bPrev" ${b.i ? "" : "disabled"}>${t("prev")}</button><button class="btn gold big" id="bNext" ${nx ? "" : "disabled"}>${t(nx ? "nextB" : "setDone")}</button><button class="btn ghost fire ${x.fire ? "on" : ""}" id="bFire">✦ ${t("fireT")}</button><span class="timer" id="bTime"></span></div></div></div>`;
     $("#bPrev").onclick = () => { b.i--; save(); renderBooth(); };
     $("#bNext").onclick = () => { b.i++; save(); renderBooth(); };
     $("#bFire").onclick = () => { x.fire = !x.fire; const rec = st.records.find((r) => r.id === x.rid); if (rec && rec.tracks[x.ti]) rec.tracks[x.ti].fire = x.fire; save(); renderBooth(); };

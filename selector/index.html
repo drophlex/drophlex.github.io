@@ -14,7 +14,7 @@
 <meta property="og:description" content="The vinyl DJ's oracle. 30 days free.">
 <meta property="og:image" content="https://polarissoundlab.com/selector/og.png">
 <link rel="preload" href="../assets/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=3.13.1">
+<link rel="stylesheet" href="app.css?v=3.14.0">
 <script>try{const s=JSON.parse(localStorage.getItem("polaris-selector-v3")||"{}");document.documentElement.dataset.theme=s.theme||"day"}catch{}</script>
 </head>
 <body>
@@ -25,11 +25,11 @@
       <span><b>POLARIS</b><i>SELECTOR <em>セレクター</em></i></span>
     </a>
     <nav id="nav">
-      <button data-v="crate" data-i="nav.crate">Crate</button>
-      <button data-v="oracle" data-i="nav.oracle">Oracle</button>
-      <button data-v="booth" data-i="nav.booth">Booth</button>
-      <button data-v="journal" data-i="nav.journal">Journal</button>
-      <button data-v="tools" data-i="nav.tools">Tools</button>
+      <button data-v="crate"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M8.5 4v16M13 4v16M17 4.6l3.6 15"/></svg><span data-i="nav.crate">Collection</span></button>
+      <button data-v="oracle"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 12h8M4 17h11"/><path d="M19 5v9"/><circle cx="17" cy="15.5" r="2.2"/></svg><span data-i="nav.oracle">Sets</span></button>
+      <button id="navScan"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M11 9v6M13.5 9v6M16 9v6"/></svg></i><span data-i="nav.scan">Scan</span></button>
+      <button data-v="booth"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 6.2a5.8 5.8 0 0 1 5.8 5.8"/></svg><span data-i="nav.booth">Live</span></button>
+      <button data-v="tools"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></svg><span data-i="nav.tools">More</span></button>
     </nav>
     <div class="hright">
       <button class="plan" id="plan"></button>
@@ -75,6 +75,7 @@
 
   <!-- ORACLE -->
   <section class="view" id="v-oracle">
+    <div class="seg" role="tablist"><button class="on" data-i="seg.build">Build a set</button><button data-to="journal" data-i="seg.log">History</button></div>
     <div class="sh"><span class="n">02</span><span class="eyebrow" data-i="oracle.eye">The oracle</span><span class="jp">オラクル</span><i class="bc" aria-hidden="true"></i></div>
     <h1 data-i="oracle.h">Tell it the room. <em>It reads the set.</em></h1>
     <div class="panel">
@@ -100,6 +101,7 @@
 
   <!-- JOURNAL -->
   <section class="view" id="v-journal">
+    <div class="seg" role="tablist"><button data-to="oracle" data-i="seg.build">Build a set</button><button class="on" data-i="seg.log">History</button></div>
     <div class="sh"><span class="n">04</span><span class="eyebrow" data-i="journal.eye">Journal</span><span class="jp">ジャーナル</span><i class="bc" aria-hidden="true"></i></div>
     <h1 data-i="journal.h">Every night teaches <em>the next one.</em></h1>
     <p class="lede" data-i="journal.lede">Rate your sets and mark the records that lit the room. The oracle learns from them.</p>
@@ -110,6 +112,7 @@
   <section class="view" id="v-tools">
     <div class="sh"><span class="n">05</span><span class="eyebrow" data-i="tools.eye">Tools</span><span class="jp">ツール</span><i class="bc" aria-hidden="true"></i></div>
     <h1 data-i="tools.h">The selector's <em>instruments.</em></h1>
+    <div class="mlist"><button data-do="exportBtn" data-i="crate.export">Back up</button><button data-do="importFile" data-i="crate.import">Restore</button><button data-do="discogsBtn" data-i="dg.btn">Import from Discogs</button><button data-do="stickerBtn" data-i="crate.stickers">BPM stickers</button></div>
     <div class="tools">
       <div class="panel tool" id="listenTool">
         <h3 data-i="tools.listen">Listen</h3>
@@ -152,9 +155,9 @@
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="x" id="mclose" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="engine.js?v=3.13.1"></script>
-<script src="vision.js?v=3.13.1"></script>
-<script src="reader.js?v=3.13.1"></script>
-<script src="app.js?v=3.13.1"></script>
+<script src="engine.js?v=3.14.0"></script>
+<script src="vision.js?v=3.14.0"></script>
+<script src="reader.js?v=3.14.0"></script>
+<script src="app.js?v=3.14.0"></script>
 </body>
 </html>
