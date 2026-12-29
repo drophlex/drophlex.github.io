@@ -330,7 +330,7 @@
   const fromDG = (x) => { const parts = String(x.title || "").split(" - ").map(oneName), artist = parts.length > 1 ? dgName(parts.shift()) : "";
     return { src: "dg", id: x.id, title: parts.join(" - "), artist, year: x.year ? String(x.year) : "", label: dgName((x.label || [])[0] || ""), fmt: [...new Set(x.format || [])].slice(0, 3).join(" · "),
       thumb: x.thumb || x.cover_image || "", cover: x.cover_image || x.thumb || "", codes: (x.some ? [] : x.barcode || []).map((b) => V.canon(b)).filter((b) => b.length >= 8 && b.length <= 13), styles: x.style || [], genres: x.genre || [],
-      catno: x.catno && x.catno !== "none" ? x.catno : "", master: x.master_id || 0, country: x.country || "", n: x.n || 1, fit: x.fit, some: !!x.some }; };
+      catno: x.catno && x.catno !== "none" ? x.catno : "", master: x.master_id || 0, country: x.country || "", n: x.n || 0, /* 0: nobody said how many pressings there are */ fit: x.fit, some: !!x.some }; };
   const isVinyl = (c) => /vinyl|\blp\b|12"|10"|7"/i.test(c.fmt);
   const hasToken = () => !!dgAuth() || srv.discogs;
   const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => []) : Promise.resolve([]);
@@ -444,7 +444,7 @@
   /** is it in the crate already? The open archive knows albums by a group number, whichever pressing went in */
   const ownOf = (c) => st.records.find((r) => c.src === "dg" ? r.discogsId === c.id : c.src === "mb" ? r.mbid === c.id || !!(c.rg && r.rg === c.rg) : false);
   /** which pressing? Certain only when it was chosen, came in an exact link, or there is no other. A barcode can be shared. What isn't certain is neither shown as a fact nor written down */
-  const edSure = (c) => !c.some && (c.src !== "dg" || c.n <= 1 || !!c.exact || !!c.picked), edNo = (c) => (edSure(c) || c.numRead ? c.catno : "");
+  const edSure = (c) => !c.some && (c.src !== "dg" || c.n === 1 || !!c.exact || !!c.picked), edNo = (c) => (edSure(c) || c.numRead ? c.catno : "");
   /** add a found record to the crate (or open it if it's already there) */
   async function addCand(c, extra = {}, quiet = false) {
     const have = ownOf(c); if (have) { toast(t("haveIt")); return have; }
@@ -683,7 +683,7 @@
       let asked = 0;
       const answer = (list, sure, ev, f, q) => {
         const tk = ++asked, c = list[0], mine = mineOf(c); if (mine) return found(mine, f && f[0], list.length > 1 ? () => answer(list.slice(1), false, ev, f, q) : () => help(q));
-        freeze(); const n = run, code = ev.codes[0] || "", others = list.slice(1, 5), many = c.src === "dg" && (c.n > 1 || c.some);
+        freeze(); const n = run, code = ev.codes[0] || "", others = list.slice(1, 5), many = c.src === "dg" && (c.n !== 1 || c.some);
         // the numbers read on the record: they say which pressing it is
         const want = [...new Set([...ev.cats, ...(seen.cats || [])].filter((x) => !x.weak).map((x) => x.key))], has = (x) => String(x.catno || "").split(/[,;/]/).map(RD.catKey).some((k) => k && want.includes(k));
         c.numRead = !!c.catno && has(c);
