@@ -588,3 +588,5 @@ nav button svg{width:23px;height:23px;display:none}nav button span{display:block
 }
 @media(max-width:860px) and (max-height:740px){.booth .platter{display:none}.booth{padding-top:16px;align-content:start}}
 @media(max-width:860px){.bctl #bFire,.bctl #bPrev{white-space:normal;font-size:13px;line-height:1.15}}
+.hright .lang{min-width:44px}.tools{min-width:0}.tool{min-width:0;overflow-wrap:anywhere}.orb{max-width:100%}
+@media(max-width:860px){.tools{grid-template-columns:minmax(0,1fr)}#nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

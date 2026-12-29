@@ -80,7 +80,7 @@
       proL2: ["Your whole collection", "Sets of up to 40 records", "Every night in the Journal – the oracle learns", "Listen without limit", "The Booth: play the set live", "Every update"],
       buy: "Get Pro · US$29", haveKey: "I have a key", email: "E-mail you paid with", keyL: "Licence key", activate: "Activate", badKey: "That key doesn't match this e-mail. Copy it again, whole.",
       thanks: "Pro is yours. Thank you for backing Polaris Sound Lab.", trialLeft: (d) => `${d} days left of the full trial.`, trialOver: "Your trial ended – your crate stays yours.", already: "Pro is active on this device.",
-      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", already2: "This set is already in the Journal.", delSure: "Delete?", noMatch: "Nothing in your crate with those words.", fromPhone: (n) => `Your ${n} records are back, from the copy on this phone.`, restoredNoCov: "Collection restored. The cover memory didn't fit: it learns again by itself.", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
+      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", noNet: "No connection: I couldn't look online. Your collection still works.", tryAgain: "Try again", already2: "This set is already in the Journal.", delSure: "Delete?", noMatch: "Nothing in your crate with those words.", fromPhone: (n) => `Your ${n} records are back, from the copy on this phone.`, restoredNoCov: "Collection restored. The cover memory didn't fit: it learns again by itself.", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
       manualRec: "New record", tap: "tap", pcOut: (p, ok) => ok ? `Set the pitch to <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b> – past the fader, try half or double time`,
     },
     es: {
@@ -142,7 +142,7 @@
       proL2: ["Toda tu colección", "Sets de hasta 40 discos", "Cada noche en la Bitácora: el oráculo aprende", "Escuchar sin límite", "La Cabina: toca el set en vivo", "Todas las actualizaciones"],
       buy: "Obtener Pro · US$29", haveKey: "Ya tengo una clave", email: "Correo con el que pagaste", keyL: "Clave de licencia", activate: "Activar", badKey: "Esa clave no corresponde a este correo. Cópiala otra vez completa.",
       thanks: "Pro es tuyo. Gracias por apoyar a Polaris Sound Lab.", trialLeft: (d) => `Te quedan ${d} días de prueba completa.`, trialOver: "Terminó tu prueba: tu colección sigue siendo tuya.", already: "Pro está activo en este equipo.",
-      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", already2: "Este set ya está en la Bitácora.", delSure: "¿Borrar?", noMatch: "Nada en tu cajón con esas palabras.", fromPhone: (n) => `Tus ${n} discos están de vuelta, desde la copia de este teléfono.`, restoredNoCov: "Colección restaurada. No cupo la memoria de portadas: se vuelve a aprender sola.", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
+      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", noNet: "Sin conexión: no pude buscar en línea. Tu colección sigue funcionando.", tryAgain: "Intentar otra vez", already2: "Este set ya está en la Bitácora.", delSure: "¿Borrar?", noMatch: "Nada en tu cajón con esas palabras.", fromPhone: (n) => `Tus ${n} discos están de vuelta, desde la copia de este teléfono.`, restoredNoCov: "Colección restaurada. No cupo la memoria de portadas: se vuelve a aprender sola.", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
       manualRec: "Disco nuevo", tap: "toca", pcOut: (p, ok) => ok ? `Pon el pitch en <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b>: se pasa del fader, prueba medio o doble tempo`,
     },
   };
@@ -333,17 +333,19 @@
       catno: x.catno && x.catno !== "none" ? x.catno : "", master: x.master_id || 0, country: x.country || "", n: x.n || 0, /* 0: nobody said how many pressings there are */ fit: x.fit, some: !!x.some }; };
   const isVinyl = (c) => /vinyl|\blp\b|12"|10"|7"/i.test(c.fmt);
   const hasToken = () => !!dgAuth() || srv.discogs;
-  const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => []) : Promise.resolve([]);
+  const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => { dgSearch.down = Date.now(); return []; }) : Promise.resolve([]);
   const tidy = (list) => { const seen = new Set(); return list.filter((c) => { const k = c.src + c.id; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => isVinyl(b) - isVinyl(a)); };
   /** a barcode online: Discogs (knows most vinyl) and MusicBrainz at the same time, only exact matches */
   const within = (p, ms, dflt) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(dflt), ms))]);
   async function codeOnline(code) {
-    const vs = V.variants(code);
+    const vs = V.variants(code), t0 = Date.now(); let mbDown = false;
     const dgP = dgSearch(`barcode=${encodeURIComponent(vs[0])}`).then((l) => l.length || !vs[1] ? l : dgSearch(`barcode=${encodeURIComponent(vs[1])}`));
-    const mbP = mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(vs.map((v) => "barcode:" + v).join(" OR "))}&fmt=json&limit=10`, 2).then((j) => (j.releases || []).map(fromMB)).catch(() => []);
+    const mbP = mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(vs.map((v) => "barcode:" + v).join(" OR "))}&fmt=json&limit=10`, 2).then((j) => (j.releases || []).map(fromMB)).catch(() => { mbDown = true; return []; });
     // Discogs answers for almost every vinyl: when it does, MusicBrainz gets a moment, never the whole wait
     const dg = await dgP, mbr = await within(mbP, dg.length ? 900 : 5000, []);
-    return tidy([...dg.filter((c) => !c.codes.length || c.codes.includes(code)), ...mbr.filter((c) => c.codes.includes(code))]);
+    const l = tidy([...dg.filter((c) => !c.codes.length || c.codes.includes(code)), ...mbr.filter((c) => c.codes.includes(code))]);
+    if (!l.length && dgSearch.down >= t0 && mbDown) throw new Error("net"); // nobody answered: that's not "it doesn't exist"
+    return l;
   }
   /** words online (typed, or read off a sleeve). MusicBrainz is asked for albums (release groups): one row per album, and how many
       pressings each album has tells the original apart from the tributes, medleys and one-off uploads that share its words */
@@ -467,11 +469,13 @@
     const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits), mine = localFind(q);
     out.innerHTML = `<p class="lookw"><span></span>${t("searching")}</p>`; showLocal(mine, out);
     let list = [], err = "";
-    try { await within(server(), 2500); list = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch (e) { err = e.message; }
+    try { if (!navigator.onLine) throw new Error("net"); const ask = (async () => { await within(server(), 2500); return code ? codeOnline(V.canon(digits)) : textOnline(q, false); })(); ask.catch(() => 0);
+      list = await within(ask, 15000, null); if (!list) { list = []; err = "net"; } } catch (e) { err = e.message || "net"; } // "I couldn't ask" is not "there isn't any"
+    if (!list.length && !err && !navigator.onLine) err = "net";
     if (n !== qRun) return;
     out.style.pointerEvents = ""; const have = (c) => !!ownOf(c);
     out.innerHTML = list.length ? list.map((c, i) => `<div class="res" data-i="${i}"><img src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))"><div><b>${esc(c.title)}</b><small>${esc([c.artist, c.year, c.label, edNo(c)].filter(Boolean).join(" · "))}</small></div><button class="plus${have(c) ? " on" : ""}" aria-label="${t("addIt")}">${have(c) ? "✓" : "+"}</button></div>`).join("") + (list.some((c) => c.src === "dg") ? dgCredit() : "")
-      : mine.length ? "" : `<p class="lede">${t(/^lnk/.test(err) || err === "busy" ? err : "noRes")}</p>`;
+      : mine.length && !err ? "" : `<p class="lede">${t(/^lnk/.test(err) || err === "busy" ? err : err ? "noNet" : "noRes")}</p>${err && !/^lnk/.test(err) ? `<button class="btn sm" id="qAgain">${t("tryAgain")}</button>` : ""}`; if ($("#qAgain")) $("#qAgain").onclick = () => findNow(true);
     showLocal(mine, out);
     $$(".res[data-i]", out).forEach((el) => el.onclick = async () => { const b = $(".plus", el); if (b.classList.contains("on") || b.disabled) return; b.disabled = true; b.textContent = "…";
       const rec = await addCand(list[+el.dataset.i], code ? { barcode: digits } : {}); b.disabled = false; b.textContent = rec ? "✓" : "+"; b.classList.toggle("on", !!rec); });
