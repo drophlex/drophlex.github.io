@@ -63,7 +63,7 @@
       venues: { restaurant: "Restaurant", cafe: "Café", gym: "Gym", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Warm", dark: "Dark", euphoric: "Euphoric", deep: "Deep", groovy: "Groovy", dreamy: "Dreamy" },
       trial: (d) => `Trial · ${d} days`, free: "Free · Go Pro", pro: "Pro ✦",
-      listening: "Listening…", heard: "Heard", conf: "confidence", micNo: "The microphone is off. Allow it in the browser to listen.",
+      listening: "Listening…", heardNo: "I couldn't make out any music. Put the phone closer to the speaker and try again.", offTune: (c) => `the turntable is ${c > 0 ? "+" : ""}${c} cents off`, heard: "Heard", conf: "confidence", micNo: "The microphone is off. Allow it in the browser to listen.",
       listenLimit: (n) => `Free plan: ${n} listens a month. Pro listens without limit.`,
       added: "Added to your crate", busy: "The music archive is busy right now. Try again in a minute, or add it by hand.", saved: "Saved", deleted: "Deleted", noRes: "Nothing found. Try fewer words, or add it by hand.", searching: "Searching the archives…",
       edit: "Edit record", artist: "Artist", title: "Title", label: "Label", year: "Year", genre: "Genre", notes: "Notes", tracks: "Tracks", addTrack: "+ Track",
@@ -125,7 +125,7 @@
       venues: { restaurant: "Restaurante", cafe: "Cafetería", gym: "Gimnasio", club: "Club", bar: "Bar", ambient: "Ambient" },
       moods: { warm: "Cálido", dark: "Oscuro", euphoric: "Eufórico", deep: "Profundo", groovy: "Groovy", dreamy: "Onírico" },
       trial: (d) => `Prueba · ${d} días`, free: "Gratis · Hazte Pro", pro: "Pro ✦",
-      listening: "Escuchando…", heard: "Escuché", conf: "certeza", micNo: "El micrófono está apagado. Permítelo en el navegador para escuchar.",
+      listening: "Escuchando…", heardNo: "No alcancé a oír música. Acerca el teléfono a la bocina e inténtalo otra vez.", offTune: (c) => `el plato está a ${c > 0 ? "+" : ""}${c} cents`, heard: "Escuché", conf: "certeza", micNo: "El micrófono está apagado. Permítelo en el navegador para escuchar.",
       listenLimit: (n) => `Plan gratis: ${n} escuchas al mes. Pro escucha sin límite.`,
       added: "Agregado a tu colección", busy: "El archivo de música está ocupado. Intenta en un minuto o agrégalo a mano.", saved: "Guardado", deleted: "Borrado", noRes: "No encontré nada. Prueba con menos palabras o agrégalo a mano.", searching: "Buscando en los archivos…",
       edit: "Editar disco", artist: "Artista", title: "Título", label: "Sello", year: "Año", genre: "Género", notes: "Notas", tracks: "Tracks", addTrack: "+ Track",
@@ -1058,7 +1058,7 @@
           $("[data-act=listen]", rowEl).onclick = () => listen($("#eListen", m), (res) => {
             Object.assign(tracks[i], { bpm: res.bpm || tracks[i].bpm, key: res.key || tracks[i].key, energy: res.energy || tracks[i].energy });
             $("[data-f=bpm]", rowEl).value = tracks[i].bpm || ""; $("[data-f=key]", rowEl).value = tracks[i].key || ""; $("[data-f=energy]", rowEl).value = tracks[i].energy || 0;
-          });
+          }, $("#eGenre", m).value || r.genre);
         });
       };
       bind();
@@ -1262,7 +1262,7 @@
   // ------------------------------------------------------------ listen
   let micStream = null, micCtx = null, micTick = 0;
   function stopListen() { clearInterval(micTick); if (micStream) micStream.getTracks().forEach((x) => x.stop()); if (micCtx) micCtx.close().catch(() => {}); micStream = micCtx = null; $$(".orb").forEach((o) => o.classList.remove("on")); }
-  async function listen(out, done, secs = 20) {
+  async function listen(out, done, hint = "", secs = 20) {
     const m = new Date().toISOString().slice(0, 7); if (st.listens.m !== m) st.listens = { m, n: 0 };
     if (!full() && st.listens.n >= FREE.listens) { upsell(t("listenLimit", FREE.listens)); return; }
     stopListen();
@@ -1282,10 +1282,17 @@
         const step = sr0 >= 88000 ? 4 : 2, sr = sr0 / step, ds = new Float32Array(Math.floor(pcm.length / step));
         for (let i = 0; i < ds.length; i++) { let s = 0; for (let k = 0; k < step; k++) s += pcm[i * step + k]; ds[i] = s / step; }
         setTimeout(() => {
-          const bpm = S.detectBPM(ds, sr), key = S.detectKey(ds, sr), energy = S.detectEnergy(ds, sr, bpm);
-          st.listens.n++; save();
-          out.innerHTML = `<div class="stat3"><div><b>${bpm || "–"}</b>BPM</div><div><b>${key.key}</b>${key.name}</div><div><b>${energy}</b>${t("energy")}</div></div><small>${t("heard")} · ${t("conf")} ${Math.round(key.confidence * 100)}%</small>`;
-          done && done({ bpm, key: key.key, energy });
+          // the genre says how that music is counted: drum & bass at 174, not at 87
+          const T = S.detectTempo(ds, sr), key = S.detectKey(ds, sr), g = hint && S.estimate(hint).bpm; let bpm = T.bpm;
+          if (g && T.alt && Math.abs(Math.log2(T.alt / g)) + 0.1 < Math.abs(Math.log2(bpm / g))) bpm = T.alt;
+          const energy = bpm || key.key ? S.detectEnergy(ds, sr, bpm) : 0;
+          st.listens.n += energy ? 1 : 0; save();
+          if (!energy) { out.innerHTML = `<p class="lede">${t("heardNo")}</p>`; return; }
+          const pct = Math.round(Math.min(T.bpm ? T.confidence : 1, key.key ? key.confidence : 1) * 100), tell = () => done && done({ bpm, key: key.key, energy });
+          out.innerHTML = `<div class="stat3"><div><b data-b>${bpm || "–"}</b>BPM</div><div><b>${key.key || "–"}</b>${key.name}</div><div><b>${energy}</b>${t("energy")}</div></div>
+            ${bpm ? `<div class="fall half"><button class="btn ghost sm" data-k="0.5">½</button><button class="btn ghost sm" data-k="2">×2</button></div>` : ""}<small>${t("heard")} · ${t("conf")} ${pct}%${Math.abs(key.cents) > 12 && key.key ? " · " + t("offTune", key.cents) : ""}</small>`;
+          $$("[data-k]", out).forEach((b) => b.onclick = () => { const v = Math.round(bpm * b.dataset.k * 10) / 10; if (v < 40 || v > 240) return; bpm = v; $("[data-b]", out).textContent = bpm; buzz("soft"); tell(); });
+          tell();
         }, 30);
       }
     };

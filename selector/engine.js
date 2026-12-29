@@ -216,31 +216,45 @@
   };
 
   // ---------------------------------------------------------------- listening: tempo and key from audio
-  /** tempo from mono PCM: onset envelope + autocorrelation, 70..180 BPM */
-  E.detectBPM = (pcm, sr) => {
-    const hop = 512, frame = 1024, n = Math.floor((pcm.length - frame) / hop);
-    if (n < 50) return 0;
+  /** tempo from mono PCM. Three bands of onsets (kick, body, hats), how much the music repeats at every lag, and a comb:
+      the real beat repeats at 1, 2, 4 and 8 beats and splits in halves and quarters; a dotted figure doesn't. 60..200 BPM.
+      alt is the other way of counting it (half or double), when both are honest answers */
+  E.detectTempo = (pcm, sr) => {
+    const hop = Math.round(sr / 94), n = Math.floor(pcm.length / hop) - 1, none = { bpm: 0, confidence: 0, alt: 0 };
+    if (n < 280) return none;
+    const aL = 1 - Math.exp(-2 * Math.PI * 130 / sr), aH = 1 - Math.exp(-2 * Math.PI * 3500 / sr), band = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+    let l1 = 0, l2 = 0, h1 = 0;
+    for (let i = 0; i < n; i++) { let a = 0, b = 0, c = 0;
+      for (let j = i * hop, z = j + hop; j < z; j++) { const v = pcm[j]; l1 += aL * (v - l1); l2 += aL * (l1 - l2); h1 += aH * (v - h1); const hi = v - h1, mid = h1 - l1; a += l2 * l2; b += mid * mid; c += hi * hi; }
+      band[0][i] = a; band[1][i] = b; band[2][i] = c; }
     const env = new Float32Array(n);
-    let prev = 0;
-    for (let i = 0; i < n; i++) {
-      let e = 0; const o = i * hop;
-      for (let j = 0; j < frame; j++) { const v = pcm[o + j]; e += v * v; }
-      e = Math.log(1e-9 + e); env[i] = Math.max(0, e - prev); prev = e;
-    }
-    let mean = 0; for (const v of env) mean += v; mean /= n; for (let i = 0; i < n; i++) env[i] -= mean;
-    const fps = sr / hop, lo = Math.floor(fps * 60 / 180), hi = Math.ceil(fps * 60 / 70);
-    let best = 0, bestLag = 0; const ac = [];
-    for (let lag = lo; lag <= hi; lag++) {
-      let s = 0; for (let i = lag; i < n; i++) s += env[i] * env[i - lag];
-      s /= (n - lag); ac[lag] = s;
-      const bpm = 60 * fps / lag, w = Math.exp(-0.5 * (Math.log2(bpm / 120) / 0.9) ** 2);   // gentle preference around 120
-      if (s * w > best) { best = s * w; bestLag = lag; }
-    }
-    if (!bestLag) return 0;
-    const y0 = ac[bestLag - 1] || 0, y1 = ac[bestLag], y2 = ac[bestLag + 1] || 0, den = y0 - 2 * y1 + y2;
-    const lag = bestLag + (den ? 0.5 * (y0 - y2) / den : 0);
-    return Math.round(600 * fps / lag) / 10;
+    band.forEach((e) => {
+      let mean = 0; for (const v of e) mean += v; mean /= n; if (mean < 1e-12) return;
+      const f = new Float32Array(n); let p = Math.log(e[0] / mean + 0.03), s2 = 0;
+      for (let i = 1; i < n; i++) { const q = Math.log(e[i] / mean + 0.03); f[i] = Math.max(0, q - p); p = q; }
+      // what stands out from its own second, so a loud passage doesn't rule
+      const w = 47, o = new Float32Array(n); let sum = 0; for (let i = 0; i < n + w; i++) { if (i < n) sum += f[i]; if (i >= 2 * w + 1) sum -= f[i - 2 * w - 1]; const k = i - w; if (k >= 0 && k < n) o[k] = f[k] - sum / (Math.min(n, k + w + 1) - Math.max(0, k - w)); }
+      for (const v of o) s2 += v * v; const g = 1 / Math.sqrt(s2 / n + 1e-9); for (let i = 0; i < n; i++) env[i] += o[i] * g;
+    });
+    const fps = sr / hop, maxLag = Math.min(n - 60, Math.ceil(fps * 8.2)), ac = new Float32Array(maxLag + 2); let z0 = 0; for (const v of env) z0 += v * v; z0 /= n; if (!z0) return none;
+    // a little blur forgives a hand-played hit
+    const sm = new Float32Array(n); for (let i = 0; i < n; i++) sm[i] = 0.25 * (env[i - 1] || 0) + 0.5 * env[i] + 0.25 * (env[i + 1] || 0);
+    for (let lag = 8; lag <= maxLag; lag++) { let s = 0; for (let i = lag; i < n; i++) s += sm[i] * sm[i - lag]; ac[lag] = s / (n - lag) / z0; }
+    const at = (x) => { if (x > maxLag) return null; const i = Math.floor(x), f = x - i; return ac[i] * (1 - f) + ac[i + 1] * f; };
+    const comb = (T) => { let s = 0, w = 0; for (const [m, k] of [[1, 1], [2, 1.3], [3, 0.5], [4, 1.6], [8, 1.2], [0.5, 0.6], [0.25, 0.25], [16, 0.6]]) { const v = at(T * m); if (v == null) continue; s += k * v; w += k; } return s / w; };
+    let best = null; const all = [];
+    for (let bpm = 60; bpm <= 200; bpm *= 1.0015) { const T = 60 * fps / bpm, c = comb(T), s = c * Math.exp(-0.5 * (Math.log2(bpm / 118) / 0.75) ** 2); all.push([bpm, c, s]); if (!best || s > best[2]) best = [bpm, c, s]; }
+    if (!best || best[1] <= 0.02) return none;
+    // the exact figure comes from the longest repeat that is still clear: 8 beats give eight times the precision of one
+    let T = 60 * fps / best[0]; for (const m of [2, 4, 8]) { const c = T * m, r = Math.max(2, T * 0.06); if (c + r > maxLag) break; let k = 0, kv = -9; for (let i = Math.floor(c - r); i <= c + r; i++) if (ac[i] > kv) { kv = ac[i]; k = i; }
+      if (kv < 0.35 * ac[Math.round(T)] || k <= Math.floor(c - r) || k >= Math.floor(c + r)) continue; const y0 = ac[k - 1], y2 = ac[k + 1], d = y0 - 2 * kv + y2; T = (k + (d ? 0.5 * (y0 - y2) / d : 0)) / m; }
+    const bpm = 60 * fps / T, near = (b) => all.reduce((a, x) => (Math.abs(x[0] / b - 1) < 0.02 ? Math.max(a, x[1]) : a), 0);
+    const other = [bpm * 2, bpm / 2].filter((b) => b >= 60 && b <= 200).map((b) => [b, near(b)]).sort((a, b) => b[1] - a[1])[0];
+    const rival = all.reduce((a, x) => ([1, 2, 0.5].some((k) => Math.abs(x[0] / (bpm * k) - 1) < 0.04) ? a : Math.max(a, x[2])), 0);
+    const sure = Math.max(0, Math.min(1, (best[2] - rival) / best[2] * 2.2)); if (sure < 0.25) return none; // no beat to hold on to: better nothing than a made-up number
+    return { bpm: Math.round(bpm * 10) / 10, confidence: sure, alt: other && other[1] > 0.55 * best[1] ? Math.round(other[0] * 10) / 10 : 0 };
   };
+  E.detectBPM = (pcm, sr) => E.detectTempo(pcm, sr).bpm;
   // Krumhansl-Kessler key profiles
   const KMAJ = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
   const KMIN = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
@@ -249,20 +263,15 @@
     const N = 8192, hop = 4096, chroma = new Float64Array(12);
     const re = new Float64Array(N), im = new Float64Array(N), win = new Float64Array(N);
     for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1));
-    const binPc = new Int8Array(N / 2).fill(-1), binW = new Float64Array(N / 2);
-    for (let k = 1; k < N / 2; k++) {
-      const f = k * sr / N; if (f < 55 || f > 2000) continue;
-      const midi = 69 + 12 * Math.log2(f / 440), near = Math.round(midi);
-      if (Math.abs(midi - near) > 0.35) continue;
-      binPc[k] = ((near % 12) + 12) % 12; binW[k] = 1 - Math.abs(midi - near);
-    }
-    let frames = 0;
-    for (let o = 0; o + N <= pcm.length; o += hop) {
-      for (let i = 0; i < N; i++) { re[i] = pcm[o + i] * win[i]; im[i] = 0; }
-      fft(re, im);
-      for (let k = 1; k < N / 2; k++) if (binPc[k] >= 0) chroma[binPc[k]] += binW[k] * Math.sqrt(re[k] * re[k] + im[k] * im[k]);
-      frames++;
-    }
+    // a turntable is rarely at the exact speed: first, how far from A = 440 is everything, then the notes are read from there
+    const mags = new Float64Array(N / 2); let frames = 0;
+    for (let o = 0; o + N <= pcm.length; o += hop) { for (let i = 0; i < N; i++) { re[i] = pcm[o + i] * win[i]; im[i] = 0; } fft(re, im); for (let k = 1; k < N / 2; k++) mags[k] += Math.sqrt(re[k] * re[k] + im[k] * im[k]); frames++; }
+    const midiOf = (k) => 69 + 12 * Math.log2(k * sr / N / 440), peaks = []; let x = 0, y = 0;
+    for (let k = Math.ceil(110 * N / sr); k < Math.min(N / 2 - 2, 2200 * N / sr); k++) { const a = mags[k - 1], b = mags[k], c = mags[k + 1]; if (b <= a || b < c) continue;
+      let loc = 0, m = 0; for (let j = Math.max(1, k - 24); j <= k + 24 && j < N / 2; j++) { loc += mags[j]; m++; } if (b < 2 * loc / m) continue;
+      const la = Math.log(a + 1e-12), lb = Math.log(b + 1e-12), lc = Math.log(c + 1e-12), d = la - 2 * lb + lc, midi = midiOf(k + (d ? 0.5 * (la - lc) / d : 0)), w = Math.sqrt(b); peaks.push([midi, w]); const t = 2 * Math.PI * midi; x += w * Math.cos(t); y += w * Math.sin(t); }
+    const tune = peaks.length > 3 ? Math.atan2(y, x) / (2 * Math.PI) : 0;
+    for (const [midi, w] of peaks) { const v = midi - tune, near = Math.round(v), off = Math.abs(v - near); if (off < 0.3) chroma[((near % 12) + 12) % 12] += w * (1 - off); }
     if (!frames) return { key: "", confidence: 0 };
     const corr = (prof, t) => { let mx = 0, mp = 0; for (let i = 0; i < 12; i++) { mx += chroma[(i + t) % 12]; mp += prof[i]; } mx /= 12; mp /= 12;
       let a = 0, b = 0, c = 0; for (let i = 0; i < 12; i++) { const x = chroma[(i + t) % 12] - mx, y = prof[i] - mp; a += x * y; b += x * x; c += y * y; } return a / Math.sqrt(b * c || 1); };
@@ -270,7 +279,8 @@
     for (let t = 0; t < 12; t++) for (const [prof, minor] of [[KMAJ, false], [KMIN, true]]) {
       const r = corr(prof, t); if (r > best.r) { second = best.r; best = { r, t, minor }; } else if (r > second) second = r;
     }
-    return { key: E.camelotOf(best.t, best.minor), name: PITCH[best.t] + (best.minor ? "m" : ""), confidence: Math.max(0, Math.min(1, (best.r - second) * 6 + best.r * 0.4)) };
+    const sure = Math.max(0, Math.min(1, (best.r - second) * 6 + best.r * 0.4)); if (!(sure >= 0.2)) return { key: "", name: "", cents: 0, confidence: 0 }; // silence, noise, talk: no key
+    return { cents: Math.round(tune * 100), key: E.camelotOf(best.t, best.minor), name: PITCH[best.t] + (best.minor ? "m" : ""), confidence: sure };
   };
   function fft(re, im) {
     const n = re.length;
