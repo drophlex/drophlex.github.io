@@ -609,7 +609,7 @@
     const plan = hasToken() ? RD.plan(ev) : [];
     if (live && budget() < plan.filter((x) => !lookCache.has(x.qs)).length + 8) return { ranked: [], verdict: { sure: false }, skipped: true };
     const jobs = plan.map((x) => dgCached(x.qs).catch((e) => { if (e.message === "busy") throw e; return []; }));
-    if (ev.codes.length) jobs.push(...ev.codes.map((c) => codeOnline(c)));
+    if (ev.codes.length) jobs.push(...ev.codes.map((c) => codeOnline(c).catch(() => [])));
     const said = ev.big.slice(0, 3).map((x) => x.text).join(" "); if (said) jobs.push(within(findOnline(said).catch(() => []), 6000, []));
     let list = tidy((await Promise.all(jobs)).flat());
     if (!hasToken() && !list.length && ev.cats.length) {
