@@ -599,7 +599,7 @@
     dgLog.push(Date.now());
     const r = await discogsFetch(`${DG}/database/search?${qs}&type=release&per_page=12`).catch(() => null);
     if (!r) throw new Error("net"); if (r.status === 429) { for (let i = 0; i < 20; i++) dgLog.push(Date.now()); throw new Error("busy"); }
-    if (!r.ok) return []; const j = await r.json(); return (j.results || []).map(fromDG);
+    if (!r.ok) throw new Error("net"); const j = await r.json(); return (j.results || []).map(fromDG);
   }
   /** every archive search goes through here once: same question, same answer */
   const lookCache = new Map();
