@@ -80,7 +80,7 @@
       proL2: ["Your whole collection", "Sets of up to 40 records", "Every night in the Journal – the oracle learns", "Listen without limit", "The Booth: play the set live", "Every update"],
       buy: "Get Pro · US$29", haveKey: "I have a key", email: "E-mail you paid with", keyL: "Licence key", activate: "Activate", badKey: "That key doesn't match this e-mail. Copy it again, whole.",
       thanks: "Pro is yours. Thank you for backing Polaris Sound Lab.", trialLeft: (d) => `${d} days left of the full trial.`, trialOver: "Your trial ended – your crate stays yours.", already: "Pro is active on this device.",
-      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", fromPhone: (n) => `Your ${n} records are back, from the copy on this phone.`, restoredNoCov: "Collection restored. The cover memory didn't fit: it learns again by itself.", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
+      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", noMatch: "Nothing in your crate with those words.", fromPhone: (n) => `Your ${n} records are back, from the copy on this phone.`, restoredNoCov: "Collection restored. The cover memory didn't fit: it learns again by itself.", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
       manualRec: "New record", tap: "tap", pcOut: (p, ok) => ok ? `Set the pitch to <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b> – past the fader, try half or double time`,
     },
     es: {
@@ -142,7 +142,7 @@
       proL2: ["Toda tu colección", "Sets de hasta 40 discos", "Cada noche en la Bitácora: el oráculo aprende", "Escuchar sin límite", "La Cabina: toca el set en vivo", "Todas las actualizaciones"],
       buy: "Obtener Pro · US$29", haveKey: "Ya tengo una clave", email: "Correo con el que pagaste", keyL: "Clave de licencia", activate: "Activar", badKey: "Esa clave no corresponde a este correo. Cópiala otra vez completa.",
       thanks: "Pro es tuyo. Gracias por apoyar a Polaris Sound Lab.", trialLeft: (d) => `Te quedan ${d} días de prueba completa.`, trialOver: "Terminó tu prueba: tu colección sigue siendo tuya.", already: "Pro está activo en este equipo.",
-      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", fromPhone: (n) => `Tus ${n} discos están de vuelta, desde la copia de este teléfono.`, restoredNoCov: "Colección restaurada. No cupo la memoria de portadas: se vuelve a aprender sola.", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
+      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", noMatch: "Nada en tu cajón con esas palabras.", fromPhone: (n) => `Tus ${n} discos están de vuelta, desde la copia de este teléfono.`, restoredNoCov: "Colección restaurada. No cupo la memoria de portadas: se vuelve a aprender sola.", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
       manualRec: "Disco nuevo", tap: "toca", pcOut: (p, ok) => ok ? `Pon el pitch en <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b>: se pasa del fader, prueba medio o doble tempo`,
     },
   };
@@ -273,18 +273,27 @@
     const bpms = tr.map((x) => x.bpm).filter(Boolean), keys = [...new Set(tr.map((x) => x.key).filter(Boolean))].slice(0, 3);
     return `${bpms.length ? `<span class="tag b">${Math.round(Math.min(...bpms))}${Math.max(...bpms) - Math.min(...bpms) > 1 ? "–" + Math.round(Math.max(...bpms)) : ""}</span>` : ""}${keys.map((k) => `<span class="tag k">${k}</span>`).join("")}${(r.tracks || []).some((x) => x.fire) ? `<span class="tag f">✦</span>` : ""}`;
   };
+  let crateEye = null, typed = 0;
   function renderCrate() {
     paintIdent();
-    const f = ($("#filter").value || "").toLowerCase(), sort = $("#sort").value;
-    let list = st.records.filter((r) => !f || [r.artist, r.title, r.label, r.genre, ...(r.tracks || []).flatMap((x) => [x.title, x.key, x.bpm && Math.round(x.bpm)])].join(" ").toLowerCase().includes(f));
+    // every word has to be there, in any order, with or without accents
+    const f = fold($("#filter").value || "").split(/\s+/).filter(Boolean), sort = $("#sort").value;
+    let list = st.records.filter((r) => { if (!f.length) return true; const h = fold([r.artist, r.title, r.label, r.catno, r.genre, r.year, ...(r.tracks || []).flatMap((x) => [x.title, x.key, x.bpm && Math.round(x.bpm)])].join(" ")); return f.every((w) => h.includes(w)); });
     list = list.sort(sort === "artist" ? (a, b) => (a.artist || "").localeCompare(b.artist || "") : sort === "bpm" ? (a, b) => avgBpm(a) - avgBpm(b) : (a, b) => (b.added || 0) - (a.added || 0));
-    $("#crateGrid").innerHTML = list.map((r, i) => `<div class="card" data-id="${r.id}" style="animation-delay:${Math.min(i, 20) * 25}ms">${coverHtml(r)}<div class="meta"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small><div class="tags">${recTags(r)}</div></div></div>`).join("");
-    $$("#crateGrid .card").forEach((c) => c.onclick = () => editRecord(st.records.find((r) => r.id === c.dataset.id)));
+    // a big collection goes on screen in pages, as you scroll: thousands of sleeves at once freeze a phone
+    const grid = $("#crateGrid"), page = (from, n) => list.slice(from, from + n).map((r, i) => `<div class="card" data-id="${r.id}" style="animation-delay:${Math.min(i, 20) * 25}ms">${coverHtml(r)}<div class="meta"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small><div class="tags">${recTags(r)}</div></div></div>`).join("");
+    let shown = Math.max(60, renderCrate.f === f.join(" ") + sort ? Math.min(renderCrate.shown || 0, 600) : 0); renderCrate.f = f.join(" ") + sort; renderCrate.shown = shown; clearTimeout(typed);
+    grid.innerHTML = page(0, shown) || (f.length && st.records.length ? `<p class="nothing">${t("noMatch")}</p>` : "");
+    grid.onclick = (e) => { const c = e.target.closest(".card"), r = c && st.records.find((x) => x.id === c.dataset.id); if (r) editRecord(r); };
+    crateEye?.disconnect(); if (list.length > shown) {
+      const end = document.createElement("i"); end.className = "more"; grid.after(end); $$("i.more").forEach((x) => x !== end && x.remove());
+      crateEye = new IntersectionObserver((l) => { if (!l.some((x) => x.isIntersecting)) return; grid.insertAdjacentHTML("beforeend", page(shown, 60)); shown += 60; renderCrate.shown = shown; crateEye.unobserve(end); if (shown < list.length) crateEye.observe(end); else end.remove(); }, { rootMargin: "1200px" }); crateEye.observe(end);
+    } else $$("i.more").forEach((x) => x.remove());
     $("#crateEmpty").style.display = st.records.length ? "none" : ""; $("#v-crate").classList.toggle("has", !!st.records.length);
     $("#crateMeter").innerHTML = full() ? `<b>${st.records.length}</b> ${st.lang === "es" ? "discos" : "records"}` : `<b>${st.records.length}</b>${ownCount() < st.records.length ? "" : " / " + FREE.records}`;
   }
   const avgBpm = (r) => { const b = (r.tracks || []).map((x) => x.bpm).filter(Boolean); return b.length ? b.reduce((a, c) => a + c, 0) / b.length : 999; };
-  $("#filter").oninput = renderCrate; $("#sort").onchange = renderCrate;
+  $("#filter").oninput = () => { clearTimeout(typed); typed = setTimeout(renderCrate, st.records.length > 300 ? 160 : 0); }; $("#sort").onchange = renderCrate;
 
   const ownCount = () => st.records.filter((r) => !r.dgColl).length;
   const canAddRecord = () => { if (full() || ownCount() < FREE.records) return true; upsell(t("limitRec", FREE.records)); return false; };
