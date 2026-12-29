@@ -693,10 +693,10 @@
           <div class="sfoot"><button data-a="hand">${t("byHand")}</button><button data-a="dg">${t("dgOpen")}</button></div><p class="hdg" hidden>${t("dgPaste")} <button data-a="paste">${t("paste")}</button></p></div>`, true);
         const inp = $(".hq input", out), res = $(".hres", out), clr = $(".hclr", out), here = () => alive(n) && inp.isConnected;
         const evOf = () => RD.evidence(q ? [{ text: q, h: 0.1, conf: 1 }] : [], []);
-        const paint = (l, note) => { list = l; res.innerHTML = l.length ? `<div class="slist">${l.slice(0, 12).map((c, i) => rowOf(c, i, true)).join("")}</div>${l.some((x) => x.src === "dg") ? dgCredit() : ""}` : note ? `<p class="hnone">${note}</p>` : "";
+        const paint = (l, note) => { list = l; res.style.pointerEvents = ""; res.innerHTML = l.length ? `<div class="slist">${l.slice(0, 12).map((c, i) => rowOf(c, i, true)).join("")}</div>${l.some((x) => x.src === "dg") ? dgCredit() : ""}` : note ? `<p class="hnone">${note}</p>` : "";
           $$(".srow", res).forEach((el, i) => { el.onclick = () => { inp.blur(); const c = list[i]; seen.q = q; if (c.asIs) return byHand(c.title); answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); }; });
           $$(".srow .btn", res).forEach((b, i) => { b.onclick = (e) => { e.stopPropagation(); inp.blur(); const c = list[i], mine = mineOf(c); if (mine) return found(mine); if (c.asIs) return byHand(c.title); if (c.some || c.n > 1) { seen.q = q; return answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); } add(c, "", null, b); }; }); }; // more than one pressing: say which one before it goes in
-        const look = async (now) => { clearTimeout(tm); const my = ++sn; clr.hidden = !q; if (q.trim().length < 2) return paint([], ""); if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
+        const look = async (now) => { clearTimeout(tm); const my = ++sn; clr.hidden = !q; res.style.pointerEvents = now ? "" : "none"; if (q.trim().length < 2) return paint([], ""); if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
           if (!res.querySelector(".srow")) res.innerHTML = wait(t("chipLook")); const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits); let l = [], bad = "";
           try { l = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch (e) { bad = /^lnk|^busy$/.test(e.message) ? e.message : "helpSlow"; } if (my !== sn || !here()) return;
           if (l.length === 1 && l[0].exact) { inp.blur(); seen.q = q; return answer(l, !l[0].some, evOf(), null, l[0].artist + " " + l[0].title); }
@@ -1064,10 +1064,12 @@
       bind();
       $("#eAdd", m).onclick = () => { tracks.push({ pos: "", title: "", bpm: 0, key: "", energy: 0 }); $("#eTracks", m).insertAdjacentHTML("beforeend", row(tracks[tracks.length - 1], tracks.length - 1)); bind(); };
       $("#eSave", m).onclick = () => {
-        if ($("#eCat", m).value.trim() && $("#eCat", m).value.trim() !== (r.catno || "") && r.dgAny) { delete r.dgAny; r.dgAlbum = r.discogsId; delete r.discogsId; } // you wrote your record's number: the pressing we had guessed is no longer its name, only its album
+        if ($("#eCat", m).value.trim() && $("#eCat", m).value.trim() !== (r.catno || "") && r.dgAny) { delete r.dgAny; r.dgGuessRelease = r.discogsId; delete r.discogsId; } // you wrote your record's number: the pressing we had guessed is no longer its name, only its album
         Object.assign(r, { artist: $("#eArtist", m).value.trim(), title: $("#eTitle", m).value.trim(), label: $("#eLabel", m).value.trim(), year: $("#eYear", m).value.trim(),
           genre: $("#eGenre", m).value.trim().toLowerCase(), catno: $("#eCat", m).value.trim(), country: $("#eCountry", m).value.trim(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
-        delete r._new; if (isNew) st.records.push(r); save(); closeModal(); toast(t("saved")); renderCrate();
+        delete r._new; if (isNew) st.records.push(r);
+        if (!save()) { if (isNew) st.records = st.records.filter((x) => x !== r); return; } // the red notice says it wasn't saved, and what you wrote stays on screen
+        closeModal(); toast(t("saved")); renderCrate();
       };
       const stk = $("#eStk", m); if (stk) stk.onclick = () => { $("#eSave", m).click(); stickerModal(r); };
       const del = $("#eDel", m); if (del) del.onclick = () => { if (r.discogsId) { st.dgSkip = [...new Set([...(st.dgSkip || []), r.discogsId])]; } st.records = st.records.filter((x) => x !== r); save(); closeModal(); toast(t("deleted")); renderCrate(); };
