@@ -333,18 +333,20 @@
       catno: x.catno && x.catno !== "none" ? x.catno : "", master: x.master_id || 0, country: x.country || "", n: x.n || 0, /* 0: nobody said how many pressings there are */ fit: x.fit, some: !!x.some }; };
   const isVinyl = (c) => /vinyl|\blp\b|12"|10"|7"/i.test(c.fmt);
   const hasToken = () => !!dgAuth() || srv.discogs;
-  const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => { dgSearch.down = Date.now(); return []; }) : Promise.resolve([]);
+  const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => []) : Promise.resolve([]);
   const tidy = (list) => { const seen = new Set(); return list.filter((c) => { const k = c.src + c.id; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => isVinyl(b) - isVinyl(a)); };
   /** a barcode online: Discogs (knows most vinyl) and MusicBrainz at the same time, only exact matches */
   const within = (p, ms, dflt) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(dflt), ms))]);
   async function codeOnline(code) {
-    const vs = V.variants(code), t0 = Date.now(); let mbDown = false;
-    const dgP = dgSearch(`barcode=${encodeURIComponent(vs[0])}`).then((l) => l.length || !vs[1] ? l : dgSearch(`barcode=${encodeURIComponent(vs[1])}`));
-    const mbP = mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(vs.map((v) => "barcode:" + v).join(" OR "))}&fmt=json&limit=10`, 2).then((j) => (j.releases || []).map(fromMB)).catch(() => { mbDown = true; return []; });
+    // each archive has three ways to end: it answered, it failed, or it took too long. Only an answer can say "it isn't there"
+    const vs = V.variants(code), said = (p, ms) => within(p.then((l) => ({ l, ok: true }), (e) => ({ l: [], ok: false, e })), ms, { l: [], ok: false });
+    const one = (v) => (hasToken() ? dgGet(`${DG}/database/search?barcode=${encodeURIComponent(v)}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)) : Promise.reject(new Error("net")));
+    const dgP = said(one(vs[0]).then((l) => (l.length || !vs[1] ? l : one(vs[1]))), 8000);
+    const mbP = said(mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(vs.map((v) => "barcode:" + v).join(" OR "))}&fmt=json&limit=10`, 2).then((j) => (j.releases || []).map(fromMB)), 5000);
     // Discogs answers for almost every vinyl: when it does, MusicBrainz gets a moment, never the whole wait
-    const dg = await dgP, mbr = await within(mbP, dg.length ? 900 : 5000, []);
-    const l = tidy([...dg.filter((c) => !c.codes.length || c.codes.includes(code)), ...mbr.filter((c) => c.codes.includes(code))]);
-    if (!l.length && dgSearch.down >= t0 && mbDown) throw new Error("net"); // nobody answered: that's not "it doesn't exist"
+    const dg = await dgP, mbr = await within(mbP, dg.l.length ? 900 : 5000, { l: [], ok: false });
+    const l = tidy([...dg.l.filter((c) => !c.codes.length || c.codes.includes(code)), ...mbr.l.filter((c) => c.codes.includes(code))]);
+    if (!l.length && !dg.ok) throw new Error(dg.e && dg.e.message === "busy" ? "busy" : "net"); // the vinyl catalogue didn't answer: nobody can say the record doesn't exist
     return l;
   }
   /** words online (typed, or read off a sleeve). MusicBrainz is asked for albums (release groups): one row per album, and how many
@@ -608,10 +610,13 @@
     await within(server(), 3000);
     const plan = hasToken() ? RD.plan(ev) : [];
     if (live && budget() < plan.filter((x) => !lookCache.has(x.qs)).length + 8) return { ranked: [], verdict: { sure: false }, skipped: true };
-    const jobs = plan.map((x) => dgCached(x.qs).catch((e) => { if (e.message === "busy") throw e; return []; }));
-    if (ev.codes.length) jobs.push(...ev.codes.map((c) => codeOnline(c).catch(() => [])));
-    const said = ev.big.slice(0, 3).map((x) => x.text).join(" "); if (said) jobs.push(within(findOnline(said).catch(() => []), 6000, []));
+    // nobody makes the camera wait for ever: each question has its time, what did arrive is used, and if nobody answered we say that
+    let up = 0; const timed = (p, ms) => within(p.then((l) => { up++; return l; }, (e) => { if (e.message === "busy") throw e; return []; }), ms, []);
+    const jobs = plan.map((x) => timed(dgCached(x.qs), 8000));
+    if (ev.codes.length) jobs.push(...ev.codes.map((c) => timed(codeOnline(c), 14000)));
+    const said = ev.big.slice(0, 3).map((x) => x.text).join(" "); if (said) jobs.push(timed(findOnline(said), 6000));
     let list = tidy((await Promise.all(jobs)).flat());
+    if (!up && !list.length) return { ranked: [], verdict: { sure: false }, down: true };
     if (!hasToken() && !list.length && ev.cats.length) {
       const cat = ev.cats[0].text.replace(/[^A-Za-z0-9 .-]/g, " ").trim();
       const query = encodeURIComponent('catno:"' + cat + '"');
@@ -730,11 +735,11 @@
         const evOf = () => RD.evidence(q ? [{ text: q, h: 0.1, conf: 1 }] : [], []);
         const paint = (l, note) => { list = l; res.style.pointerEvents = ""; res.innerHTML = l.length ? `<div class="slist">${l.slice(0, 12).map((c, i) => rowOf(c, i, true)).join("")}</div>${l.some((x) => x.src === "dg") ? dgCredit() : ""}` : note ? `<p class="hnone">${note}</p>` : "";
           $$(".srow", res).forEach((el, i) => { el.onclick = () => { inp.blur(); const c = list[i]; seen.q = q; if (c.asIs) return byHand(c.title); answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); }; });
-          $$(".srow .btn", res).forEach((b, i) => { b.onclick = (e) => { e.stopPropagation(); inp.blur(); const c = list[i], mine = mineOf(c); if (mine) return found(mine); if (c.asIs) return byHand(c.title); if (c.some || c.n > 1) { seen.q = q; return answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); } add(c, "", null, b); }; }); }; // more than one pressing: say which one before it goes in
+          $$(".srow .btn", res).forEach((b, i) => { b.onclick = (e) => { e.stopPropagation(); inp.blur(); const c = list[i], mine = mineOf(c); if (mine) return found(mine); if (c.asIs) return byHand(c.title); if (c.src === "dg" && (c.some || c.n !== 1)) { seen.q = q; return answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); } add(c, "", null, b); }; }); }; // more than one pressing: say which one before it goes in
         const look = async (now) => { clearTimeout(tm); const my = ++sn; clr.hidden = !q; res.style.pointerEvents = "none"; // rows of the last search can't be touched until the new ones arrive
            if (q.trim().length < 2) return paint([], ""); if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
           if (!res.querySelector(".srow")) res.innerHTML = wait(t("chipLook")); const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits); let l = [], bad = "";
-          try { l = code ? await codeOnline(V.canon(digits)) : await textOnline(q, false); } catch (e) { bad = /^lnk|^busy$/.test(e.message) ? e.message : "helpSlow"; } if (my !== sn || !here()) return;
+          try { const ask = code ? codeOnline(V.canon(digits)) : textOnline(q, false); ask.catch(() => 0); l = await within(ask, 15000, null); if (!l) { l = []; bad = "helpSlow"; } } catch (e) { bad = /^lnk|^busy$/.test(e.message) ? e.message : "helpSlow"; } if (my !== sn || !here()) return;
           if (l.length === 1 && l[0].exact) { inp.blur(); seen.q = q; return answer(l, !l[0].some, evOf(), null, l[0].artist + " " + l[0].title); }
           paint(l, t(bad || "helpNone")); if (l.note) res.insertAdjacentHTML("afterbegin", `<p class="hnone">${t(l.note)}</p>`); };
         const say = (txt) => { q = txt.replace(/\s+/g, " ").trim(); inp.value = q; look(true); };
@@ -781,7 +786,7 @@
         const ev = RD.evidence([], [code]); let res = null, err = null; try { res = await identify(ev, null); } catch (e) { err = e; }
         if (!alive(n)) return true;
         if (res && notMine) res.ranked = res.ranked.filter((c) => !mineOf(c));
-        if (res && res.ranked.length) answer(res.ranked, !res.ranked[0].some && (res.verdict.sure || res.ranked.length === 1), ev, null); else nothing(err && err.message === "busy" ? "busy" : "noCode", "");
+        if (res && res.ranked.length) answer(res.ranked, !res.ranked[0].some && (res.verdict.sure || res.ranked.length === 1), ev, null); else nothing(err && err.message === "busy" ? "busy" : err || !res || res.down ? "offline" : "noCode", "");
         return true;
       };
 
@@ -803,7 +808,7 @@
         } else if (det) { const c = await det.detect(pic).then((l) => l.map(goodCode).find(Boolean), () => null); if (!alive(n)) return; if (c) return void onCode(c); }
         if (ev && !ev.empty) { res = await look(ev); if (!alive(n)) return; if (res.verdict.sure) return answer(res.ranked, true, ev, f); }
         // the phone read something: never keep anyone waiting for the AI. Ask now, and let it whisper if it knows
-        if (PV() && ev && !ev.empty) { const q = ev.big.map((b) => b.text).join(" "), l = res ? res.ranked : []; if (l.length && l[0]._s >= 55) return answer(l, false, ev, f, q); return nothing(busy ? "busy" : navigator.onLine ? "" : "offline", q, { list: l.filter((x) => x._s >= 25), ai: aiP ||= askAI() }); }
+        if (PV() && ev && !ev.empty) { const q = ev.big.map((b) => b.text).join(" "), l = res ? res.ranked : []; if (l.length && l[0]._s >= 55) return answer(l, false, ev, f, q); return nothing(busy ? "busy" : !navigator.onLine || (res && res.down) ? "offline" : "", q, { list: l.filter((x) => x._s >= 25), ai: aiP ||= askAI() }); }
         const j = await (aiP ||= askAI()); if (!alive(n)) return;
         let ev2 = null, name = "";
         if (j && !j.err && (j.title || j.artist || j.catno)) {
@@ -823,7 +828,7 @@
         }
         const q = name || (ev ? ev.big.map((b) => b.text).join(" ") : "");
         if (res && res.ranked.length && res.ranked[0]._s >= 45) return answer(res.ranked, res.verdict.sure, ev, f, q);
-        nothing(busy || (j && j.err === "busy") ? "busy" : navigator.onLine ? "" : "offline", q);
+        nothing(busy || (j && j.err === "busy") ? "busy" : !navigator.onLine || (res && res.down) ? "offline" : "", q);
       };
       const small = (pic) => { const c = document.createElement("canvas"); c.width = c.height = 200; const s = Math.min(pic.width, pic.height); c.getContext("2d").drawImage(pic, (pic.width - s) / 2, (pic.height - s) / 2, s, s, 0, 0, 200, 200); return c.toDataURL("image/jpeg", 0.62); };
 
