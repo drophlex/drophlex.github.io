@@ -40,7 +40,11 @@
       live: "LIVE", learning: (n, k) => `Learning your covers ${n}/${k}`, knows: (n) => `Knows ${n} cover${n === 1 ? "" : "s"}`, torch: "Light", inCrate: "In your crate", byCode: "barcode", byCover: "cover",
       codeHave: "That barcode is already in your crate.", openRec: "Open it", scanNext: "Scan another", notThis: "Not this one", songsN: "tracks", mine: "yours", online: "Online",
       fix: "Words read on the sleeve – fix them if needed", search: "Search", dgTip: "Tip: link Discogs with your personal token (Import from Discogs) and searches use Discogs too – it knows far more vinyl.",
-      helpH: "Help me find it", helpTap: "Touch the words of the artist and the title, or circle them with your finger.", helpType: "Write the artist or the title. A few words are enough.", helpPh: "Artist, title or Discogs link", helpAi: "Looking at the cover…", helpNone: "Nothing yet. Try another word, or fewer.", helpSlow: "The search didn't answer. Check your connection and try again.", yesAdd: "Yes, add it", another: "Another photo",
+      helpH: "Help me find it", helpTap: "Touch the words of the artist and the title, or circle them with your finger.", helpType: "Write the artist or the title. A few words are enough.", helpPh: "Artist, title or Discogs link", helpAi: "Looking at the cover…", helpNone: "Nothing yet. Try another word, or fewer.", helpSlow: "The search didn't answer. Check your connection and try again.", yesAdd: "Add to my crate", another: "Another photo",
+      dgxH: "Find it on Discogs", dgx1: "Open Discogs", dgx2: "Open your pressing, tap Share and copy its link", dgx3: "Paste link", dgxKeep: "Your photo and your search stay here while you're away.", dgxBack: "Back from Discogs? Paste the link here.", backH: "Your record is still here", backL: "Paste the link you copied and it goes straight into your crate.", dropIt: "Forget this search", pasteLnk: "Paste Discogs link", findDg: "Find it on Discogs",
+      addCrate: "Add to my crate", useEd: "Use this pressing", saveLnk: "Save with this link", lnkSaved: "Saved with its link. The rest can be completed any time.", lnkOff: "No connection right now. Save it with its link and the details come in later.", lnkNew: "That pressing isn't in our catalogue yet. Save it with its link and fill in what you know.", otherCopy: "I have another copy", copyAdded: "Another copy added", haveAlb: "You already have this album, with the pressing not confirmed.", fixIt: "It's that one: use this pressing", otherAlb: "This link is another album. Change it anyway?", edSet: "Pressing updated", albLnk: "The link is of the album, not of one pressing. You can choose yours later.",
+      myPhoto: "Your photo", myLabel: "Your photo · label", artAlb: "Album cover, for reference", artEd: "Cover of this pressing", artDg: "Cover from Discogs", noArt: "No cover yet", useMine: "Show my photo", useArt: "Show the album cover", takePic: "Add a photo", newPic: "Change photo", isLabel: "It's the label", isSleeve: "It's the sleeve", picBad: "That photo couldn't be kept.",
+      stWait: "Completing the details…", stLater: "Details pending. It tries again by itself.", retry: "Try now", stGone: "Link saved. Our catalogue doesn't have this pressing yet: complete it by hand.", stAny: "Album identified. Your pressing isn't confirmed.", stLink: "Pressing confirmed with your Discogs link.", stPick: "Pressing chosen by you.", stOnly: "The only pressing in the catalogue.", stCat: "Pressing from the catalogue.", stHand: "Added by hand.", stMb: "Details from MusicBrainz.", pickMine: "Choose my pressing", chgEd: "Change pressing", editB: "Edit", sideH: (x) => `Side ${x}`, noTrk: "No track list yet.", trkAlb: "Track list of the album: your pressing may differ.", missing: (x) => `Not in our catalogue: ${x}.`, seeDg: "See on Discogs", fmtL: "Format", discsL: "Discs", codeL: "Barcode", durL: "times", noKey: "Not measured", measure: "Listen", edList: "Pressings in the catalogue", numMore: (n) => `${n} more record${n === 1 ? "" : "s"} share that number. Add the artist's name to find yours.`, rowOpen: "Open",
       edition: "Pressing", change: "Change", pickEd: "Which one is yours?", edAny: "Pressing not confirmed: choose yours", edFilter: "Filter: year, label, number, country…", dgOpen: "Discogs ↗", dgPaste: "On Discogs, copy the record's link and paste it above.", catnoL: "Catalogue no.", edPend: "Pressing not confirmed: check the number on your record.", countryL: "Country", paste: "Paste", pasteNo: "Nothing copied yet. On Discogs open the record, copy its link and come back.", lnkItem: "That link is a seller's listing. Open the record itself on Discogs and copy that link.", lnkOther: "That Discogs link isn't a record. Open the record and copy its link.", lnkNone: "That one isn't in our vinyl catalogue yet. Write its name and we'll look for it.", lnkNear: "That exact pressing isn't in our vinyl catalogue yet. The closest ones:", asIs: "Add it as written", clear: "Clear",
       shot: "Search online", nativeCode: "Barcode", nativeHint: "Point at the barcode on the back of the sleeve", typeIt: "Type it", byHand: "Add by hand", camNo: "The camera is off. Allow it in Settings, or pick a photo below.",
       stDark: "Too dark: turn on the light", stMove: "Hold still…", stFocus: "Focusing…", camLoad: "Waking the camera…", gotCode: (c) => `Barcode <b>${c}</b> – looking it up…`, noCode: "That barcode isn't in the catalogue.",
@@ -102,7 +106,11 @@
       live: "EN VIVO", learning: (n, k) => `Aprendiendo tus portadas ${n}/${k}`, knows: (n) => `Conoce ${n} portada${n === 1 ? "" : "s"}`, torch: "Luz", inCrate: "En tu colección", byCode: "código", byCover: "portada",
       codeHave: "Ese código ya está en tu colección.", openRec: "Abrirlo", scanNext: "Escanear otro", notThis: "No es este", songsN: "canciones", mine: "tuyo", online: "En línea",
       fix: "Palabras leídas en la portada: corrígelas si hace falta", search: "Buscar", dgTip: "Consejo: vincula Discogs con tu token personal (Importar de Discogs) y las búsquedas usarán también Discogs, que conoce muchos más viniles.",
-      helpH: "Ayúdame a encontrarlo", helpTap: "Toca las palabras del artista y del título, o enciérralas con el dedo.", helpType: "Escribe el artista o el título. Con unas palabras basta.", helpPh: "Artista, título o enlace Discogs", helpAi: "Mirando la portada…", helpNone: "Nada todavía. Prueba con otra palabra, o con menos.", helpSlow: "La búsqueda no contestó. Revisa tu conexión e intenta otra vez.", yesAdd: "Sí, agregarlo", another: "Otra foto",
+      helpH: "Ayúdame a encontrarlo", helpTap: "Toca las palabras del artista y del título, o enciérralas con el dedo.", helpType: "Escribe el artista o el título. Con unas palabras basta.", helpPh: "Artista, título o enlace Discogs", helpAi: "Mirando la portada…", helpNone: "Nada todavía. Prueba con otra palabra, o con menos.", helpSlow: "La búsqueda no contestó. Revisa tu conexión e intenta otra vez.", yesAdd: "Agregar a mi colección", another: "Otra foto",
+      dgxH: "Buscarlo en Discogs", dgx1: "Abrir Discogs", dgx2: "Abre tu edición, toca Compartir y copia su enlace", dgx3: "Pegar enlace", dgxKeep: "Tu foto y tu búsqueda se quedan aquí mientras vas.", dgxBack: "¿Ya volviste de Discogs? Pega aquí el enlace.", backH: "Tu disco sigue aquí", backL: "Pega el enlace que copiaste y entra directo a tu colección.", dropIt: "Olvidar esta búsqueda", pasteLnk: "Pegar enlace de Discogs", findDg: "Buscar en Discogs",
+      addCrate: "Agregar a mi colección", useEd: "Usar esta edición", saveLnk: "Guardar con este enlace", lnkSaved: "Guardado con su enlace. Lo demás se completa cuando quieras.", lnkOff: "Ahora no hay conexión. Guárdalo con su enlace y los datos llegan después.", lnkNew: "Esa edición todavía no está en nuestro catálogo. Guárdala con su enlace y completa lo que sepas.", otherCopy: "Tengo otra copia", copyAdded: "Otra copia agregada", haveAlb: "Ya tienes este álbum, con la edición sin confirmar.", fixIt: "Es ese: usar esta edición", otherAlb: "Este enlace es de otro álbum. ¿Cambiarlo de todos modos?", edSet: "Edición actualizada", albLnk: "El enlace es del álbum, no de una edición. Puedes elegir la tuya después.",
+      myPhoto: "Tu foto", myLabel: "Tu foto · etiqueta", artAlb: "Portada del álbum, de referencia", artEd: "Portada de esta edición", artDg: "Portada de Discogs", noArt: "Todavía sin portada", useMine: "Ver mi foto", useArt: "Ver la portada del álbum", takePic: "Agregar foto", newPic: "Cambiar foto", isLabel: "Es la etiqueta", isSleeve: "Es la portada", picBad: "No se pudo guardar esa foto.",
+      stWait: "Completando los datos…", stLater: "Datos pendientes. Se vuelve a intentar solo.", retry: "Intentar ahora", stGone: "Enlace guardado. Nuestro catálogo todavía no tiene esta edición: complétala a mano.", stAny: "Álbum identificado. Falta confirmar tu edición.", stLink: "Edición confirmada con tu enlace de Discogs.", stPick: "Edición elegida por ti.", stOnly: "La única edición en el catálogo.", stCat: "Edición del catálogo.", stHand: "Agregado a mano.", stMb: "Datos de MusicBrainz.", pickMine: "Elegir mi edición", chgEd: "Cambiar edición", editB: "Editar", sideH: (x) => `Lado ${x}`, noTrk: "Todavía sin lista de canciones.", trkAlb: "Lista de canciones del álbum: tu edición puede variar.", missing: (x) => `Sin dato en nuestro catálogo: ${x}.`, seeDg: "Ver en Discogs", fmtL: "Formato", discsL: "Discos", codeL: "Código de barras", durL: "duración", noKey: "Sin medir", measure: "Escuchar", edList: "Ediciones en el catálogo", numMore: (n) => `Hay ${n} disco${n === 1 ? "" : "s"} más con ese número. Agrega el nombre del artista para dar con el tuyo.`, rowOpen: "Abrir",
       edition: "Edición", change: "Cambiar", pickEd: "¿Cuál es la tuya?", edAny: "Edición sin confirmar: elige la tuya", edFilter: "Filtra: año, sello, número, país…", dgOpen: "Discogs ↗", dgPaste: "En Discogs copia el enlace del disco y pégalo aquí arriba.", catnoL: "Núm. de catálogo", edPend: "Edición sin confirmar: revisa el número en tu disco.", countryL: "País", paste: "Pegar", pasteNo: "Aún no hay nada copiado. En Discogs abre el disco, copia su enlace y regresa.", lnkItem: "Ese enlace es el anuncio de un vendedor. Abre el disco en Discogs y copia ese enlace.", lnkOther: "Ese enlace de Discogs no es de un disco. Abre el disco y copia su enlace.", lnkNone: "Ese todavía no está en nuestro catálogo de vinil. Escribe su nombre y lo buscamos.", lnkNear: "Esa edición exacta todavía no está en nuestro catálogo de vinil. Lo más parecido:", asIs: "Agregarlo como lo escribí", clear: "Borrar",
       shot: "Buscar en línea", nativeCode: "Código de barras", nativeHint: "Apunta al código de barras de la contraportada", typeIt: "Escribirlo", byHand: "Agregar a mano", camNo: "La cámara está apagada. Permítela en Ajustes o elige una foto aquí abajo.",
       stDark: "Está oscuro: prende la luz", stMove: "No lo muevas…", stFocus: "Enfocando…", camLoad: "Encendiendo la cámara…", gotCode: (c) => `Código <b>${c}</b>: buscando…`, noCode: "Ese código no está en el catálogo.",
@@ -279,7 +287,30 @@
   // section heads carry their catalogue code, like the sleeve
   $$(".sh").forEach((h) => { const n = $(".n", h); if (n && !$(".code", h)) $(".jp", h)?.insertAdjacentHTML("afterend", `<span class="code">PSL·SEL—${n.textContent.trim()}</span>`); });
   // ------------------------------------------------------------ crate
-  const coverHtml = (r, cls = "cover") => `<div class="${cls}">${r.cover ? `<img src="${esc(r.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${r.cover ? "" : `<div class="lbl">${esc(r.title || "")}</div>`}</div>`;
+  /** your own photos live apart from the crate, in the phone's database: they never take the room your records need, and no cover from outside ever replaces them */
+  const pics = { mem: new Map(), db: null,
+    open() { return (this.db ||= new Promise((ok, no) => { const q = indexedDB.open("polaris-selector", 1); q.onupgradeneeded = () => q.result.createObjectStore("pics", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => no(q.error || new Error("db")); })); },
+    async run(mode, fn) { const d = await this.open(); return new Promise((ok, no) => { const x = d.transaction("pics", mode), q = fn(x.objectStore("pics")); x.oncomplete = () => ok(q && q.result); x.onerror = x.onabort = () => no(x.error || new Error("db")); }); },
+    put(id, data) { this.mem.set(id, data); return this.run("readwrite", (o) => o.put({ id, data, at: Date.now() })).then(() => true, () => false); },
+    async load() { try { const l = await this.run("readonly", (o) => o.getAll()); for (const x of l) if (!this.mem.has(x.id)) this.mem.set(x.id, x.data); return l; } catch { return []; } } };
+  const isWeb = (u) => /^https?:/.test(u || ""), photoOf = (r) => r._pic || pics.mem.get(r.id) || (/^data:/.test(r.cover || "") ? r.cover : "");
+  /** a cover that didn't load is asked again later, each time a little later; meanwhile your photo or the drawn sleeve is there */
+  const badImg = new Map(), resting1 = (u) => { const b = badImg.get(u); return !!b && b.until > Date.now(); };
+  const coverSrc = (r) => { const own = photoOf(r); return own && (r.mine || !isWeb(r.cover) || resting1(r.cover)) ? own : isWeb(r.cover) && !resting1(r.cover) ? r.cover : ""; };
+  const sleeve = (r) => `<div class="lbl"><b>${esc(r.title || "")}</b><span>${esc(r.artist || "")}</span></div>`;
+  const coverHtml = (r, cls = "cover") => { const u = coverSrc(r); return `<div class="${cls}" data-cv="${esc(r.id || "")}">${sleeve(r)}${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</div>`; };
+  const recolour = (test) => $$("[data-cv]").forEach((el) => { const r = st.records.find((x) => x.id === el.dataset.cv); if (!r || !test(r)) return; const u = coverSrc(r), im = $("img", el); if (im && im.getAttribute("src") === u) return; if (im) im.remove(); if (u) el.insertAdjacentHTML("beforeend", `<img src="${esc(u)}" alt="">`); });
+  document.addEventListener("error", (e) => { const im = e.target; if (!im || im.tagName !== "IMG") return; const box1 = im.closest("[data-cv]"), u = im.getAttribute("src"); if (!box1) return; if (!isWeb(u)) return im.remove();
+    if (!resting1(u)) { const n = (badImg.get(u)?.n || 0) + 1, ms = [8e3, 6e4, 6e5, 36e5][Math.min(n, 4) - 1]; badImg.set(u, { n, until: Date.now() + ms }); if (n < 5) setTimeout(() => recolour((r) => r.cover === u), ms + 50); } // another try, by itself
+    const r = st.records.find((x) => x.id === box1.dataset.cv); im.remove(); if (r) recolour((x) => x === r); }, true);
+  addEventListener("online", () => { badImg.clear(); recolour(() => true); });
+  /** your photo goes with the record. If the database can't keep it, it goes inside the record itself */
+  const shrink = (pic, n = 300) => { const c = document.createElement("canvas"); c.width = c.height = n; const m = Math.min(pic.width, pic.height), g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(pic, (pic.width - m) / 2, (pic.height - m) / 2, m, m, 0, 0, n, n); return c.toDataURL("image/jpeg", 0.7); };
+  async function keepPhoto(rec, data) { if (!data) return true; if (await pics.put(rec.id, data)) return true; if (!rec.cover) { rec.cover = data; return save(); } return false; }
+  pics.load().then((l) => { if (l.length) recolour((r) => pics.mem.has(r.id));
+    // photos of records deleted more than a month ago make room, only once both copies of the crate have met
+    setTimeout(() => { if (!box.met) return; const ids = new Set(st.records.map((r) => r.id)); for (const x of l) if (!ids.has(x.id) && Date.now() - x.at > 30 * 864e5) { pics.mem.delete(x.id); pics.run("readwrite", (o) => o.delete(x.id)).catch(() => 0); } }, 60000); });
+  const cvOf = (x) => { const r = st.records.find((z) => z.id === x.rid); return r ? coverSrc(r) : x.cover || ""; };
   const recTags = (r) => {
     const tr = (r.tracks || []).filter((x) => x.bpm || x.key);
     const bpms = tr.map((x) => x.bpm).filter(Boolean), keys = [...new Set(tr.map((x) => x.key).filter(Boolean))].slice(0, 3);
@@ -293,10 +324,10 @@
     let list = st.records.filter((r) => { if (!f.length) return true; const h = fold([r.artist, r.title, r.label, r.catno, r.genre, r.year, ...(r.tracks || []).flatMap((x) => [x.title, x.key, x.bpm && Math.round(x.bpm)])].join(" ")); return f.every((w) => h.includes(w)); });
     list = list.sort(sort === "artist" ? (a, b) => (a.artist || "").localeCompare(b.artist || "") : sort === "bpm" ? (a, b) => avgBpm(a) - avgBpm(b) : (a, b) => (b.added || 0) - (a.added || 0));
     // a big collection goes on screen in pages, as you scroll: thousands of sleeves at once freeze a phone
-    const grid = $("#crateGrid"), page = (from, n) => list.slice(from, from + n).map((r, i) => `<div class="card" data-id="${r.id}" style="animation-delay:${Math.min(i, 20) * 25}ms">${coverHtml(r)}<div class="meta"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small><div class="tags">${recTags(r)}</div></div></div>`).join("");
+    const grid = $("#crateGrid"), page = (from, n) => list.slice(from, from + n).map((r, i) => `<div class="card" data-id="${r.id}" style="animation-delay:${Math.min(i, 20) * 25}ms"><button class="cardb">${coverHtml(r)}<span class="meta"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small></span></button><div class="tags">${recTags(r)}</div></div>`).join("");
     let shown = Math.max(60, renderCrate.f === f.join(" ") + sort ? Math.min(renderCrate.shown || 0, 600) : 0); renderCrate.f = f.join(" ") + sort; renderCrate.shown = shown; clearTimeout(typed);
     grid.innerHTML = page(0, shown) || (f.length && st.records.length ? `<p class="nothing">${t("noMatch")}</p>` : "");
-    grid.onclick = (e) => { const c = e.target.closest(".card"), r = c && st.records.find((x) => x.id === c.dataset.id); if (r) editRecord(r); };
+    grid.onclick = (e) => { const c = e.target.closest(".card"), r = c && st.records.find((x) => x.id === c.dataset.id); if (r) openRecord(r); };
     crateEye?.disconnect(); if (list.length > shown) {
       const end = document.createElement("i"); end.className = "more"; grid.after(end); $$("i.more").forEach((x) => x !== end && x.remove());
       crateEye = new IntersectionObserver((l) => { if (!l.some((x) => x.isIntersecting)) return; grid.insertAdjacentHTML("beforeend", page(shown, 60)); shown += 60; renderCrate.shown = shown; crateEye.unobserve(end); if (shown < list.length) crateEye.observe(end); else end.remove(); }, { rootMargin: "1200px" }); crateEye.observe(end);
@@ -374,27 +405,43 @@
   }
   const sameRec = (a, b) => { const x = RD.squash(a.title), y = RD.squash(b.title), m = RD.squash(a.artist), n = RD.squash(b.artist); return (x === y || x.length > 5 && y.length > 5 && (x.startsWith(y) || y.startsWith(x))) && (m.includes(n) || n.includes(m)); };
   const lendCovers = (list, from) => { for (const c of list) if (!c.thumb) { const o = from.find((z) => z.thumb && sameRec(c, z)); if (o) c.thumb = c.cover = o.thumb; } return list; };
-  /** records without a cover (or with your own photo) look for the official one, slowly, in the open cover archive */
-  let coverBusy = false;
+  /** records without a cover look for one in the open cover archive, slowly. What isn't there today is asked again another day: never "no cover, for ever" */
+  let coverBusy = false; const DAY = 864e5;
+  const mbUrl = (kind, id, inc) => mb(`https://musicbrainz.org/ws/2/url?resource=${encodeURIComponent(`https://www.discogs.com/${kind}/${id}`)}&inc=${inc}&fmt=json`, 2).catch((e) => { if (/404/.test(e.message)) return {}; throw e; });
   async function findCovers() {
     if (coverBusy || !navigator.onLine) return; coverBusy = true;
     try {
       for (;;) {
-        const r = st.records.find((x) => !x.demo && !x.noCover && (!x.cover || x.cover.startsWith("data:")) && x.title && x.artist); if (!r) break;
-        const q = (z) => z.replace(/["\\]/g, " "), j = await mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(`artist:"${q(r.artist)}" AND releasegroup:"${q(r.title)}"`)}&fmt=json&limit=6`, 2).catch(() => null);
-        if (!j) return void setTimeout(findCovers, 90000);
-        let ok = ""; for (const g of (j["release-groups"] || []).map(fromRG).filter((g) => sameRec(r, g)).slice(0, 2)) { if (await imgLoad(g.thumb).then(() => true, () => false)) { ok = g.thumb; break; } }
-        if (ok) r.cover = ok; else r.noCover = 1; save(); if (ok) renderCrate(); await new Promise((n) => setTimeout(n, 1300));
+        const now = Date.now(), r = st.records.find((x) => !x.demo && !isWeb(x.cover) && (x.cvAt || 0) < now && x.title && x.artist); if (!r) break;
+        // a photo that lived in the cover's place moves to its own, and only then may a cover come in
+        if (/^data:/.test(r.cover || "") && !pics.mem.has(r.id) && !(await pics.put(r.id, r.cover))) { pics.mem.delete(r.id); r.cvAt = now + 30 * DAY; save(); continue; }
+        const q = (z) => z.replace(/["\\]/g, " "), id0 = r.discogsId; let ok = "", kind = "album", rel = "";
+        const nap = () => new Promise((n) => setTimeout(n, 1300)), tryIt = async (u, k) => { if (!ok && await imgLoad(u).then(() => true, () => false)) { ok = u; kind = k; } };
+        try {
+          if (r.discogsId && !r.dgAny) { rel = (((await mbUrl("release", r.discogsId, "release-rels")).relations || []).map((x) => (x.release || {}).id).filter(Boolean))[0] || ""; await nap(); if (rel) await tryIt(`https://coverartarchive.org/release/${rel}/front-500`, "press"); }
+          if (!ok && r.master) { const g = (((await mbUrl("master", r.master, "release-group-rels")).relations || []).map((x) => (x.release_group || x["release-group"] || {}).id).filter(Boolean))[0]; await nap(); if (g) await tryIt(`https://coverartarchive.org/release-group/${g}/front-500`, "album"); }
+          if (!ok) { const j = await mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(`artist:"${q(r.artist)}" AND releasegroup:"${q(r.title)}"`)}&fmt=json&limit=6`, 2); for (const g of (j["release-groups"] || []).map(fromRG).filter((g) => sameRec(r, g)).slice(0, 2)) await tryIt(g.thumb, "album"); await nap(); }
+          if (rel) { await detailMB(r, rel); await nap(); }
+        } catch { return void setTimeout(findCovers, 90000); }
+        if (!st.records.includes(r) || r.discogsId !== id0) continue; // deleted, or another pressing was chosen meanwhile
+        delete r.noCover; if (ok) { r.cover = ok; r.cvk = kind; delete r.cvAt; delete r.cvN; } else { r.cvN = (r.cvN || 0) + 1; r.cvAt = Date.now() + [1, 3, 10, 30][Math.min(r.cvN, 4) - 1] * DAY; }
+        save(); recolour((x) => x === r); freshen(r);
       }
     } finally { coverBusy = false; learnCovers(); }
+  }
+  /** what the open encyclopaedia says of that exact pressing (someone linked both pages): format, discs and times. Only what is empty is filled */
+  async function detailMB(r, rel) {
+    if (r.mbRel === rel) return; const id0 = r.discogsId, j = await mb(`https://musicbrainz.org/ws/2/release/${rel}?inc=recordings+labels&fmt=json`, 2); if (r.discogsId !== id0) return; r.mbRel = rel;
+    const md = j.media || [], f = [...new Set(md.map((x) => x.format).filter(Boolean))]; if (!f.length || !f.every((x) => /vinyl/i.test(x))) return; r.fmt ||= f.join(" + "); r.discs ||= md.length; if (!r.barcode && j.barcode) r.barcode = j.barcode;
+    const l = md.flatMap((x) => x.tracks || []); for (const x of r.tracks || []) if (!x.len) { const m = l.filter((y) => fold(y.title) === fold(x.title)); if (m.length === 1 && m[0].length) x.len = Math.round(m[0].length / 1000); }
   }
   /** the forgiving search of the Polaris catalogue: any words, any order, misspelt or misread */
   const findCache = new Map();
   function findOnline(q) {
     const k = fold(q).replace(/\s+/g, " ").trim(); if (!k) return Promise.resolve([]);
     if (!findCache.has(k)) { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
-      findCache.set(k, fetch(`${API}/f?q=${encodeURIComponent(q.slice(0, 90))}`, { signal: ctl.signal }).then((r) => { if (!r.ok) throw new Error(r.status === 429 ? "busy" : "net"); return r.json(); }).then((j) => (j.results || []).map(fromDG)).finally(() => clearTimeout(tm)).catch((e) => { findCache.delete(k); throw e; })); if (findCache.size > 200) findCache.delete(findCache.keys().next().value); }
-    return findCache.get(k).then((l) => l.map((c) => ({ ...c })));
+      findCache.set(k, fetch(`${API}/f?q=${encodeURIComponent(q.slice(0, 90))}`, { signal: ctl.signal }).then((r) => { if (!r.ok) throw new Error(r.status === 429 ? "busy" : "net"); return r.json(); }).then((j) => Object.assign((j.results || []).map(fromDG), { more: j.more || 0 })).finally(() => clearTimeout(tm)).catch((e) => { findCache.delete(k); throw e; })); if (findCache.size > 200) findCache.delete(findCache.keys().next().value); }
+    return findCache.get(k).then((l) => Object.assign(l.map((c) => ({ ...c })), { more: l.more }));
   }
   const pressings = (id) => fetch(`${API}/e/${id}`).then((r) => (r.ok ? r.json() : { results: [] })).then((j) => (j.results || []).map(fromDG));
   /** a Discogs link (or r123, m123, [r=123]) pasted in any search box, however it was copied: what it points to, its number and the words it carries */
@@ -410,6 +457,13 @@
     if (par) return { kind: par[1].toLowerCase(), id: +par[2], words: "" };
     return { kind: /^(sell|buy|shop)$/i.test(path[0] || "") ? "item" : "other", id: 0, words: "" };
   }
+  const dgUrl = (l) => `https://www.discogs.com/${l.kind}/${l.id}`, asLink = (l, later) => ({ src: "ph", id: uid(), title: l.words || `Discogs ${l.kind[0]}${l.id}`, artist: "", year: "", label: "", catno: "", fmt: "", thumb: "", codes: [], asIs: true, link: l, later: !!later });
+  /** a record we only know by its link: nothing is made up, the link stays with it and the rest is filled in later, by the catalogue or by hand */
+  function addByLink(c, extra = {}) {
+    const l = c.link, have = l.kind === "release" && st.records.find((r) => r.discogsId === l.id); if (have) { toast(t("haveIt")); return have; } if (!canAddRecord()) return null;
+    const rec = { id: uid(), artist: "", title: c.title, ttlTmp: 1, label: "", year: "", genre: "", cover: "", tracks: [], dgUrl: dgUrl(l), how: "link", added: Date.now(), ...(l.kind === "release" ? { discogsId: l.id, ...(c.later ? { dgPending: true } : { dgGone: 1 }) } : { master: l.id }), ...extra };
+    if (!keep(rec)) return null; renderCrate(); if (c.later) dgFill(); return rec;
+  }
   /** that exact pressing, or that album. When our catalogue doesn't have it, the words of the link still look for it, and the answer says so */
   async function linkOnline(l) {
     if (!l.id) throw new Error(l.kind === "item" ? "lnkItem" : "lnkOther");
@@ -417,16 +471,17 @@
     const near = l.words ? findOnline(l.words).catch(() => []) : Promise.resolve([]);
     if (l.kind === "release") {
       const j = await get(`/r/${l.id}`), lab = (j && j.labels && j.labels[0]) || {};
-      if (j) return [{ ...fromDG({ id: j.id, title: `${(j.artists[0] || {}).name || ""} - ${j.title}`, year: j.year, country: j.country, label: [lab.name || ""], catno: lab.catno, format: ["Vinyl"], style: j.styles }), exact: true }];
+      if (j) return [{ link: l, ...fromDG({ id: j.id, master_id: j.master_id, n: j.n, title: `${(j.artists[0] || {}).name || ""} - ${j.title}`, year: j.year, country: j.country, label: [lab.name || ""], catno: lab.catno, format: ["Vinyl"], style: j.styles }), exact: true }];
     } else {
       const m = await get(`/m/${l.id}`).catch(() => null), hit = m && (m.results || []).map(fromDG)[0] || (await near).find((c) => c.master === l.id);
-      if (hit) return [{ ...hit, some: true, catno: "", label: "", country: "", exact: true }]; // an album link doesn't say which pressing, even if we only know one
+      if (hit) return [{ ...hit, link: l, some: true, catno: "", label: "", country: "", exact: true }]; // an album link doesn't say which pressing, even if we only know one
     }
-    const list = (await near).filter((c) => (c.fit || 0) >= 60).slice(0, 5); if (!l.words) throw new Error("lnkNone");
-    return Object.assign([...list, { src: "ph", id: uid(), title: l.words, artist: "", year: "", label: "", catno: "", fmt: "", thumb: "", codes: [], asIs: true }], { note: "lnkNear" });
+    const list = (await near).filter((c) => (c.fit || 0) >= 60).slice(0, 5);
+    return Object.assign([...list, asLink(l)], { note: list.length ? "lnkNear" : "lnkNew" });
   }
+  const linkCover = (c) => mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(`artist:(${c.artist.replace(/[^\p{L}\p{N}]+/gu, " ")}) AND releasegroup:(${c.title.replace(/[^\p{L}\p{N}]+/gu, " ")})`)}&fmt=json&limit=6`, 1).then((j) => lendCovers([c], (j["release-groups"] || []).map(fromRG)));
   async function textOnline(q, fromCover) {
-    const link = dgLink(q); if (link) { const l = await linkOnline(link); if (l[0].exact && !l[0].thumb) await within(mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(`artist:(${l[0].artist.replace(/[^\p{L}\p{N}]+/gu, " ")}) AND releasegroup:(${l[0].title.replace(/[^\p{L}\p{N}]+/gu, " ")})`)}&fmt=json&limit=6`, 1).then((j) => lendCovers(l, (j["release-groups"] || []).map(fromRG))).catch(() => 0), 1300, 0); return l; }
+    const link = dgLink(q); if (link) { const l = await linkOnline(link); if (l[0].exact && !l[0].thumb) await within(linkCover(l[0]).catch(() => 0), 1300, 0); return l; }
     const clean = q.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").replace(/\s+/g, " ").trim();
     const query = fromCover ? `releasegroup:(${clean}) OR artist:(${clean})` : `(artist:(${clean}) AND releasegroup:(${clean})) OR (${clean})`;
     const mbP = mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=50`, 2).then((j) => (j["release-groups"] || []).map(fromRG)).catch(() => []);
@@ -435,27 +490,29 @@
     const more = await within(mbP, 1300, []); lendCovers(dg, more);
     // an album our catalogue files under another title ("Die Mensch-Maschine"): when MusicBrainz knows it by exactly these words, it goes in too
     const w = RD.words(clean).filter((x) => x.length > 1 && !RD.STOP.has(x)), all = (c) => { const h = new Set(RD.words(c.artist + " " + c.title)); return w.length > 1 && w.every((x) => h.has(x)); };
-    const extra = rankCands(more.filter((c) => all(c) && (c.pressings || 0) >= 5 && !dg.some((d) => sameRec(d, c))), clean).slice(0, 3); if (!extra.length) return dg;
+    if (dg.more && dg.length < 14) return dg; const extra = rankCands(more.filter((c) => all(c) && (c.pressings || 0) >= 5 && !dg.some((d) => sameRec(d, c))), clean).slice(0, 3); if (!extra.length) return dg;
     const at = dg.findIndex((d) => (d.fit || 0) < 100 || d.n < 10); dg.splice(at < 0 ? dg.length : at, 0, ...extra); return dg.slice(0, 14);
   }
   function showLocal(list, out) {
     if (!list.length) return;
     out.insertAdjacentHTML("afterbegin", `<p class="mono found-h">${t("inCrate")}</p>` + list.map((r) => `<div class="res mine" data-id="${r.id}">${coverHtml(r, "ph cov")}<div><b>${esc(r.title)}</b><small>${esc([r.artist, r.year, r.label].filter(Boolean).join(" · "))}</small></div><span class="pct"><b>✓</b>${t("mine")}</span></div>`).join("") + `<p class="mono found-h">${t("online")}</p>`);
-    $$(".res.mine", out).forEach((el) => el.onclick = () => { const r = st.records.find((x) => x.id === el.dataset.id); if (r) { closeModal(); editRecord(r); } });
+    $$(".res.mine", out).forEach((el) => el.onclick = () => { const r = st.records.find((x) => x.id === el.dataset.id); if (r) { closeModal(); openRecord(r); } });
   }
   /** in the crate only if it was really saved */
   const keep = (rec) => { st.records.push(rec); if (save()) return true; st.records = st.records.filter((x) => x !== rec); return false; };
   /** is it in the crate already? The open archive knows albums by a group number, whichever pressing went in */
-  const ownOf = (c) => st.records.find((r) => c.src === "dg" ? r.discogsId === c.id : c.src === "mb" ? r.mbid === c.id || !!(c.rg && r.rg === c.rg) : false);
+  const ownOf = (c) => st.records.find((r) => c.link && c.asIs ? c.link.kind === "release" && r.discogsId === c.link.id : c.src === "dg" ? r.discogsId === c.id : c.src === "mb" ? r.mbid === c.id || !!(c.rg && r.rg === c.rg) : false);
   /** which pressing? Certain only when it was chosen, came in an exact link, or there is no other. A barcode can be shared. What isn't certain is neither shown as a fact nor written down */
+  const howOf = (c) => (c.link && c.exact && !c.some ? "link" : c.picked ? "pick" : c.n === 1 ? "only" : "");
   const edSure = (c) => !c.some && (c.src !== "dg" || c.n === 1 || !!c.exact || !!c.picked), edNo = (c) => (edSure(c) || c.numRead ? c.catno : "");
   /** add a found record to the crate (or open it if it's already there) */
   async function addCand(c, extra = {}, quiet = false) {
     const have = ownOf(c); if (have) { toast(t("haveIt")); return have; }
     if (!canAddRecord()) return null;
     if (c.src === "mb") { const v = c.rg && !c.fmt.match(/vinyl/i) ? await within(mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`rgid:${c.rg} AND format:(vinyl OR "12\\" vinyl" OR "7\\" vinyl" OR "10\\" vinyl")`)}&fmt=json&limit=25`, 1).then((j) => (j.releases || []).sort((a, b) => (b.status === "Official") - (a.status === "Official") || String(a.date || "9").localeCompare(String(b.date || "9")))[0]).catch(() => null), 4000, null) : null; const e2 = c.rg ? { ...extra, rg: c.rg, dgAny: true } : extra; return addFromMB(v ? v.id : c.id, e2, quiet); }
-    if (c.src === "ph") { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; if (!keep(rec)) return null; renderCrate(); setTimeout(findCovers, 800); return rec; }
-    const sure = edSure(c);
+    if (c.src === "ph" && !c.link) { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; if (!keep(rec)) return null; renderCrate(); setTimeout(findCovers, 800); return rec; }
+    if (c.asIs && c.link) return addByLink(c, extra);
+    const sure = edSure(c); extra = { ...(c.master ? { master: c.master } : {}), ...(sure && howOf(c) ? { how: howOf(c) } : {}), ...(c.link && !c.some ? { dgUrl: dgUrl(c.link) } : {}), ...extra };
     const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, country: sure ? c.country : "", labels: [{ name: c.label, catno: edNo(c) }], cover_image: c.cover, styles: c.styles, genres: c.genres }, sure ? extra : { ...extra, dgAny: true }); // dgAny: the album is certain, the pressing isn't
     if (!keep(rec)) return null; if (!quiet) told(t("added")); renderCrate(); dgFill(); learnCovers(); setTimeout(findCovers, 800); return rec;
   }
@@ -463,24 +520,92 @@
   /** what was copied: the phone's own clipboard in the app, the browser's elsewhere */
   const clip = async () => { const p = PV(); if (p && p.clipRead) { const r = await p.clipRead().catch(() => null); if (r) return r.text || ""; } return navigator.clipboard?.readText ? navigator.clipboard.readText().catch(() => "") : ""; };
 
+  // ------------------------------------------------------------ the trip to Discogs and back: what you were looking for stays written down, even if the phone closes the app
+  const TRIP = "polaris-selector-trip", trip = { get() { try { const x = JSON.parse(localStorage.getItem(TRIP)); return x && Date.now() - x.at < DAY ? x : null; } catch { return null; } },
+    set(x) { try { localStorage.setItem(TRIP, JSON.stringify({ ...x, at: Date.now() })); } catch { try { localStorage.setItem(TRIP, JSON.stringify({ ...x, pic: "", at: Date.now() })); } catch {} } }, end() { try { localStorage.removeItem(TRIP); } catch {} } };
+  const dgSteps = (go) => `<section class="dgx${go ? " rdy" : ""}"><b class="dgh">${t(go ? "dgxBack" : "dgxH")}</b><div class="dgs"><i>1</i><button type="button" data-a="dg">${t("dgx1")} ↗</button></div><div class="dgs"><i>2</i><span>${t("dgx2")}</span></div><div class="dgs"><i>3</i><button type="button" class="btn" data-a="paste">${t("dgx3")}</button></div><p class="dgm" role="status">${go ? "" : t("dgxKeep")}</p></section>`;
+  /** o.q(): the words · o.keep(): what has to be waiting on return · o.onText(text): what was pasted. The clipboard is only read when Paste is touched */
+  function dgBind(root, o) {
+    const x = $(".dgx", root); if (!x) return; let went = 0; const ready = () => { x.classList.add("rdy"); $(".dgh", x).textContent = t("dgxBack"); $(".dgm", x).textContent = ""; };
+    $('[data-a="dg"]', x).onclick = () => { went = Date.now(); trip.set({ q: o.q(), ...(o.keep ? o.keep() : {}) }); window.open(`https://www.discogs.com/search/?q=${encodeURIComponent(o.q())}&type=release&format_exact=Vinyl`, "_blank", "noopener"); };
+    $('[data-a="paste"]', x).onclick = async (e) => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; const z = (await clip()).trim(); b.disabled = false; if (!x.isConnected) return; if (z) o.onText(z.slice(0, 3000)); else { $(".dgm", x).textContent = t("pasteNo"); if (o.empty) o.empty(); } };
+    const back = () => { if (!x.isConnected) return document.removeEventListener("visibilitychange", back); if (document.hidden || !went || Date.now() - went < 1500) return; went = 0; ready(); buzz("soft"); x.scrollIntoView({ block: "center" }); };
+    document.addEventListener("visibilitychange", back);
+  }
+  /** back in the app with nothing on screen (or opened again): the record is still here, waiting for its link */
+  function tripBack(again) {
+    const x = trip.get(); if (!x || (x.seen && !again) || !$("#modal").hidden) return false; try { localStorage.setItem(TRIP, JSON.stringify({ ...x, seen: 1 })); } catch {} const r = x.rid && st.records.find((z) => z.id === x.rid); if (r) { openRecord(r, { ed: true, back: true }); return true; }
+    modal(`<div class="eyebrow">${t("backH")}</div><div class="sone">${`<div class="scov">${x.pic ? `<img src="${esc(x.pic)}" alt="">` : ""}</div>`}<div><b>${esc(x.q || "")}</b><small>${t("backL")}</small></div></div>${dgSteps(true)}<div class="lnk"></div><div class="sfoot"><button data-a="drop">${t("dropIt")}</button></div>`, (m) => {
+      dgBind(m, { q: () => x.q || "", keep: () => x, onText: (z) => linkCard($(".lnk", m), z, x) }); $('[data-a="drop"]', m).onclick = () => { trip.end(); closeModal(); };
+    }); return true;
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(tripBack, 350, false); }); setTimeout(tripBack, 1800);
+  const linkModal = (z) => { modal(`<div class="eyebrow">${t("pasteLnk")}</div><div class="lnk"></div>`, (m) => linkCard($(".lnk", m), z)); };
+  $("#pasteLnk").onclick = async () => { if (tripBack(true)) return; const z = (await clip()).trim(); if (z) linkModal(z); else toast(t("pasteNo")); };
+  /** what a pasted link is, shown before anything is saved. `x`: your photo and code from before the trip; `rec`: the record it corrects */
+  async function linkCard(el, text, x = {}, rec) {
+    const my = (el._n = (el._n || 0) + 1), here = () => el.isConnected && el._n === my, l = dgLink(text), say = (m, more = "") => { el.innerHTML = `<p class="hnone" role="status">${m}</p>${more}`; };
+    el.innerHTML = `<div class="lookw"><span></span>${t("searching")}</div>`; el.scrollIntoView({ block: "nearest" });
+    if (!l) return say(t("pasteNo")); let list = [], off = false;
+    try { const ask = linkOnline(l); ask.catch(() => 0); list = await within(ask, 15000, null); if (!list) throw new Error("net"); } catch (e) { if (!here()) return; if (/^lnk/.test(e.message)) return say(t(e.message)); off = true; list = [asLink(l, true)]; }
+    if (!here()) return; const show = (c) => {
+      const have = c.src === "dg" && !c.some || c.asIs && l.kind === "release" ? st.records.find((r) => r.discogsId === (c.asIs ? l.id : c.id) && !r.dgAny && r !== rec) : null;
+      const half = !rec && !have && c.src === "dg" && !c.some && c.master ? st.records.find((r) => (r.dgAny || r.dgGuessRelease) && (r.master === c.master || r.discogsId === c.id || sameRec(r, c))) : null, pic = c.cover || c.thumb || x.pic || "";
+      const line = c.asIs ? t(off ? "lnkOff" : "lnkNew") : c.some ? t("albLnk") : [c.year, c.label, c.catno, c.country].filter(Boolean).join(" · ");
+      el.innerHTML = `<div class="sone"><div class="scov">${pic ? `<img src="${esc(pic)}" alt="" onerror="this.remove()">` : ""}</div><div><b>${esc(c.title)}</b><span>${esc(c.artist)}</span><small>${esc(line)}</small></div></div>
+        ${have ? `<p class="skick ok">${t("inCrate")}</p><button class="btn gold big wide" data-a="open">${t("rowOpen")}</button><button class="btn ghost wide" data-a="copy">${t("otherCopy")}</button>`
+        : half ? `<p class="skick">${t("haveAlb")}</p><button class="btn gold big wide" data-a="fix">${t("fixIt")}</button><button class="btn ghost wide" data-a="add">${t("otherCopy")}</button>`
+        : `<button class="btn gold big wide" data-a="${rec ? "use" : "add"}">${t(rec ? "useEd" : c.asIs ? "saveLnk" : "addCrate")}</button>`}
+        ${c.asIs && list.length > 1 ? `<p class="skick">${t("lnkNear")}</p><div class="slist">${list.filter((z) => !z.asIs).map((z, i) => `<button class="erow" data-n="${i}"><b>${esc(z.year || "–")}</b><span>${esc([z.artist, z.title].filter(Boolean).join(" · "))}</span><small>›</small></button>`).join("")}</div>` : ""}${c.src === "dg" ? dgCredit() : ""}`;
+      const on = (a, fn) => { const b = $(`[data-a="${a}"]`, el); if (b) b.onclick = async () => { if (b.disabled) return; b.disabled = true; await fn(b); if (b.isConnected) b.disabled = false; }; };
+      const done = (z, msg) => { trip.end(); closeModal(); told(t(msg)); renderCrate(); openRecord(z); };
+      on("open", () => { trip.end(); closeModal(); openRecord(have); }); on("copy", () => { const z = copyOf(have); if (z) done(z, "copyAdded"); });
+      on("add", async () => { const extra = { id: uid(), ...(x.code ? { barcode: x.code, codeSeen: 1 } : {}) }; if (x.pic) await pics.put(extra.id, x.pic); const z = half ? copyOf(half, c, extra) : c.asIs ? addByLink(c, extra) : await addCand(c, extra, true); if (!z) return; if (x.pic && z.id === extra.id && !pics.mem.has(z.id)) await keepPhoto(z, x.pic); done(z, c.asIs ? "lnkSaved" : "added"); });
+      const fix = (r0) => async (b) => { if (!setEdition(r0, c, b)) return; if (x.pic && !photoOf(r0)) await keepPhoto(r0, x.pic); done(r0, "edSet"); }; on("fix", fix(half)); on("use", fix(rec));
+      $$(".erow", el).forEach((b, i) => b.onclick = () => { list = [list.filter((z) => !z.asIs)[i]]; show({ ...list[0], some: list[0].n !== 1 }); });
+    };
+    // the album's cover comes after: nobody waits for it to press the button
+    const first = list.find((c) => c.exact); if (first && !first.thumb && !x.pic) linkCover(first).then(() => { const h = here() && $(".lnk .scov, .scov", el); if (h && first.thumb && !$("img", h)) h.innerHTML = `<img src="${esc(first.thumb)}" alt="" onerror="this.remove()">`; }).catch(() => 0);
+    show(list.find((c) => c.exact) || list.find((c) => c.asIs) || list[0]);
+  }
+  /** the same record again, on purpose: what was measured by ear comes along, the rest is its own */
+  function copyOf(r, c, extra = {}) {
+    if (!canAddRecord()) return null; const z = { ...JSON.parse(JSON.stringify(r)), id: uid(), added: Date.now(), notes: "", ...extra }; delete z.dgColl; delete z.mine; if (!keep(z)) return null; if (c && !setEdition(z, c)) return null; if (!pics.mem.has(z.id) && photoOf(r)) keepPhoto(z, photoOf(r)); renderCrate(); return z;
+  }
+  /** another pressing for a record that is already yours: its place, photo, tempos, keys, notes and history stay */
+  function setEdition(r, c, b) {
+    const other = !r.ttlTmp && !c.asIs && c.title && !sameRec(r, c) && !(c.master && c.master === r.master); if (other && b && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.insertAdjacentHTML("beforebegin", `<p class="skick">${t("otherAlb")}</p>`); return false; }
+    const was = JSON.stringify(r), id = c.asIs ? (c.link.kind === "release" ? c.link.id : 0) : c.id; if (c.some) { r.master = c.master || r.master; r.dgUrl = c.link ? dgUrl(c.link) : r.dgUrl; if (!r.discogsId) { r.discogsId = c.id; r.dgAny = true; } }
+    else {
+      for (const k of ["dgAny", "dgGone", "dgGuessRelease", "mbRel", "fmt", "discs", "dgAt", "dgN", "cvAt", "cvN"]) delete r[k]; if (!r.codeSeen) delete r.barcode; if (r.cvk === "press") { r.cover = ""; delete r.cvk; }
+      if (id) r.discogsId = id; r.how = c.link ? "link" : "pick"; r.dgUrl = c.link ? dgUrl(c.link) : `https://www.discogs.com/release/${id}`; if (c.asIs) { if (c.later) r.dgPending = true; else r.dgGone = 1; } else { Object.assign(r, { year: c.year || "", label: c.label || "", catno: c.catno || "", country: c.country || "" }); r.dgPending = true; }
+      if (c.master) r.master = c.master; if (r.ttlTmp && !c.asIs) { r.title = c.title; r.artist = c.artist; delete r.ttlTmp; }
+      if (other) { r.title = c.title; r.artist = c.artist; if (!(r.tracks || []).some((x) => x.bpm || x.key || x.energy || x.fire)) r.tracks = []; if (isWeb(r.cover)) r.cover = ""; } else if (r.trkAlb === undefined && (r.tracks || []).length) r.trkAlb = 1;
+    }
+    if (!save()) { const o = JSON.parse(was); for (const k of Object.keys(r)) delete r[k]; Object.assign(r, o); return false; } dgFill(); setTimeout(findCovers, 1500); renderCrate(); return true;
+  }
+
   /** search while you type; every row adds with one tap and the list stays, ready for the next record */
   let qRun = 0, qTimer = 0, qLast = "";
   async function findNow(force) {
     clearTimeout(qTimer); const q = $("#q").value.trim(), out = $("#results"); if (!force && q === qLast) { out.style.pointerEvents = ""; return; } qLast = q; const n = ++qRun;
     if (q.length < 2) { out.innerHTML = ""; return; }
+    if (dgLink(q)) { out.style.pointerEvents = ""; return linkCard(out, q); }
     const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits), mine = localFind(q);
     out.innerHTML = `<p class="lookw"><span></span>${t("searching")}</p>`; showLocal(mine, out);
     let list = [], err = "";
     try { if (!navigator.onLine) throw new Error("net"); const ask = (async () => { await within(server(), 2500); return code ? codeOnline(V.canon(digits)) : textOnline(q, false); })(); ask.catch(() => 0);
-      list = await within(ask, 15000, null); if (!list) { list = []; err = "net"; } } catch (e) { err = e.message || "net"; } // "I couldn't ask" is not "there isn't any"
+      list = await within(ask, 15000, null); if (!list) { list = []; err = "net"; } } catch (e) { err = e.message || "net"; const l = dgLink(q); if (l && l.id && !/^lnk/.test(err)) { list = [asLink(l, true)]; list.note = "lnkOff"; } } // "I couldn't ask" is not "there isn't any"
     if (!list.length && !err && !navigator.onLine) err = "net";
     if (n !== qRun) return;
     out.style.pointerEvents = ""; const have = (c) => !!ownOf(c);
     out.innerHTML = list.length ? list.map((c, i) => `<div class="res" data-i="${i}"><img src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))"><div><b>${esc(c.title)}</b><small>${esc([c.artist, c.year, c.label, edNo(c)].filter(Boolean).join(" · "))}</small></div><button class="plus${have(c) ? " on" : ""}" aria-label="${t("addIt")}">${have(c) ? "✓" : "+"}</button></div>`).join("") + (list.some((c) => c.src === "dg") ? dgCredit() : "")
       : mine.length && !err ? "" : `<p class="lede">${t(/^lnk/.test(err) || err === "busy" ? err : err ? "noNet" : "noRes")}</p>${err && !/^lnk/.test(err) ? `<button class="btn sm" id="qAgain">${t("tryAgain")}</button>` : ""}`; if ($("#qAgain")) $("#qAgain").onclick = () => findNow(true);
+    if (list.note) out.insertAdjacentHTML("afterbegin", `<p class="lede">${t(list.note)}</p>`); if (list.more) out.insertAdjacentHTML("beforeend", `<p class="lede">${t("numMore", list.more)}</p>`);
+    if (!dgLink(q)) { out.insertAdjacentHTML("beforeend", dgSteps()); dgBind(out, { q: () => $("#q").value, onText: linkModal }); }
     showLocal(mine, out);
     $$(".res[data-i]", out).forEach((el) => el.onclick = async () => { const b = $(".plus", el); if (b.classList.contains("on") || b.disabled) return; b.disabled = true; b.textContent = "…";
-      const rec = await addCand(list[+el.dataset.i], code ? { barcode: digits } : {}); b.disabled = false; b.textContent = rec ? "✓" : "+"; b.classList.toggle("on", !!rec); });
+      const rec = await addCand(list[+el.dataset.i], code ? { barcode: digits, codeSeen: 1 } : {}); b.disabled = false; b.textContent = rec ? "✓" : "+"; b.classList.toggle("on", !!rec); });
   }
   $("#search").onsubmit = (e) => { e.preventDefault(); findNow(true); $("#q").blur(); };
   $("#q").oninput = () => { clearTimeout(qTimer); const q = $("#q").value.trim(); if (q.length < 3) { if (!q) findNow(true); else { ++qRun; qLast = ""; $("#results").innerHTML = ""; } return; } if (q !== qLast) { ++qRun; qLast = ""; $("#results").style.pointerEvents = "none"; } qTimer = setTimeout(findNow, 550); };
@@ -666,7 +791,7 @@
         return { x: (fr.left - vr.left - (vr.width - W * k) / 2) / k, y: (fr.top - vr.top - (vr.height - H * k) / 2) / k, s: Math.min(fr.width, fr.height) / k }; };
       const meta = (c) => [c.year, c.label, edNo(c), edSure(c) ? c.country : "", c.fmt].filter(Boolean).join(" · ");
       const cov = (src) => `<div class="scov">${src ? `<img src="${esc(src)}" alt="" onerror="this.remove()">` : ""}</div>`;
-      const byHand = (q) => { closeModal(); if (!canAddRecord()) return; const p = seen.pic; editRecord({ id: uid(), artist: "", title: q || "", tracks: [{ pos: "A1", title: "", bpm: 0, key: "", energy: 0 }], added: Date.now(), _new: true, ...(p ? { cover: small(p) } : {}), ...(seen.code ? { barcode: seen.code } : {}) }); };
+      const byHand = (q) => { closeModal(); if (!canAddRecord()) return; const p = seen.pic; editRecord({ id: uid(), artist: "", title: q || "", tracks: [{ pos: "A1", title: "", bpm: 0, key: "", energy: 0 }], added: Date.now(), _new: true, ...(p ? { _pic: shrink(p) } : {}), ...(seen.code ? { barcode: seen.code, codeSeen: 1 } : {}) }); };
 
       /** already in the crate */
       const found = (r, f, notIt) => {
@@ -674,14 +799,15 @@
         sheet(`<p class="skick ok">${t("inCrate")}</p><div class="sone">${cov(r.cover)}<div><b>${esc(r.title)}</b><span>${esc(r.artist)}</span><small>${esc([r.year, r.label].filter(Boolean).join(" · "))}</small></div></div>
           <button class="btn gold big wide" data-a="next">${t("scanNext")}</button><div class="sfoot"><button data-a="open">${t("openRec")}</button><button data-a="no">${t("notThis")}</button></div>`);
         $('[data-a="next"]', out).onclick = () => { if (f) teach(r.id, f); rest = { id: r.id, until: Date.now() + 6000 }; resume(); };
-        $('[data-a="open"]', out).onclick = () => { closeModal(); editRecord(r); };
+        $('[data-a="open"]', out).onclick = () => { closeModal(); openRecord(r); };
         $('[data-a="no"]', out).onclick = () => { if (notIt) return notIt(); reject.add(r.id); resume(); };
       };
       const mineOf = ownOf;
       const add = async (c, code, f, btn) => {
         code ||= seen.code || ""; if (btn) { btn.disabled = true; btn.textContent = t("adding"); } // a barcode nobody knew: from now on it's this record
-        const n = run, had = mineOf(c), rec = await addCand(c, { ...(code ? { barcode: code } : {}), ...(!c.cover && !c.thumb && c.src === "dg" && shotPic && f ? { cover: small(shotPic) } : {}) }, true);
-        if (!rec) { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = t("addIt"); } return; }
+        const n = run, had = mineOf(c), snap = shotPic || seen.pic, id = uid(), mine = snap ? shrink(snap) : ""; if (mine) await pics.put(id, mine); // your photo first: whatever happens next, it's kept
+        const rec = await addCand(c, { id, ...(code ? { barcode: code, codeSeen: 1 } : {}) }, true); if (rec && mine && (rec.id !== id ? !photoOf(rec) : !coverSrc(rec))) await keepPhoto(rec, mine); if (rec) { trip.end(); renderCrate(); }
+        if (!rec) { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = t(btn.dataset.a === "add" ? "yesAdd" : "addIt"); } return; }
         if (f && f[0]) teach(rec.id, f[0]); buzz("ok"); if (!alive(n)) return;
         rest = { id: rec.id, until: Date.now() + 6000 }; resume(); if (had) return;
         session++; count.hidden = false; count.textContent = t("addedN", session);
@@ -696,10 +822,11 @@
         // the numbers read on the record: they say which pressing it is
         const want = [...new Set([...ev.cats, ...(seen.cats || [])].filter((x) => !x.weak).map((x) => x.key))], has = (x) => String(x.catno || "").split(/[,;/]/).map(RD.catKey).some((k) => k && want.includes(k));
         c.numRead = !!c.catno && has(c);
-        sheet(`<p class="skick${sure ? " ok" : ""}">${t(sure ? "sureH" : "isThis")}</p><div class="sone">${cov(c.cover || c.thumb || (f && shotPic ? small(shotPic) : ""))}<div><b>${esc(c.title)}</b><span>${esc(c.artist)}</span><small>${esc(meta(c))}</small></div></div>
+        sheet(`<p class="skick${sure ? " ok" : ""}">${t(sure ? "sureH" : "isThis")}</p><div class="sone">${cov(c.cover || c.thumb || (shotPic || seen.pic ? small(shotPic || seen.pic) : ""))}<div><b>${esc(c.title)}</b><span>${esc(c.artist)}</span><small>${esc(meta(c))}</small></div></div>
           ${many ? `<button class="edn" data-a="ed"><span>${edSure(c) || c.numRead ? `${t("edition")} · ${esc([c.year, edNo(c), edSure(c) ? c.country : ""].filter(Boolean).join(" · "))}` : t("edAny")}</span><u>${t("change")}</u></button>` : ""}
           <div class="yn"><button class="btn gold big" data-a="add">${t("yesAdd")}</button><button class="btn ghost big" data-a="no">${t("notThis")}</button></div>
-          ${others.length ? `<p class="skick">${t("others")}</p><div class="slist">${others.map((o, i) => rowOf(o, i)).join("")}</div>` : ""}${list.some((x) => x.src === "dg") ? dgCredit() : ""}`);
+          ${others.length ? `<p class="skick">${t("others")}</p><div class="slist">${others.map((o, i) => rowOf(o, i)).join("")}</div>` : ""}<div class="sfoot"><button data-a="find">${t("findDg")}</button></div>${list.some((x) => x.src === "dg") ? dgCredit() : ""}`);
+        $('[data-a="find"]', out).onclick = () => help([c.artist, c.title].filter(Boolean).join(" "), { dg: true, list });
         const swap = (e, chosen = true) => { const k = { ...c, ...e, thumb: c.thumb, cover: c.cover, n: c.n, some: false, picked: chosen, title: e.title || c.title, artist: e.artist || c.artist }; answer([k, ...list.slice(1)], sure, ev, f, q); };
         $('[data-a="add"]', out).onclick = (e) => add(c, code, f, e.currentTarget);
         $('[data-a="no"]', out).onclick = () => help(q);
@@ -707,7 +834,7 @@
         $$(".srow", out).forEach((el, i) => { el.onclick = () => { const k = others[i]; answer([k, ...list.filter((x) => x !== k)], false, ev, f, q); }; });
         if (many && want.length && !has(c)) within(pressings(c.id).catch(() => []), 5000, []).then((l) => { const e = l.filter(has); if (e.length && tk === asked && alive(n) && $('[data-a="ed"]', out)) swap(e[0], e.length === 1); }); // only if nobody chose meanwhile
       };
-      const rowOf = (o, i, btn) => `<div class="srow${btn ? " add" : ""}" data-n="${i}" role="button">${cov(o.thumb || o.cover)}<div><b>${esc(o.title)}</b><small>${esc([o.artist, o.year, edNo(o)].filter(Boolean).join(" · "))}</small></div>${btn ? `<button class="btn gold sm" data-n="${i}">${mineOf(o) ? "✓" : t("addIt")}</button>` : `<span class="go">›</span>`}</div>`;
+      const rowOf = (o, i, btn) => `<div class="srow${btn ? " add" : ""}" data-n="${i}" role="button">${cov(o.thumb || o.cover)}<div><b>${esc(o.title)}</b><small>${esc([o.artist, o.year, edNo(o)].filter(Boolean).join(" · "))}</small></div>${btn ? `<button class="btn gold sm" data-n="${i}">${mineOf(o) ? "✓" : o.asIs && o.link ? t("save") : t("addIt")}</button>` : `<span class="go">›</span>`}</div>`;
       /** every pressing of the album: year, label, number, country */
       const editionsOf = async (c, pick, back, has) => {
         const n = run; sheet(wait(t("chipLook"))); const l = await within(pressings(c.id).catch(() => []), 8000, []); if (!alive(n)) return; if (!l.length) return back(); if (has) l.sort((a, b) => has(b) - has(a));
@@ -721,7 +848,7 @@
       /** the phone couldn't tell. The photo stays, every word it read can be touched, a finger can circle the title, you can write,
           and the answers appear below while you do any of the three */
       const help = (q0, o = {}) => {
-        const pic = seen.pic, n = ++run; paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = ""; let q = q0 || "", touched = false, went = 0, sn = 0, tm = 0, list = o.list || []; const picked = [];
+        const pic = seen.pic, n = ++run; paused = true; clearTimeout(camLoop); shot.disabled = true; msg.textContent = ""; let q = q0 || "", touched = false, sn = 0, tm = 0, list = o.list || []; const picked = [];
         const W = pic ? pic.width : 1, H = pic ? pic.height : 1, boxes = [];
         for (const l of [...seen.lines].filter((l) => (l.conf ?? 1) >= 0.3 && RD.squash(l.text).length > 1).sort((a, b) => b.h * b.w - a.h * a.w)) { const cx = l.x + l.w / 2, cy = l.y + l.h / 2; if (boxes.length < 26 && !boxes.some((b) => cx > b.x && cx < b.x + b.w && cy > b.y && cy < b.y + b.h)) boxes.push(l); }
         const pc = (v) => (100 * Math.max(0, Math.min(1, v))).toFixed(2) + "%";
@@ -730,28 +857,26 @@
           <div class="hbody"><p class="hsay">${o.why ? t(o.why) + " " : ""}${t(pic ? "helpTap" : "helpType")}</p>
           <form class="hq"><input value="${esc(q)}" placeholder="${t("helpPh")}" enterkeyhint="search" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="hclr" aria-label="${t("clear")}"${q ? "" : " hidden"}>×</button></form>
           <div class="hres"></div>
-          <div class="sfoot"><button data-a="hand">${t("byHand")}</button><button data-a="dg">${t("dgOpen")}</button></div><p class="hdg" hidden>${t("dgPaste")} <button data-a="paste">${t("paste")}</button></p></div>`, true);
+          ${dgSteps()}<div class="sfoot"><button data-a="hand">${t("byHand")}</button></div></div>`, true);
         const inp = $(".hq input", out), res = $(".hres", out), clr = $(".hclr", out), here = () => alive(n) && inp.isConnected;
         const evOf = () => RD.evidence(q ? [{ text: q, h: 0.1, conf: 1 }] : [], []);
+        const addAsIs = (c, b) => (c.link ? add(c, "", null, b.tagName === "BUTTON" ? b : null) : byHand(c.title));
         const paint = (l, note) => { list = l; res.style.pointerEvents = ""; res.innerHTML = l.length ? `<div class="slist">${l.slice(0, 12).map((c, i) => rowOf(c, i, true)).join("")}</div>${l.some((x) => x.src === "dg") ? dgCredit() : ""}` : note ? `<p class="hnone">${note}</p>` : "";
-          $$(".srow", res).forEach((el, i) => { el.onclick = () => { inp.blur(); const c = list[i]; seen.q = q; if (c.asIs) return byHand(c.title); answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); }; });
-          $$(".srow .btn", res).forEach((b, i) => { b.onclick = (e) => { e.stopPropagation(); inp.blur(); const c = list[i], mine = mineOf(c); if (mine) return found(mine); if (c.asIs) return byHand(c.title); if (c.src === "dg" && (c.some || c.n !== 1)) { seen.q = q; return answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); } add(c, "", null, b); }; }); }; // more than one pressing: say which one before it goes in
+          $$(".srow", res).forEach((el, i) => { el.onclick = () => { inp.blur(); const c = list[i]; seen.q = q; if (c.asIs) return addAsIs(c, el); answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); }; });
+          $$(".srow .btn", res).forEach((b, i) => { b.onclick = (e) => { e.stopPropagation(); inp.blur(); const c = list[i], mine = mineOf(c); if (mine) return found(mine); if (c.asIs) return addAsIs(c, b); if (c.src === "dg" && (c.some || c.n !== 1)) { seen.q = q; return answer([c, ...list.filter((x) => x !== c && !x.asIs)], false, evOf(), null, q); } add(c, "", null, b); }; }); }; // more than one pressing: say which one before it goes in
         const look = async (now) => { clearTimeout(tm); const my = ++sn; clr.hidden = !q; res.style.pointerEvents = "none"; // rows of the last search can't be touched until the new ones arrive
-           if (q.trim().length < 2) return paint([], ""); if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
+           if (q.trim().length < 2) return paint([], ""); if (dgLink(q)) { if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return; res.style.pointerEvents = ""; return linkCard(res, q, { pic: pic ? shrink(pic) : "", code: seen.code || "" }); } if (!now) await new Promise((k) => { tm = setTimeout(k, 320); }); if (my !== sn || !here()) return;
           if (!res.querySelector(".srow")) res.innerHTML = wait(t("chipLook")); const digits = q.replace(/[\s-]/g, ""), code = /^\d{8,14}$/.test(digits); let l = [], bad = "";
-          try { const ask = code ? codeOnline(V.canon(digits)) : textOnline(q, false); ask.catch(() => 0); l = await within(ask, 15000, null); if (!l) { l = []; bad = "helpSlow"; } } catch (e) { bad = /^lnk|^busy$/.test(e.message) ? e.message : "helpSlow"; } if (my !== sn || !here()) return;
+          try { const ask = code ? codeOnline(V.canon(digits)) : textOnline(q, false); ask.catch(() => 0); l = await within(ask, 15000, null); if (!l) { l = []; bad = "helpSlow"; } } catch (e) { bad = /^lnk|^busy$/.test(e.message) ? e.message : "helpSlow"; } if (bad && !/^lnk/.test(bad)) { const k = dgLink(q); if (k && k.id) { l = Object.assign([asLink(k, true)], { note: "lnkOff" }); bad = ""; } } if (my !== sn || !here()) return;
           if (l.length === 1 && l[0].exact) { inp.blur(); seen.q = q; return answer(l, !l[0].some, evOf(), null, l[0].artist + " " + l[0].title); }
-          paint(l, t(bad || "helpNone")); if (l.note) res.insertAdjacentHTML("afterbegin", `<p class="hnone">${t(l.note)}</p>`); };
+          paint(l, t(bad || "helpNone")); if (l.note) res.insertAdjacentHTML("afterbegin", `<p class="hnone">${t(l.note)}</p>`); if (l.more) res.insertAdjacentHTML("beforeend", `<p class="hnone">${t("numMore", l.more)}</p>`); };
         const say = (txt) => { q = txt.replace(/\s+/g, " ").trim(); inp.value = q; look(true); };
         inp.oninput = () => { touched = true; picked.length = 0; $$(".hbox.on", out).forEach((b) => b.classList.remove("on")); q = inp.value; look(false); };
         $(".hq", out).onsubmit = (e) => { e.preventDefault(); inp.blur(); look(true); };
         clr.onclick = () => { touched = true; picked.length = 0; $$(".hbox.on", out).forEach((b) => b.classList.remove("on")); say(""); inp.focus(); };
         $('[data-a="again"]', out).onclick = resume; $('[data-a="close"]', out).onclick = closeModal; $('[data-a="hand"]', out).onclick = () => byHand(q);
-        $('[data-a="dg"]', out).onclick = () => { $(".hdg", out).hidden = false; went = Date.now(); window.open(`https://www.discogs.com/search/?q=${encodeURIComponent(q)}&type=release&format_exact=Vinyl`, "_blank", "noopener"); };
-        $('[data-a="paste"]', out).onclick = async () => { const x = (await clip()).trim(); if (!here()) return; touched = true; if (x) say(x.slice(0, 3000)); else { res.innerHTML = `<p class="hnone">${t("pasteNo")}</p>`; inp.focus(); } };
-        // back from Discogs with a link copied: the Paste button lights up. Nothing is read until it is touched
-        const back = async () => { if (!here()) return document.removeEventListener("visibilitychange", back); if (document.hidden || !went || Date.now() - went < 1500) return; went = 0; if (!PV() || !PV().clipLink) return; const k = await PV().clipLink().catch(() => ({})); if (k.link && here()) { $(".hdg", out).classList.add("rdy"); buzz("soft"); } };
-        document.addEventListener("visibilitychange", back);
+        dgBind(out, { q: () => q, keep: () => ({ pic: pic ? shrink(pic) : "", code: seen.code || "" }), empty: () => inp.focus(), onText: (x) => { if (!here()) return; touched = true; if (dgLink(x)) { inp.value = q = ""; clr.hidden = true; linkCard(res, x, { pic: pic ? shrink(pic) : "", code: seen.code || "" }); } else say(x); res.scrollIntoView({ block: "start" }); } });
+        if (o.dg) setTimeout(() => $(".dgx", out)?.scrollIntoView({ block: "center" }), 60);
         if (pic) {
           const hp = $(".hpic", out), sel = $(".hsel", out); $("img", hp).src = pic.toDataURL("image/jpeg", 0.82); let d = null;
           const at = (e) => { const r = hp.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; };
@@ -830,7 +955,7 @@
         if (res && res.ranked.length && res.ranked[0]._s >= 45) return answer(res.ranked, res.verdict.sure, ev, f, q);
         nothing(busy || (j && j.err === "busy") ? "busy" : !navigator.onLine || (res && res.down) ? "offline" : "", q);
       };
-      const small = (pic) => { const c = document.createElement("canvas"); c.width = c.height = 200; const s = Math.min(pic.width, pic.height); c.getContext("2d").drawImage(pic, (pic.width - s) / 2, (pic.height - s) / 2, s, s, 0, 0, 200, 200); return c.toDataURL("image/jpeg", 0.62); };
+      const small = (pic) => shrink(pic, 200);
 
       /** the same cover of yours, seen twice in a row and clearly ahead of the next one */
       const match = (f, lib) => {
@@ -974,25 +1099,41 @@
     const capped = false; fresh.forEach((r) => { r.dgColl = true; });
     st.records.push(...fresh); if (!save()) { const no = new Set(fresh); st.records = st.records.filter((x) => !no.has(x)); renderCrate(); return { added: 0, known, capped }; } renderCrate(); dgFill(); learnCovers(); return { added: fresh.length, known, capped };
   }
-  let dgRunning = false;
+  let dgRunning = false, dgTm = 0;
+  /** the details come in behind. They only fill what is empty; a failure is written down and tried again later, never forgotten */
   async function dgFill() {
-    if (dgRunning) return; dgRunning = true;
+    if (dgRunning) return; dgRunning = true; clearTimeout(dgTm);
     try {
       for (;;) {
-        const r = st.records.find((x) => x.dgPending && x.discogsId); if (!r) break;
-        const left = st.records.filter((x) => x.dgPending).length; const m = $("#crateMeter"); if (m && location.hash.replace("#", "") !== "oracle") m.innerHTML = `<b>${st.records.length}</b> · ${t("dgTracks", left)}`;
+        const wait1 = st.records.filter((x) => x.dgPending && x.discogsId), r = wait1.find((x) => (x.dgAt || 0) <= Date.now());
+        if (!r) { if (wait1.length) dgTm = setTimeout(dgFill, Math.max(3000, Math.min(...wait1.map((x) => x.dgAt)) - Date.now())); break; }
+        const m = $("#crateMeter"); if (m && location.hash.replace("#", "") !== "oracle") m.innerHTML = `<b>${st.records.length}</b> · ${t("dgTracks", wait1.length)}`;
+        const id0 = r.discogsId;
         try {
-          const j = await dgGet(`${DG}/releases/${r.discogsId}`), tracks = [];
-          (j.tracklist || []).forEach((tr) => { if (tr.type_ === "index" && tr.sub_tracks) tr.sub_tracks.forEach((s) => tracks.push({ pos: s.position || "", title: s.title, bpm: 0, key: "", energy: 0 })); else if (tr.type_ !== "heading") tracks.push({ pos: tr.position || "", title: tr.title, bpm: 0, key: "", energy: 0 }); });
-          if (!r.tracks.length) r.tracks = tracks; if (!r.dgAny) { const o = pressOf(j); r.catno ||= o.catno; r.country ||= o.country; } if (!r.genre && j.styles) r.genre = (j.styles || []).slice(0, 2).join(", ");
-          if (!r.cover && j.images && j.images[0]) r.cover = j.images[0].uri150 || j.images[0].uri || ""; const bc = (j.identifiers || []).find((x) => x.type === "Barcode"); if (bc) r.barcode = bc.value.replace(/\D/g, "");
-        } catch (e) { if (e.message === "net" || e.message === "busy") { setTimeout(() => { dgRunning = false; dgFill(); }, 60000); return; } }
-        delete r.dgPending; save();
+          if (!navigator.onLine) throw new Error("net");
+          const j = await dgGet(`${DG}/releases/${id0}`), tracks = []; if (r.discogsId !== id0 || !st.records.includes(r)) continue; // the pressing changed while we asked: this answer is of another record
+          (j.tracklist || []).forEach((tr) => { const one = (z) => tracks.push({ pos: z.position || "", title: z.title, bpm: 0, key: "", energy: 0, ...(secsOf(z.duration) ? { len: secsOf(z.duration) } : {}) }); if (tr.type_ === "index" && tr.sub_tracks) tr.sub_tracks.forEach(one); else if (tr.type_ !== "heading") one(tr); });
+          if (!(r.tracks || []).length) { r.tracks = tracks; if (r.dgAny || j.n > 1) r.trkAlb = 1; else delete r.trkAlb; } if (j.master_id) r.master ||= j.master_id;
+          if (r.ttlTmp) { r.title = j.title || r.title; r.artist ||= (j.artists || []).map((a) => dgName(a.anv || a.name)).join(", "); delete r.ttlTmp; }
+          if (!r.dgAny) { const o = pressOf(j); r.catno ||= o.catno || ""; r.country ||= o.country || ""; r.year ||= j.year ? String(j.year) : ""; r.label ||= dgName(((j.labels || [])[0] || {}).name); const bc = (j.identifiers || []).find((x) => x.type === "Barcode"); if (bc && !r.barcode) r.barcode = bc.value.replace(/\D/g, ""); }
+          if (!r.genre && j.styles) r.genre = j.styles.slice(0, 2).join(", ");
+          if (!isWeb(r.cover) && j.images && j.images[0]) { const u = j.images[0].uri150 || j.images[0].uri || ""; if (isWeb(u)) { if (photoOf(r)) await pics.put(r.id, photoOf(r)); r.cover = u; r.cvk = "dg"; } }
+          delete r.dgPending; delete r.dgAt; delete r.dgN; delete r.dgGone;
+        } catch (e) {
+          if (r.discogsId !== id0) continue;
+          if (e.message === "nouser") { delete r.dgPending; delete r.dgAt; delete r.dgN; r.dgGone = 1; } // it answered: it doesn't have it
+          else { r.dgN = (r.dgN || 0) + 1; r.dgAt = Date.now() + [1, 5, 30, 360][Math.min(r.dgN, 4) - 1] * 6e4; if (!navigator.onLine) for (const x of wait1) x.dgAt = Math.max(x.dgAt || 0, r.dgAt); }
+        }
+        save(); freshen(r);
         await new Promise((ok) => setTimeout(ok, sessionToken ? 1100 : 250));
       }
       renderCrate(); learnCovers();
     } finally { dgRunning = false; }
   }
+  const secsOf = (x) => { const p = String(x || "").split(":").map(Number); return p.length > 1 && p.every((n) => n >= 0) ? p.reduce((a, b) => a * 60 + b, 0) : 0; };
+  /** records that once lost their pending mark to a failure get it back */
+  const refill = () => { let n = 0; for (const r of st.records) if (r.discogsId && !r.demo && !r.dgPending && !r.dgGone && !(r.tracks || []).length) { r.dgPending = true; n++; } if (n) save(); dgFill(); };
+  addEventListener("online", () => { for (const r of st.records) delete r.dgAt; dgFill(); findCovers(); });
   function csvRows(text) {
     const h1 = text.slice(0, text.search(/[\r\n]|$/)), sep = [",", ";", "\t"].sort((a, b) => h1.split(b).length - h1.split(a).length)[0]; // Excel in Spanish writes ";"
     const rows = []; let row = [], cell = "", q = false;
@@ -1059,8 +1200,53 @@
     });
   }
   $("#discogsBtn").onclick = $("#discogsBtn2").onclick = discogsModal;
-  setTimeout(dgFill, 3000);
+  setTimeout(refill, 3000);
   $("#manual").onclick = () => { if (!canAddRecord()) return; const rec = { id: uid(), artist: "", title: "", tracks: [{ pos: "A1", title: "", bpm: 0, key: "", energy: 0 }], added: Date.now(), _new: true }; editRecord(rec); };
+
+  // ------------------------------------------------------------ a record, to read. Changing it is another screen
+  const clock = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+  /** the state of what we know, said plainly: [class, text, can it be retried?] */
+  function stateOf(r) {
+    if (r.demo) return ["", ""]; if (r.dgPending) return ["wait", t(r.dgAt > Date.now() || !navigator.onLine ? "stLater" : "stWait"), r.dgAt > Date.now()];
+    if (r.dgAny || r.dgGuessRelease || r.master && !r.discogsId) return ["pend", t("stAny")]; if (r.dgGone) return ["pend", t("stGone"), true];
+    return ["ok", t(r.how === "link" ? "stLink" : r.how === "pick" ? "stPick" : r.how === "only" ? "stOnly" : r.discogsId ? "stCat" : r.mbid ? "stMb" : "stHand")];
+  }
+  const chipsOf = (x) => `${x.bpm ? `<span class="tag b">${Math.round(x.bpm * 10) / 10}</span>` : ""}${x.key ? `<span class="tag k">${esc(x.key)}</span>` : ""}${x.fire ? `<span class="tag f">✦</span>` : ""}`;
+  /** a card on screen repaints itself when something new arrives, unless you are in the middle of something */
+  function freshen(r) { const el = $("#mbody .rd"); if (!$("#modal").hidden && el && el.dataset.id === r.id && !el.dataset.busy) { const b = $(".mbox"), y = b.scrollTop; openRecord(r); b.scrollTop = y; } }
+  function openRecord(r, o = {}) {
+    const own = photoOf(r), art = isWeb(r.cover), showsOwn = coverSrc(r) === own && own, [cls, said, again] = stateOf(r), url = r.dgUrl || (r.discogsId && !r.dgAny ? `https://www.discogs.com/release/${r.discogsId}` : r.master ? `https://www.discogs.com/master/${r.master}` : "");
+    const facts = [["year", r.year], ["countryL", r.country], ["label", r.label], ["catnoL", r.catno], ["fmtL", r.fmt], ["discsL", r.discs], ["codeL", r.barcode], ["genre", r.genre]], got = facts.filter((x) => x[1]), tr = r.tracks || [];
+    const miss = r.discogsId && !r.dgPending && !r.dgGone && !r.dgAny ? facts.filter((x) => !x[1] && x[0] !== "genre").map((x) => t(x[0]).toLowerCase()).concat(tr.length && !tr.some((x) => x.len) ? [t("durL")] : []) : [];
+    let side = ""; const row = (x, i) => { const sd = (String(x.pos || "").match(/^([A-Z]{1,2})\d*$/i) || [])[1]; const h = sd && sd.toUpperCase() !== side ? ((side = sd.toUpperCase()), `<h4>${t("sideH", side)}</h4>`) : "";
+      return `${h}<div class="rt"><i>${esc(x.pos || "·")}</i><span>${esc(x.title || t("track"))}${x.len ? `<small>${clock(x.len)}</small>` : ""}</span><em>${chipsOf(x)}${x.key ? "" : `<button class="meas" data-m="${i}" aria-label="${t("noKey")}. ${t("measure")}: ${esc(x.title || x.pos || "")}">${t("noKey")} <b>${t("measure")}</b></button>`}</em></div>`; };
+    modal(`<article class="rd" data-id="${esc(r.id)}"><div class="rdc">${coverHtml(r, "cover big")}<p class="rdcap"><span>${t(showsOwn ? (r.pk === "label" ? "myLabel" : "myPhoto") : art && coverSrc(r) ? (r.cvk === "press" ? "artEd" : /discogs/.test(r.cover) || r.cvk === "dg" ? "artDg" : "artAlb") : "noArt")}</span>${own && art ? `<button data-a="flip">${t(showsOwn ? "useArt" : "useMine")}</button>` : ""}${showsOwn ? `<button data-a="kind">${t(r.pk === "label" ? "isSleeve" : "isLabel")}</button>` : ""}<label class="lk">${t(own ? "newPic" : "takePic")}<input type="file" accept="image/*" hidden></label></p></div>
+      <div class="rdh"><h2>${esc(r.title || "")}</h2><p class="rdby">${esc(r.artist || "")}</p>
+      ${said ? `<p class="rdst ${cls}" role="status">${said}${again ? ` <button data-a="again">${t("retry")}</button>` : ""}</p>` : ""}
+      <div class="actions">${cls === "pend" && !r.dgGone ? `<button class="btn gold" data-a="ed">${t("pickMine")}</button><button class="btn" data-a="edit">${t("editB")}</button>` : `<button class="btn gold" data-a="edit">${t("editB")}</button>${r.demo ? "" : `<button class="btn" data-a="ed">${t("chgEd")}</button>`}`}</div></div>
+      <div class="rdEd" hidden></div>
+      ${got.length ? `<dl>${got.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+      <h3>${st.lang === "es" ? "Canciones" : "Tracks"}</h3>${tr.length ? tr.map(row).join("") + (r.trkAlb && !r.demo ? `<p class="rdn">${t("trkAlb")}</p>` : "") : `<p class="rdn">${t("noTrk")}</p>`}<div class="readout" id="rdL"></div>
+      ${r.notes ? `<h3>${t("notes")}</h3><p class="rdnotes">${esc(r.notes)}</p>` : ""}${miss.length ? `<p class="rdn">${t("missing", miss.join(", "))}</p>` : ""}
+      <div class="rdf">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${t("seeDg")} ↗</a>` : ""}<button data-a="stk">${t("stkOne")}</button><button data-a="copy">${t("otherCopy")}</button></div>${r.discogsId ? dgCredit() : ""}</article>`, (m) => {
+      const el = $(".rd", m), on = (a, fn) => { const b = $(`[data-a="${a}"]`, m); if (b) b.onclick = () => fn(b); }, put = () => { save(); recolour((x) => x === r); renderCrate(); openRecord(r); };
+      on("edit", () => editRecord(r)); on("stk", () => stickerModal(r)); on("copy", () => { const z = copyOf(r); if (z) { told(t("copyAdded")); openRecord(z); } });
+      on("flip", () => { if (showsOwn) delete r.mine; else r.mine = 1; if (showsOwn) badImg.delete(r.cover); put(); }); on("kind", () => { if (r.pk === "label") delete r.pk; else r.pk = "label"; put(); });
+      on("again", () => { delete r.dgAt; delete r.dgGone; r.dgPending = true; save(); openRecord(r); dgFill(); });
+      $(".lk input", m).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; }), d = shrink(im); if (!(await keepPhoto(r, d))) throw 0; r.mine = 1; put(); } catch { toast(t("picBad")); } finally { URL.revokeObjectURL(u); } };
+      $$(".meas", m).forEach((b) => b.onclick = () => { const x = tr[+b.dataset.m], box1 = $("#rdL", m); el.dataset.busy = 1; b.closest(".rt").after(box1); listen(box1, (res) => { Object.assign(x, { bpm: res.bpm || x.bpm, key: res.key || x.key, energy: res.energy || x.energy }); if (save()) told(t("saved")); delete el.dataset.busy; renderCrate(); if (el.isConnected) openRecord(r); }, r.genre); });
+      const ed = async () => {
+        const p = $(".rdEd", m), x = trip.get(), back = o.back && x && x.rid === r.id; if (!p.hidden) { p.hidden = true; delete el.dataset.busy; return; } el.dataset.busy = 1; p.hidden = false;
+        p.innerHTML = back ? `<div class="lnk"></div>${dgSteps(true)}<div class="eds"></div>` : `<div class="eds"></div><div class="lnk"></div>${dgSteps()}`; dgBind(p, { q: () => [r.artist, r.title, r.catno].filter(Boolean).join(" "), keep: () => ({ rid: r.id }), onText: (z) => linkCard($(".lnk", p), z, {}, r) }); p.scrollIntoView({ block: "start" });
+        const id = r.discogsId || r.dgGuessRelease; if (!id || r.dgGone) return; const box1 = $(".eds", p); box1.innerHTML = `<div class="lookw"><span></span>${t("chipLook")}</div>`; const l = await within(pressings(id).catch(() => []), 9000, []); if (!box1.isConnected) return; if (!l.length) { box1.innerHTML = ""; return; }
+        box1.innerHTML = `<p class="skick">${t("edList")} · ${l.length}</p>${l.length > 8 ? `<input class="efil" placeholder="${t("edFilter")}" autocapitalize="none" autocomplete="off" spellcheck="false">` : ""}<div class="slist"></div>`;
+        const show = (q) => { const w = fold(q).split(/\s+/).filter(Boolean); $(".slist", box1).innerHTML = l.filter((e) => { const h = fold([e.year, e.label, e.catno, e.country, RD.catKey(e.catno)].join(" ")); return w.every((y) => h.includes(y)); }).slice(0, 80).map((e) => `<button class="erow${!r.dgAny && e.id === r.discogsId ? " hit" : ""}" data-id="${e.id}"><b>${esc(e.year || "–")}</b><span>${esc([e.label, e.catno].filter(Boolean).join(" · "))}</span><small>${esc(e.country)}</small></button>`).join("");
+          $$(".erow", box1).forEach((b) => b.onclick = () => { if (setEdition(r, { ...l.find((e) => e.id === +b.dataset.id), some: false, picked: true }, b)) { told(t("edSet")); openRecord(r); } }); };
+        show(""); const i = $(".efil", box1); if (i) i.oninput = () => show(i.value);
+      };
+      on("ed", ed); if (o.ed) ed();
+    });
+  }
 
   function editRecord(r) {
     const isNew = !st.records.includes(r);
@@ -1079,7 +1265,6 @@
         <label>${t("label")}<input id="eLabel" value="${esc(r.label || "")}"></label><label>${t("year")}<input id="eYear" value="${esc(r.year || "")}"></label>
         <label>${t("catnoL")}<input id="eCat" value="${esc(r.catno || "")}"></label><label>${t("countryL")}<input id="eCountry" value="${esc(r.country || "")}"></label>
         <label>${t("genre")}<input id="eGenre" value="${esc(r.genre || "")}" placeholder="house, disco…"></label>
-        <label>&nbsp;<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.discogs.com/search/?q=${encodeURIComponent((r.artist || "") + " " + (r.title || ""))}&type=release">${t("discogs")} ↗</a></label>
       </div></div>
       ${r.dgAny ? `<p class="pend">${t("edPend")}</p>` : ""}<div class="trk trh"><span>${t("side")}</span><span>${t("track")}</span><span>${t("bpm")}</span><span>${t("key")}</span><span>${t("energy")}</span><span></span><span></span><span></span></div>
       <div id="eTracks">${(r.tracks || []).map(row).join("")}</div>
@@ -1087,7 +1272,7 @@
       <div id="eListen" class="readout"></div>
       <label style="display:block;margin-top:14px;font-size:12px;color:var(--mute)">${t("notes")}<textarea id="eNotes" rows="2">${esc(r.notes || "")}</textarea></label>
       <div class="actions"><button class="btn gold" id="eSave">${t("save")}</button>${isNew ? "" : `<button class="btn" id="eStk">${t("stkOne")}</button><button class="btn ghost" id="eDel">${t("del")}</button>`}</div>`, (m) => {
-      const tracks = (r.tracks || []).map((x) => ({ ...x }));
+      const tracks = (r.tracks || []).map((x) => ({ ...x })), was0 = { tracks: JSON.stringify(tracks) }; for (const k of ["artist", "title", "label", "year", "genre", "catno", "country", "notes"]) was0[k] = String(r[k] || "").trim(); was0.notes = r.notes || ""; was0.genre = was0.genre.toLowerCase();
       const bind = () => {
         $$(".trk[data-row]", m).forEach((rowEl) => {
           const i = +rowEl.dataset.row;
@@ -1108,11 +1293,13 @@
       $("#eAdd", m).onclick = () => { tracks.push({ pos: "", title: "", bpm: 0, key: "", energy: 0 }); $("#eTracks", m).insertAdjacentHTML("beforeend", row(tracks[tracks.length - 1], tracks.length - 1)); bind(); };
       const keepIt = () => {
         if ($("#eCat", m).value.trim() && $("#eCat", m).value.trim() !== (r.catno || "") && r.dgAny) { delete r.dgAny; r.dgGuessRelease = r.discogsId; delete r.discogsId; } // you wrote your record's number: the pressing we had guessed is no longer its name, only its album
-        Object.assign(r, { artist: $("#eArtist", m).value.trim(), title: $("#eTitle", m).value.trim(), label: $("#eLabel", m).value.trim(), year: $("#eYear", m).value.trim(),
-          genre: $("#eGenre", m).value.trim().toLowerCase(), catno: $("#eCat", m).value.trim(), country: $("#eCountry", m).value.trim(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
-        delete r._new; if (isNew) st.records.push(r);
+        // only what you changed is written: what arrived meanwhile from the catalogue stays
+        const now = { artist: $("#eArtist", m).value.trim(), title: $("#eTitle", m).value.trim(), label: $("#eLabel", m).value.trim(), year: $("#eYear", m).value.trim(), genre: $("#eGenre", m).value.trim().toLowerCase(), catno: $("#eCat", m).value.trim(), country: $("#eCountry", m).value.trim(), notes: $("#eNotes", m).value };
+        for (const k in now) if (isNew || now[k] !== was0[k]) r[k] = now[k]; if (r.ttlTmp && now.title !== was0.title) delete r.ttlTmp;
+        if (isNew || JSON.stringify(tracks) !== was0.tracks) r.tracks = tracks.filter((x) => x.title || x.bpm || x.key);
+        const pic0 = r._pic; delete r._pic; delete r._new; if (isNew) st.records.push(r); if (pic0) keepPhoto(r, pic0).then(() => recolour((x) => x === r));
         if (!save()) { if (isNew) st.records = st.records.filter((x) => x !== r); return false; } // the red notice says it wasn't saved, and what you wrote stays on screen
-        closeModal(); told(t("saved")); renderCrate(); return true;
+        closeModal(); told(t("saved")); renderCrate(); if (!isNew) openRecord(r); return true;
       };
       $("#eSave", m).onclick = keepIt;
       const stk = $("#eStk", m); if (stk) stk.onclick = () => { if (keepIt()) stickerModal(r); };
@@ -1121,7 +1308,8 @@
   }
 
   $("#exportBtn").onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: "polaris-selector", v: 4, records: st.records, log: st.log, covers: fpStore }, null, 1)], { type: "application/json" });
+    const photos = {}; for (const r of st.records) if (pics.mem.has(r.id)) photos[r.id] = pics.mem.get(r.id);
+    const blob = new Blob([JSON.stringify({ app: "polaris-selector", v: 5, records: st.records, log: st.log, covers: fpStore, photos }, null, 1)], { type: "application/json" });
     const name = `polaris-selector-${new Date().toISOString().slice(0, 10)}.json`, file = new File([blob], name, { type: "application/json" });
     // inside the phone app a download goes nowhere: the share sheet saves it to Files, Mail or wherever you choose
     if (NATIVE && navigator.canShare && navigator.canShare({ files: [file] })) return void navigator.share({ files: [file], title: name }).then(() => toast(t("backup")), () => {});
@@ -1136,6 +1324,7 @@
       const was = [st.records, st.log], ids = new Set(st.records.map((r) => r.id)), lids = new Set(st.log.map((s) => s.id));
       st.records = [...st.records, ...good.filter((r) => !ids.has(r.id) && ids.add(r.id))]; st.log = [...st.log, ...(Array.isArray(j.log) ? j.log : []).filter((s) => obj(s) && s.id && !lids.has(s.id))];
       if (!save()) { [st.records, st.log] = was; save(); renderCrate(); return void (e.target.value = ""); }
+      if (obj(j.photos)) for (const id in j.photos) if (ids.has(id) && !pics.mem.has(id) && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(j.photos[id])) await pics.put(id, j.photos[id]);
       if (obj(j.covers)) { for (const id in j.covers) if (!fpStore[id] && obj(j.covers[id])) fpStore[id] = j.covers[id]; fpLib = null; }
       told(t(obj(j.covers) && !fpSave() ? "restoredNoCov" : "restored")); renderCrate();
     } catch { toast(t("badFile")); } e.target.value = "";
@@ -1409,7 +1598,7 @@
       <div><svg class="curve" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><polyline points="${target}" fill="none" style="stroke:var(--dim)" stroke-width="2" stroke-dasharray="3 5"/><polyline points="${real}" fill="none" style="stroke:var(--hot)" stroke-width="3"/>${r.tracks.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.energy || 5)}" r="5" style="fill:var(--ink)"/>`).join("")}</svg>
         <div class="subs"><span>${t("flow")} <b>${r.flow}</b></span><span>${t("fit")} <b>${r.fit}</b></span><span>${t("venues")[r.venue]}${r.mood ? " · " + t("moods")[r.mood] : ""}</span><span>${n} ${st.lang === "es" ? "discos" : "records"}</span></div></div></div>
       ${r.tracks.some((x) => x.est) ? `<p class="lede tip">${t("estNote", r.tracks.filter((x) => x.est).length)}</p>` : ""}<div class="set">${r.tracks.map((x, i) => `${i ? `<div class="mix"><span class="q ${q(x.trans)}">${t("mixQ")} ${x.trans}</span><span>${x.gap > 1.5 ? t("freeMix", Math.round(x.gap)) : `${t("pitchTo")} ${x.est || r.tracks[i - 1].est ? "~" : ""}${x.pitch > 0 ? "+" : ""}${x.pitch}%`}</span></div>` : ""}
-        <div class="slot" data-slot="${i}"><span class="n">${i + 1}</span>${x.cover ? `<img src="${esc(x.cover)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">` : `<div class="ph"></div>`}
+        <div class="slot" data-slot="${i}"><span class="n">${i + 1}</span>${cvOf(x) ? `<img src="${esc(cvOf(x))}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">` : `<div class="ph"></div>`}
           <div><b>${esc(x.title || x.record)}</b><small>${esc(x.artist)} · ${esc(x.record)} ${x.pos ? "· " + esc(x.pos) : ""}</small></div>
           <div class="r">${x.bpm ? `<span class="tag b">${x.est ? "~" : ""}${Math.round(x.bpm * 10) / 10}</span>` : ""}${x.key ? `<span class="tag k">${x.key}</span>` : ""}${x.energy ? `<span class="tag">${x.est ? "~" : ""}E${x.energy}</span>` : ""}<button class="btn ghost sm" data-swap="${i}">${t("swap")}</button></div>
           ${openAlt === i ? `<div class="alts">${S.suggest(st.records, r.tracks[i - 1], r.tracks[i + 1], st.oracle, new Set(r.tracks.map((z) => z.rid)), 3).map((s) => `<div class="alt" data-pick="${s.t.rid}:${s.t.ti}"><span class="tag">${Math.round(s.s)}</span><b>${esc(s.t.title || s.t.record)}</b><small>${esc(s.t.artist)} · ${s.t.bpm ? Math.round(s.t.bpm) : "–"} · ${s.t.key || "–"}</small></div>`).join("")}</div>` : ""}</div>`).join("")}</div>
@@ -1437,10 +1626,10 @@
     if (!full()) { el.innerHTML = `<div class="empty"><div class="disc"></div><p>${t("limitBooth")}</p><button class="btn gold" id="bPro">${t("buy")}</button></div>`; $("#bPro").onclick = proModal; return; }
     const b = st.booth; if (b && b.tracks) b.i = Math.max(0, Math.min(b.i | 0, b.tracks.length - 1)); if (!b || !b.tracks || !b.tracks.length) { el.innerHTML = `<div class="empty"><div class="disc"></div><p>${t("boothEmpty")}</p></div>`; return; }
     const x = b.tracks[b.i], nx = b.tracks[b.i + 1];
-    el.innerHTML = `<div class="booth"><div class="platter" id="platter">${x.cover ? `<img src="${esc(x.cover)}" alt="">` : `<div class="lab"></div>`}</div>
+    el.innerHTML = `<div class="booth"><div class="platter" id="platter">${cvOf(x) ? `<img src="${esc(cvOf(x))}" alt="" onerror="this.remove()">` : `<div class="lab"></div>`}</div>
       <div class="now"><small>${t("nowPlaying")} · ${b.i + 1}/${b.tracks.length}</small><h2>${esc(x.title || x.record)}</h2><div class="by">${esc(x.artist)} · ${esc(x.record)} ${x.pos ? "· " + esc(x.pos) : ""}</div>
         <div class="big3"><div><b>${x.bpm ? Math.round(x.bpm * (1 + (x.pitch || 0) / 100) * 10) / 10 : "–"}</b>BPM</div><div><b>${x.pitch > 0 ? "+" : ""}${x.pitch || 0}%</b>PITCH</div><div><b>${x.key || "–"}</b>${st.lang === "es" ? "TONO" : "KEY"}</div><div><b>${x.energy || "–"}</b>${st.lang === "es" ? "ENERGÍA" : "ENERGY"}</div></div>
-        ${nx ? `<small>${t("upNext")}</small><div class="next">${nx.cover ? `<img src="${esc(nx.cover)}" alt="">` : `<div class="ph"></div>`}<div><b>${esc(nx.title || nx.record)}</b><br><small>${esc(nx.artist)} · ${nx.gap > 1.5 ? t("freeMix", Math.round(nx.gap)) : `${t("pitchTo")} ${nx.pitch > 0 ? "+" : ""}${nx.pitch}%`} · ${nx.key || "–"} · ${t("mixQ")} ${nx.trans}</small></div></div>` : `<small>${t("end")}</small>`}
+        ${nx ? `<small>${t("upNext")}</small><div class="next">${cvOf(nx) ? `<img src="${esc(cvOf(nx))}" alt="" onerror="this.remove()">` : `<div class="ph"></div>`}<div><b>${esc(nx.title || nx.record)}</b><br><small>${esc(nx.artist)} · ${nx.gap > 1.5 ? t("freeMix", Math.round(nx.gap)) : `${t("pitchTo")} ${nx.pitch > 0 ? "+" : ""}${nx.pitch}%`} · ${nx.key || "–"} · ${t("mixQ")} ${nx.trans}</small></div></div>` : `<small>${t("end")}</small>`}
         <div class="bctl"><button class="btn ghost" id="bPrev" ${b.i ? "" : "disabled"}>${t("prev")}</button><button class="btn gold big" id="bNext" ${nx ? "" : "disabled"}>${t(nx ? "nextB" : "setDone")}</button><button class="btn ghost fire ${x.fire ? "on" : ""}" id="bFire">✦ ${t("fireT")}</button><span class="timer" id="bTime"></span></div></div></div>`;
     $("#bPrev").onclick = () => { b.i--; save(); renderBooth(); };
     $("#bNext").onclick = () => { b.i++; save(); renderBooth(); };
