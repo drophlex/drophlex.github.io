@@ -1,0 +1,12 @@
+// matar la app en momentos distintos, con copia nativa lenta
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});const disk={text:'',lag:0};
+await c.exposeFunction('__save',async t=>{if(disk.lag)await new Promise(r=>setTimeout(r,disk.lag));disk.text=t;return true});await c.exposeFunction('__load',()=>({text:disk.text,before:''}));
+await c.addInitScript(()=>{const PV={available:async()=>({text:true,codes:true,cam:false}),analyze:async()=>({lines:[],codes:[]}),clipRead:async()=>({text:''}),clipLink:async()=>({link:false}),crateSave:async({text})=>window.__save(text),crateLoad:async()=>window.__load()};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{PolarisVision:PV},registerPlugin:()=>PV}});
+await c.route(/^https?:\/\/(?!localhost)/,r=>r.abort());let p;const open=async()=>{p=await c.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));await p.goto('http://localhost:8123/selector/');await p.waitForTimeout(900);await p.click('#mclose',{timeout:500}).catch(()=>{})};
+const st=()=>p.evaluate(()=>{for(const k of Object.keys(localStorage)){try{const j=JSON.parse(localStorage[k]);if(j.records)return {n:j.records.length,ids:new Set(j.records.map(r=>r.id)).size,rev:j.rev}}catch{}}return {n:0,ids:0}});
+await open();
+for(const ms of [0,5,20,60,150,400,900]){await p.setInputFiles('#importFile','/tmp/big.json');await p.waitForTimeout(ms);await p.close();await open();const a=await st();await p.setInputFiles('#importFile','/tmp/big.json');await p.waitForTimeout(900);const z=await st();console.log('importar 1500, matar a los',ms,'ms →',a.n,'| repetir →',z.n,'únicos',z.ids);await p.evaluate(()=>localStorage.clear());disk.text='';await p.close();await open()}
+await p.setInputFiles('#importFile','/tmp/big.json');await p.waitForTimeout(1200);disk.lag=1500;
+await p.fill('#filter','1499');await p.waitForTimeout(400);await p.locator('#crateGrid .card').first().click();await p.waitForTimeout(200);await p.click('#eDel');await p.waitForTimeout(50);await p.close();await new Promise(r=>setTimeout(r,2500));disk.lag=0;await open();console.log('borrar con copia lenta y matar → ',await st(),'telefono',JSON.parse(disk.text).records.length);
+await b.close()})().catch(e=>console.log(e.message));

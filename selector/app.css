@@ -575,7 +575,7 @@ nav button svg{width:23px;height:23px;display:none}nav button span{display:block
   #nav{position:fixed;z-index:40;left:0;right:0;bottom:0;width:auto;margin:0;order:0;flex:none;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:6px max(6px,var(--sar)) calc(6px + var(--sab)) max(6px,var(--sal));background:var(--paper);border:0;border-top:1px solid var(--line);overflow:visible}
   #nav button{min-width:0;min-height:50px;padding:5px 2px 3px;align-items:center;justify-content:flex-end;gap:4px;border:0;font:600 11.5px/1.1 var(--sans);color:var(--mute)}#nav button svg{display:block}#nav button.on{color:var(--ink)}#nav button.on svg{stroke-width:2.2}
   #nav #navScan{margin:0;padding:0 2px 3px;background:none;color:var(--ink);border-radius:0}#navScan i{display:grid;place-items:center;width:58px;height:58px;margin-top:-26px;border-radius:50%;background:var(--act);color:#fff;box-shadow:0 0 0 5px var(--paper),0 6px 16px rgba(255,77,26,.35)}#navScan i svg{width:28px!important;height:28px!important;stroke-width:1.9}#navScan:active i{transform:scale(.95)}
-  body{padding-bottom:calc(84px + var(--sab))}.toast{bottom:calc(104px + var(--sab))}.kbOn #nav{display:none}
+  body{padding-bottom:calc(84px + var(--sab))}.toast{bottom:auto;top:calc(76px + var(--sat));transform:translate(-50%,-20px)}.toast.on{transform:translate(-50%,0)}.kbOn #nav{display:none}
   .has .scanBtn,.has .addrow{display:none}
   /* on stage: what plays, what's next and the button, all in reach of one thumb */
   html[data-view=booth]{background:#161617}html[data-view=booth] footer{display:none}

@@ -151,17 +151,21 @@
   const st = (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } })();
   st.records ||= []; st.log ||= []; st.first ||= Date.now(); st.lang ||= (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
   st.oracle ||= { venue: "club", mood: "groovy", count: 10, range: 8, keylock: false }; st.listens ||= { m: "", n: 0 };
+  /** what this copy said when the app opened: the start compares against it, not against what was touched since */
+  const born = { rev: st.rev || 0, rec: new Map(st.records.map((r) => [r.id, JSON.stringify(r)])), log: new Map(st.log.map((r) => [r.id, JSON.stringify(r)])) };
   /** the crate goes to the phone's storage. If there's no room, the cover memory (it can be learned again) makes way; if that isn't enough, we say so: never pretend */
   /** the phone's own copy, in a file outside the web view (whose storage the phone may empty). `rev` tells which of the two is newer */
-  const box = { ok: false, ready: false, h: 0, plug: () => { try { const p = nativePlugin("PolarisVision"); return p && p.crateSave ? p : null; } catch { return null; } },
+  const box = { ok: false, ready: false, h: 0, wait: null, plug: () => { try { const p = nativePlugin("PolarisVision"); return p && p.crateSave ? p : null; } catch { return null; } },
     write() { clearTimeout(box.h); box.h = 0; if (!box.ready) return Promise.resolve(false); return box.plug().crateSave({ text: JSON.stringify(st) }).then(() => (box.ok = true), () => (box.ok = false)); } };
   const save = () => {
     st.rev = (st.rev || 0) + 1; const put = () => { try { const j = JSON.stringify(st); localStorage.setItem(LS, j); return localStorage.getItem(LS) === j; } catch { return false; } };
     let ok = put(); if (!ok) { try { localStorage.removeItem("polaris-selector-fp"); } catch {} ok = put(); }
     if (ok) { if (box.ready && !box.h) box.h = setTimeout(box.write, 500); }
-    else if (box.ready && box.ok) { ok = true; box.write().then((y) => { if (!y) notSaved(false); }); } // the web view is full, the phone isn't
+    else if (box.ready && box.ok) { const w = box.wait = box.write().then((y) => { if (box.wait === w) box.wait = null; notSaved(y); return y; }); return true; } // the web view is full, the phone isn't: nobody says "saved" until the phone confirms it
     return notSaved(ok);
   };
+  /** good news about something saved waits for the confirmation */
+  const told = (m) => (box.wait ? box.wait.then((y) => { if (y) toast(m); }) : toast(m));
   const notSaved = (ok) => {
     const b = document.getElementById("unsaved");
     if (ok) { if (b) b.remove(); } else if (!b && document.body) { document.body.insertAdjacentHTML("beforeend", `<div id="unsaved" role="alert"><span></span><button type="button"></button></div>`); const e = document.getElementById("unsaved"); const say = (k) => (W[st.lang] || W.en)[k]; e.firstChild.textContent = say("noRoom"); e.lastChild.textContent = say("noRoomB"); e.lastChild.onclick = () => $("#exportBtn").click(); }
@@ -234,7 +238,7 @@
     const id = ["crate", "oracle", "booth", "journal", "tools"].includes(v) ? v : "crate";
     $$(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + id));
     $$("#nav button").forEach((b) => { const on = b.dataset.v === (id === "journal" ? "oracle" : id); b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); }); document.documentElement.dataset.view = id;
-    if (route.was !== id) { route.was = id; scrollTo(0, 0); }
+    if (route.was !== id) { if (route.was) stopListen(); route.was = id; scrollTo(0, 0); }
     ({ crate: renderCrate, oracle: renderOracle, booth: renderBooth, journal: renderJournal, tools: renderTools })[id]();
   }
   $$("#nav button[data-v]").forEach((b) => b.onclick = () => { if (location.hash === "#" + b.dataset.v) scrollTo({ top: 0, behavior: "smooth" }); location.hash = b.dataset.v; });
@@ -443,7 +447,7 @@
     // which pressing? Certain only when it was chosen, came in an exact link, or there is no other. A barcode can be shared
     const sure = !c.some && (c.n <= 1 || c.exact || c.picked);
     const rec = dgRecord({ id: c.id, title: c.title, artists: [{ name: c.artist }], year: c.year, country: c.country, labels: [{ name: c.label, catno: c.catno }], cover_image: c.cover, styles: c.styles, genres: c.genres }, sure ? extra : { ...extra, dgAny: true }); // dgAny: the album is certain, the pressing isn't
-    if (!keep(rec)) return null; if (!quiet) toast(t("added")); renderCrate(); dgFill(); learnCovers(); setTimeout(findCovers, 800); return rec;
+    if (!keep(rec)) return null; if (!quiet) told(t("added")); renderCrate(); dgFill(); learnCovers(); setTimeout(findCovers, 800); return rec;
   }
 
   /** what was copied: the phone's own clipboard in the app, the browser's elsewhere */
@@ -477,7 +481,7 @@
       (j.media || []).forEach((m, mi) => (m.tracks || []).forEach((tr) => tracks.push({ pos: tr.number || `${mi + 1}.${tr.position}`, title: tr.title, bpm: 0, key: "", energy: 0 })));
       const rec = { id: uid(), mbid: id, artist: (j["artist-credit"] || []).map((a) => a.name + (a.joinphrase || "")).join(""), title: j.title, label: ((j["label-info"] || [])[0] || {}).label?.name || "",
         year: (j.date || "").slice(0, 4), genre, cover: `https://coverartarchive.org/release/${id}/front-250`, tracks, added: Date.now(), ...(j.barcode ? { barcode: j.barcode } : {}), ...extra };
-      if (!keep(rec)) return null; if (!quiet) toast(t("added")); renderCrate(); learnCovers(); return rec;
+      if (!keep(rec)) return null; if (!quiet) told(t("added")); renderCrate(); learnCovers(); return rec;
     } catch { toast(t("noRes")); return null; }
   }
 
@@ -989,7 +993,7 @@
       <button class="btn gold big">${d.user ? t("dgSync") : t("dgGo")}</button><p id="dgM" class="lede" role="status"></p></form>${dgCredit()}
       <label class="btn ghost sm" style="margin-top:6px;white-space:normal;text-align:left;line-height:1.3">${t("dgCsv")}<input type="file" id="dgCsv" accept=".csv,text/csv" hidden></label></div>`, (m) => {
       $("#dgT", m).value = sessionToken;
-      const msg = $("#dgM", m), done = (res) => { msg.innerHTML = res.added ? t("dgDone", res.added, res.known) + (res.capped ? " " + t("dgLimit", FREE.records) : "") : t("dgNone"); if (res.added) toast(t("added")); };
+      const msg = $("#dgM", m), done = (res) => { msg.innerHTML = res.added ? t("dgDone", res.added, res.known) + (res.capped ? " " + t("dgLimit", FREE.records) : "") : t("dgNone"); if (res.added) told(t("added")); };
       $("#dgF", m).onsubmit = async (e) => {
         e.preventDefault(); const user = $("#dgU", m).value.trim().replace(/^.*discogs\.com\/(user\/)?/i, "").replace(/\/.*$/, ""), token = $("#dgT", m).value.trim(); if (!user) return;
         sessionToken = token; lookCache.clear(); st.discogs = { user }; save(); const btn = $("button.gold", m); btn.disabled = true; const list = [];
@@ -1092,11 +1096,11 @@
           genre: $("#eGenre", m).value.trim().toLowerCase(), catno: $("#eCat", m).value.trim(), country: $("#eCountry", m).value.trim(), notes: $("#eNotes", m).value, tracks: tracks.filter((x) => x.title || x.bpm || x.key) });
         delete r._new; if (isNew) st.records.push(r);
         if (!save()) { if (isNew) st.records = st.records.filter((x) => x !== r); return false; } // the red notice says it wasn't saved, and what you wrote stays on screen
-        closeModal(); toast(t("saved")); renderCrate(); return true;
+        closeModal(); told(t("saved")); renderCrate(); return true;
       };
       $("#eSave", m).onclick = keepIt;
       const stk = $("#eStk", m); if (stk) stk.onclick = () => { if (keepIt()) stickerModal(r); };
-      const del = $("#eDel", m); if (del) del.onclick = () => { const was = [st.records, st.dgSkip]; if (r.discogsId) { st.dgSkip = [...new Set([...(st.dgSkip || []), r.discogsId])]; } st.records = st.records.filter((x) => x !== r); if (!save()) { [st.records, st.dgSkip] = was; return; } closeModal(); toast(t("deleted")); renderCrate(); };
+      const del = $("#eDel", m); if (del) del.onclick = () => { const was = [st.records, st.dgSkip]; if (r.discogsId) { st.dgSkip = [...new Set([...(st.dgSkip || []), r.discogsId])]; } st.records = st.records.filter((x) => x !== r); if (!save()) { [st.records, st.dgSkip] = was; return; } closeModal(); told(t("deleted")); renderCrate(); };
     });
   }
 
@@ -1117,7 +1121,7 @@
       st.records = [...st.records, ...good.filter((r) => !ids.has(r.id) && ids.add(r.id))]; st.log = [...st.log, ...(Array.isArray(j.log) ? j.log : []).filter((s) => obj(s) && s.id && !lids.has(s.id))];
       if (!save()) { [st.records, st.log] = was; save(); renderCrate(); return void (e.target.value = ""); }
       if (obj(j.covers)) { for (const id in j.covers) if (!fpStore[id] && obj(j.covers[id])) fpStore[id] = j.covers[id]; fpLib = null; }
-      toast(t(obj(j.covers) && !fpSave() ? "restoredNoCov" : "restored")); renderCrate();
+      told(t(obj(j.covers) && !fpSave() ? "restoredNoCov" : "restored")); renderCrate();
     } catch { toast(t("badFile")); } e.target.value = "";
   };
   $("#demoBtn").onclick = () => {
@@ -1285,13 +1289,16 @@
 
   // ------------------------------------------------------------ listen
   let micStream = null, micCtx = null, micTick = 0;
-  function stopListen() { clearInterval(micTick); if (micStream) micStream.getTracks().forEach((x) => x.stop()); if (micCtx) micCtx.close().catch(() => {}); micStream = micCtx = null; $$(".orb").forEach((o) => o.classList.remove("on")); }
+  let ear = 0; // each listen has its number: one that was closed while the phone asked for the microphone never starts
+  function stopListen() { ear++; clearInterval(micTick); if (micStream) micStream.getTracks().forEach((x) => x.stop()); if (micCtx) micCtx.close().catch(() => {}); micStream = micCtx = null; $$(".orb").forEach((o) => o.classList.remove("on")); }
   async function listen(out, done, hint = "", secs = 20) {
     const m = new Date().toISOString().slice(0, 7); if (st.listens.m !== m) st.listens = { m, n: 0 };
     if (!full() && st.listens.n >= FREE.listens) { upsell(t("listenLimit", FREE.listens)); return; }
-    stopListen();
-    try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
-    catch { out.innerHTML = t("micNo"); return; }
+    stopListen(); const my = ear; let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+    catch { if (my === ear) out.innerHTML = t("micNo"); return; }
+    if (my !== ear || !out.isConnected) { stream.getTracks().forEach((x) => x.stop()); return; }
+    micStream = stream;
     micCtx = new (window.AudioContext || window.webkitAudioContext)();
     const src = micCtx.createMediaStreamSource(micStream), proc = micCtx.createScriptProcessor(4096, 1, 1), chunks = []; let got = 0;
     const total = Math.round(micCtx.sampleRate * secs);
@@ -1301,11 +1308,12 @@
     proc.onaudioprocess = (e) => {
       if (got >= total) return; const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d)); got += d.length;
       if (got >= total) {
-        const sr0 = micCtx.sampleRate; stopListen();
+        const sr0 = micCtx.sampleRate; stopListen(); const end = ear;
         const pcm = new Float32Array(got); let o = 0; for (const c of chunks) { pcm.set(c, o); o += c.length; }
         const step = sr0 >= 88000 ? 4 : 2, sr = sr0 / step, ds = new Float32Array(Math.floor(pcm.length / step));
         for (let i = 0; i < ds.length; i++) { let s = 0; for (let k = 0; k < step; k++) s += pcm[i * step + k]; ds[i] = s / step; }
         setTimeout(() => {
+          if (end !== ear || !out.isConnected) return;
           // the genre says how that music is counted: drum & bass at 174, not at 87
           const T = S.detectTempo(ds, sr), key = S.detectKey(ds, sr), g = hint && S.estimate(hint).bpm; let bpm = T.bpm;
           if (g && T.alt && Math.abs(Math.log2(T.alt / g)) + 0.1 < Math.abs(Math.log2(bpm / g))) bpm = T.alt;
@@ -1401,7 +1409,7 @@
       if (r.logged && st.log.some((x) => x.id === r.logged)) return void toast(t("already2")); // the same set, twice
       if (!full() && st.log.length >= FREE.sets) { upsell(t("limitSet", FREE.sets)); return; }
       const was = st.log, id = uid(); st.log = [{ id, at: Date.now(), venue: r.venue, mood: r.mood, score: r.score, rating: 0, notes: "", tracks: r.tracks.map((x) => ({ rid: x.rid, ti: x.ti, title: x.title, artist: x.artist, record: x.record, bpm: x.bpm, key: x.key, energy: x.energy, pitch: x.pitch, trans: x.trans, gap: x.gap, cover: x.cover })) }, ...st.log];
-      r.logged = id; if (save()) toast(t("saved")); else { st.log = was; delete r.logged; }
+      r.logged = id; if (save()) told(t("saved")); else { st.log = was; delete r.logged; }
     };
     $("#toBooth").onclick = () => { st.booth = { tracks: r.tracks, i: 0, start: Date.now() }; save(); location.hash = "booth"; };
     if (scroll) $("#setOut").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1501,11 +1509,14 @@
   (async () => {
     const p = NATIVE && box.plug(); if (!p) return; const r = await p.crateLoad().catch(() => null); if (!r) return;
     const read = (x) => { try { const j = JSON.parse(x); return j && Array.isArray(j.records) ? j : null; } catch { return null; } }, own = read(r.text) || read(r.before);
-    if (own && (own.rev || 0) > (st.rev || 0)) {
-      const back = own.records.length - st.records.length, mine = st.records.filter((x) => !own.records.some((y) => y.id === x.id)), was = st.rev || 0;
-      for (const k of Object.keys(st)) delete st[k]; Object.assign(st, own); st.log ||= []; st.oracle ||= { venue: "club", mood: "groovy", count: 10, range: 8, keylock: false }; st.listens ||= { m: "", n: 0 }; st.lang ||= "en";
-      if (!was) st.records.push(...mine); // added in the instant before this copy arrived
-      if (st.storePro) isPro = true; paintWords(); route(); if (back > 0) toast(t("fromPhone", own.records.length));
+    if (own && (own.rev || 0) > born.rev) {
+      // the phone's copy is the base; on top of it goes only what was added, changed or deleted since the app opened
+      const over = (was, now, base) => { const ids = new Set(now.map((x) => x.id)), mine = new Map(now.filter((x) => was.get(x.id) !== JSON.stringify(x)).map((x) => [x.id, x])), gone = new Set([...was.keys()].filter((id) => !ids.has(id)));
+        const out = base.filter((x) => !gone.has(x.id)).map((x) => { const y = mine.get(x.id); mine.delete(x.id); return y || x; }); return { fresh: [...mine.values()], out }; };
+      const R = over(born.rec, st.records, own.records), L = over(born.log, st.log, own.log || []), back = own.records.length - born.rec.size, now = { ...st };
+      for (const k of Object.keys(st)) delete st[k]; Object.assign(st, now, own, { records: [...R.out, ...R.fresh], log: [...L.fresh, ...L.out], rev: Math.max(own.rev, now.rev || 0) + 1 });
+      if (now.trialStart && !own.trialStart) st.trialStart = now.trialStart; if (now.trialOffered) st.trialOffered = now.trialOffered; if (now.storePro) st.storePro = now.storePro;
+      if (st.storePro) isPro = true; if ($("#modal").hidden) { paintWords(); route(); } else renderCrate(); if (back > 0) toast(t("fromPhone", own.records.length));
     }
     box.ready = true; await box.write(); try { localStorage.setItem(LS, JSON.stringify(st)); } catch {}
   })();
