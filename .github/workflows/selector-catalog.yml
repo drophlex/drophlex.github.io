@@ -4,6 +4,7 @@ on:
     inputs:
       reuse: { description: "make the forgiving index from the catalogue already published (no download from Discogs)", type: boolean, default: false }
       limit_gb: { description: "read only the first N GB of the dump (0 = all)", default: "0" }
+      trial: { description: "build it and leave it beside the live one, without switching the server to it", type: boolean, default: false }
   schedule: [{ cron: "23 9 6 * *" }]
   push:
     branches: [main]
@@ -50,7 +51,8 @@ jobs:
         run: |
           gh release view selector-catalog >/dev/null 2>&1 || gh release create selector-catalog --title "Selector vinyl catalogue" --notes "Built from the Discogs monthly data dump (CC0)." --latest=false
           # the files first, the pointer last: the server only sees a finished catalogue
-          gh release upload selector-catalog /tmp/o/catalog-$N.bin /tmp/o/words-$N.bin --clobber
+          gh release upload selector-catalog /tmp/o/catalog-$N.bin /tmp/o/words-$N.bin /tmp/o/vocab-$N.bin --clobber
+          if [ "${{ inputs.trial }}" = true ]; then echo "trial edition $N: current.txt stays as it was"; exit 0; fi
           gh release upload selector-catalog /tmp/o/current.txt --clobber
           # keep the previous edition, drop the older ones (catalog.bin stays while old servers use it)
-          for k in catalog words; do gh release view selector-catalog --json assets -q '.assets | sort_by(.createdAt) | .[].name' | grep "^$k-" | head -n -2 | xargs -r -n1 gh release delete-asset selector-catalog -y; done
+          for k in catalog words vocab; do gh release view selector-catalog --json assets -q '.assets | sort_by(.createdAt) | .[].name' | grep "^$k-" | head -n -2 | xargs -r -n1 gh release delete-asset selector-catalog -y; done
