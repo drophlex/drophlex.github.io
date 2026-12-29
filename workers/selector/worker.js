@@ -170,7 +170,8 @@ async function forgiving(q, t, wt, ctx) {
   const block = (n, text) => { if (!mem.has(n)) { const a = wt.O[n], b = wt.O[n + 1]; mem.set(n, b > a ? (text ? cached(`w${wt.O[0]}.${wt.O[wt.nP + wt.nV]}/${n}`, () => range(a, b, WORDS()), ctx) : ctx.left-- > 14 ? range(a, b, WORDS()) : Promise.reject(new Error("spent"))).then((z) => new Response(new Response(z).body.pipeThrough(new DecompressionStream("gzip")))[text ? "text" : "json"]()).catch((e) => spent(e) && (text ? "" : {})) : Promise.resolve(text ? "" : {})); } return mem.get(n); };
   const pair = async (a, b) => { const d = new DataView(await crypto.subtle.digest("SHA-1", enc.encode([a, b].sort().join("|")))), j = await block(d.getUint32(0) % wt.nP), k = d.getUint32(4).toString(36); return Object.hasOwn(j, k) ? j[k].split(" ") : []; };
   /** the words of the catalogue closest to this one: [word, edits, how common] */
-  const spell = async (w0) => {
+  const spelt = new Map(), spell = (w) => { if (!spelt.has(w)) spelt.set(w, spell1(w)); return spelt.get(w); };
+  const spell1 = async (w0) => {
     const seen = new Map(), w1 = undigit(w0), first = { l: "i", i: "l", o: "c", c: "o", q: "o", v: "u", u: "v" }[w1[0]];
     const near = async (w, letter, cost) => {
       const a = A36.indexOf(letter), max = w.length < 4 ? 0 : w.length < 7 ? 1 : 2, [, c1, c2] = w;
@@ -185,15 +186,45 @@ async function forgiving(q, t, wt, ctx) {
     if (first && w1.length > 3 && ![...seen.values()].some((x) => x[1] <= 1.2)) await near(first + w1.slice(1), first, 0.5);
     return [...seen.values()].sort((a, b) => (a[1] - b[1]) * 5 + (b[2] - a[2])).slice(0, 4);
   };
-  const T = tokens(q, 6), hits = new Map(), ok = new Set(), alt = new Map(T.map((w) => [w, [w]]));
+  /** how common these words are (0…35), all of the same first letter, in one pass over that letter's list */
+  const esc = (x) => x.replace(/[^\p{L}\p{N}]/gu, "");
+  const common = async (l) => { const by = new Map(), out = new Map(); for (const w of l) if (w) by.set(w[0], (by.get(w[0]) || new Set()).add(w)); await Promise.all([...by].map(async ([c, S]) => { const a = A36.indexOf(c), x = await block(wt.nP + (a < 0 ? 36 : a), true); if (typeof x !== "string") return; for (const m of x.matchAll(new RegExp(`(?<=^| )(${[...S].map(esc).join("|")})([0-9a-z])(?= |$)`, "gu"))) out.set(m[1], A36.indexOf(m[2])); })); return out; };
+  /** the most used word one letter away from this one */
+  const almost = async (w) => { const a = A36.indexOf(w[0]), x = await block(wt.nP + (a < 0 ? 36 : a), true); if (typeof x !== "string") return null; const v = undigit(w), P = new Set([v]); for (let i = 1; i < w.length; i++) { P.add(v.slice(0, i) + "[^ ]" + v.slice(i + 1)); P.add(v.slice(0, i) + v.slice(i + 1)); P.add(v.slice(0, i) + "[^ ]" + v.slice(i)); if (i + 1 < w.length) P.add(v.slice(0, i) + v[i + 1] + v[i] + v.slice(i + 2)); }
+    let best = null; for (const m of x.matchAll(new RegExp(`(?<=^| )(${[...P].join("|")})([0-9a-z])(?= |$)`, "gu"))) { const n = A36.indexOf(m[2]); if (!best || n > best[1]) best = [m[1], n]; } return best; };
+  /** two words the camera read as one: "stereosignos", "prince1999", "thebeatles". Both halves have to be words people really use */
+  const split = async (w, deep = 0) => {
+    const cuts = []; for (let i = 1; i < w.length; i++) cuts.push([w.slice(0, i), w.slice(i)]);
+    const F = await common([w, ...cuts.map((x) => x[0])]), num = (x) => /^\d+$/.test(x), val = (x, M) => STOP.has(x) ? 14 : num(x) ? (x.length > 1 ? 14 : 5) : x.length > 2 || x.length === 2 && (M.get(x) ?? 0) > 14 ? M.get(x) ?? -1 : -1;
+    const good = cuts.filter(([a]) => val(a, F) >= 0).sort((x, y) => Math.min(val(y[0], F), 14) + y[0].length - Math.min(val(x[0], F), 14) - x[0].length);
+    const G = await common(good.map((x) => x[1]).filter((x, _, l) => new Set(l.slice(0, 9).map((y) => y[0])).has(x[0]))); let best = null;
+    const put = (a, b, f, g) => { const sc = Math.min(f, g) * 2 + Math.max(f, g) * 0.3 + Math.min(a.length, b.length, 5) * 1.2; if (!best || sc > best[0]) best = [sc, a, b]; };
+    for (const [a, b] of good) { const g = val(b, G); if (g >= 0) put(a, b, val(a, F), g); }
+    if (!best) for (const [a, b] of good.filter((x) => x[1].length > 4).slice(0, 2)) { const n = await almost(b); if (n && n[1] > 3) put(a, n[0], val(a, F), n[1] - 3); }
+    // the mistake is in the first half: the second one, read from the end, tells where to cut
+    if (!best && w.length > 8) { const back = cuts.filter((x) => x[0].length > 4 && x[1].length > 3).reverse(), K = await common(back.map((x) => x[1]).filter((x, i, l) => new Set(l.map((y) => y[0]).slice(0, 6)).has(x[0]))); const c = back.filter((x) => (K.get(x[1]) ?? -1) > 3).sort((x, y) => K.get(y[1]) + 2 * y[1].length - K.get(x[1]) - 2 * x[1].length).slice(0, 2);
+      for (const [a, b] of c) { const n = await almost(a); if (n && n[1] > 3) put(n[0], b, n[1] - 3, K.get(b)); } }
+    // three words or more: "davidbowieheroes"
+    if (!best && !deep && w.length > 11) for (const [a, b] of good.filter((x) => x[1].length > 6 && (STOP.has(x[0]) || val(x[0], F) > 8)).slice(0, 3)) { const rest = await split(b, 1); if (rest) return [a, ...rest]; }
+    const whole = F.get(w) ?? -1; return best && (whole < 0 || best[0] > whole * 2 + 12) ? [best[1], best[2]] : null;
+  };
+  let T = tokens(q, 6); const hits = new Map(), ok = new Set(), alt = new Map(T.map((w) => [w, [w]]));
   const look = async (list) => { await Promise.all(list.map(async ([a, b, A, B]) => { const l = await pair(a, b); if (l.length) { ok.add(A); ok.add(B); } l.forEach((r, i) => { const o = hits.get(r) || { n: 0, i: 99 }; o.n++; o.i = Math.min(o.i, i); hits.set(r, o); }); })); };
   const best = () => Math.max(0, ...[...hits.values()].map((h) => h.n));
+  /** takes apart the words that were glued together; true if any was */
+  const apart = async (l) => { let did = false; for (const w of l.filter((x) => x.length > 5).sort((a, b) => b.length - a.length).slice(0, 2)) { // first the simple explanation: one word with a slip in it
+    const s = await spell(w); if (s.some((x) => x[0] !== w && x[1] <= (w.length < 8 ? 1.2 : 2) && x[2] >= 3 && x[2] > (s.find((y) => y[0] === w)?.[2] ?? -1))) continue;
+    const two = await split(w); if (!two) continue; did = true; for (const x of [...two]) if (x.length > 7 && !((await common([x])).get(x) > 2)) { const again = await split(x); if (again) two.splice(two.indexOf(x), 1, ...again); }
+    T = [...new Set(T.flatMap((x) => (x === w ? two : [x])))].filter((x, _, a) => !STOP.has(x) || a.every((y) => STOP.has(y))); two.forEach((x) => alt.set(x, [x])); } return did; };
+  if (T.length === 1 && T[0].length > 6 && !(await rd.look("t" + keyOf(T[0]))).length && !(await rd.look("a" + keyOf(T[0]))).length) await apart([T[0]]);
   if (T.length > 1) {
     const P = []; for (let i = 0; i + 1 < T.length; i++) P.push([T[i], T[i + 1], T[i], T[i + 1]]); if (T.length > 2) P.push([T[0], T.at(-1), T[0], T.at(-1)]);
     await look(P.slice(0, 5));
     if (best() < Math.min(P.length, 5) && T.length <= 5) {
       // something doesn't fit: which words exist, and what could the others be?
-      const bad = T.filter((w) => !ok.has(w)); await Promise.all((bad.length ? bad : T).slice(0, 4).map(async (w) => { const s = await spell(w), self = s.find((x) => x[0] === w), more = s.filter((x) => x[0] !== w && (!self || x[2] > self[2] + 3 || !ok.has(w))).map((x) => x[0]); alt.set(w, self || !more.length ? [w, ...more.slice(0, 2)] : more.slice(0, 3)); }));
+      let bad = T.filter((w) => !ok.has(w));
+      if (await apart(bad.length ? bad : T)) { const Q = []; for (let i = 0; i + 1 < T.length; i++) Q.push([T[i], T[i + 1], T[i], T[i + 1]]); if (T.length > 2) Q.push([T[0], T.at(-1), T[0], T.at(-1)]); await look(Q.filter((a) => !P.some((b) => b[0] === a[0] && b[1] === a[1])).slice(0, 5)); bad = T.filter((w) => !ok.has(w)); }
+      if (bad.length || best() < 2 && T.length > 2) await Promise.all((bad.length ? bad : T).slice(0, 4).map(async (w) => { const s = await spell(w), self = s.find((x) => x[0] === w), more = s.filter((x) => x[0] !== w && (!self || x[2] > self[2] + 3 || !ok.has(w))).map((x) => x[0]); alt.set(w, self || !more.length ? [w, ...more.slice(0, 2)] : more.slice(0, 3)); }));
       const N = []; for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) for (const a of alt.get(T[i])) for (const b of alt.get(T[j])) if (a !== b && !(a === T[i] && b === T[j] && P.some((p) => p[0] === a && p[1] === b))) N.push([a, b, T[i], T[j], alt.get(T[i]).indexOf(a) + alt.get(T[j]).indexOf(b) + (j - i > 1 ? 0.5 : 0)]);
       await look(N.sort((a, b) => a[4] - b[4]).slice(0, 6));
     }
@@ -210,7 +241,7 @@ async function forgiving(q, t, wt, ctx) {
     }
     const r = row(al, top[1]), k = r.master_id || "r" + r.id, o = out.get(k); r.fit = top[2]; if (!o || o[0] < top[0]) out.set(k, [top[0], r]);
   };
-  if (T.length > 1 && T.length < 5) (await rd.look("t" + keyOf(q))).slice(0, 2).forEach((x) => { const [a, b] = x.split(".").map(Number), k = a.toString(36) + "." + b.toString(36), o = hits.get(k) || { n: 0, i: 0 }; o.n += 2; hits.set(k, o); });
+  if (words(q).length > 1 && T.length < 5) (await rd.look("t" + keyOf(q))).slice(0, 2).forEach((x) => { const [a, b] = x.split(".").map(Number), k = a.toString(36) + "." + b.toString(36), o = hits.get(k) || { n: 0, i: 0 }; o.n += 2; hits.set(k, o); });
   const top = [...hits].sort((a, b) => b[1].n - a[1].n || a[1].i - b[1].i).slice(0, 14), shards = new Set();
   await Promise.all(top.filter(([r]) => { const s = r.split(".")[0]; if (shards.has(s)) return true; if (shards.size >= 6) return false; shards.add(s); return true; }).map(async ([ref]) => {
     const [s, i] = ref.split(".").map((x) => parseInt(x, 36)), j = await rd.shard(s); for (const k in j) for (const al of j[k]) if (al[5][0][0] === i) return fit(al);
