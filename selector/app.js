@@ -1523,13 +1523,15 @@
     return o;
   }
   function meet(own) {
-    const twins = (own.rev || 0) === born.rev && !born.kept && JSON.stringify([own.records, own.log]) !== JSON.stringify([st.records, st.log]);
+    // same number, and the phone's isn't what we started from: they grew apart, and nobody can say which is newer
+    const apart = (was, l) => { const m = marks(l || []); return m.size !== was.size || [...m].some(([id, h]) => was.get(id) !== h); };
+    const twins = (own.rev || 0) === born.rev && (apart(born.rec, own.records) || apart(born.log, own.log));
     if (!twins && (own.rev || 0) <= born.rev) return 0; // the web view's is the newest, or both are the same
     // the phone's copy is the base; on top of it goes what was added, changed or deleted here since the starting point. With the same number on both, nothing is dropped
     const over = (was, here, base) => {
       const at = new Map(here.map((x) => [x.id, x])), known = new Set(base.map((x) => x.id)), out = [];
       for (const x of base) { const z = at.get(x.id), w = was.get(x.id);
-        if (!z) { if (twins || !w) out.push(x); continue; } // deleted here, or never seen here
+        if (!z) { if (!w) out.push(x); continue; } // deleted here, or never seen here
         const y = mark(z) === mark(x) || !twins && mark(z) === w ? x : !twins && mark(x) === w ? { ...z } : blend(z, x);
         if (y !== z) { const c = { ...y }; for (const k of Object.keys(z)) delete z[k]; Object.assign(z, c); } out.push(z); } // the same object: it may be on screen
       return { out, fresh: here.filter((x) => !known.has(x.id) && (twins || was.get(x.id) !== mark(x))) };
