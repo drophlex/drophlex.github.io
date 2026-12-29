@@ -18,16 +18,17 @@
   E.parseKey = (s) => {               // "8A", "Am", "A minor", "F#", "Gbm" -> Camelot
     s = String(s || "").trim(); if (!s) return "";
     const c = /^(\d{1,2})\s*([ABab])$/.exec(s); if (c && +c[1] >= 1 && +c[1] <= 12) return +c[1] + c[2].toUpperCase();
-    const m = /^([A-Ga-g])\s*([#♯b♭]?)\s*(m|min|minor|-)?\b/.exec(s.replace(/maj(or)?/i, "")); if (!m) return "";
-    let pc = PITCH.indexOf(m[1].toUpperCase()); if (m[2] === "#" || m[2] === "♯") pc++; if (m[2] === "b" || m[2] === "♭") pc--;
-    return E.camelotOf(pc, !!m[3]);
+    // the whole text has to be a key: a letter, its accidental, and maybe the mode. "M" is major, "m" is minor
+    const m = /^([A-Ga-g])\s*(#|♯|sharp|b|♭|flat)?\s*(M|[Mm]aj(?:or)?|MAJ(?:OR)?|[Mm]ayor|m|-|[Mm]in(?:or)?|MIN(?:OR)?|[Mm]enor)?$/.exec(s); if (!m) return "";
+    let pc = PITCH.indexOf(m[1].toUpperCase()); if (/^(#|♯|sharp)$/.test(m[2] || "")) pc++; else if (m[2]) pc--;
+    return E.camelotOf(pc, /^(m|-|min.*|menor)$/i.test(m[3] || "") && m[3] !== "M");
   };
   /** 0..100: how well key b follows key a (shifted by the pitch fader if it moves the key) */
   E.keyScore = (a, b) => {
     const pa = /^(\d+)([AB])$/.exec(a || ""), pb = /^(\d+)([AB])$/.exec(b || "");
     if (!pa || !pb) return 60;
     const na = +pa[1], nb = +pb[1], d = Math.min((na - nb + 12) % 12, (nb - na + 12) % 12);
-    if (pa[2] === pb[2]) return d === 0 ? 100 : d === 1 ? 92 : d === 2 ? 70 : d === 7 ? 62 : 30;   // ±1 = perfect, +2 energy boost
+    if (pa[2] === pb[2]) return d === 0 ? 100 : d === 1 ? 92 : d === 2 ? 70 : 30;   // ±1 = perfect, +2 energy boost
     return d === 0 ? 90 : d === 1 ? 55 : 25;                                                     // relative major/minor
   };
   /** a semitone shift moves the Camelot number by 7 */

@@ -80,7 +80,7 @@
       proL2: ["Your whole collection", "Sets of up to 40 records", "Every night in the Journal – the oracle learns", "Listen without limit", "The Booth: play the set live", "Every update"],
       buy: "Get Pro · US$29", haveKey: "I have a key", email: "E-mail you paid with", keyL: "Licence key", activate: "Activate", badKey: "That key doesn't match this e-mail. Copy it again, whole.",
       thanks: "Pro is yours. Thank you for backing Polaris Sound Lab.", trialLeft: (d) => `${d} days left of the full trial.`, trialOver: "Your trial ended – your crate stays yours.", already: "Pro is active on this device.",
-      backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
+      noRoom: "There's no room: your last changes were NOT saved.", noRoomB: "Back up now", backup: "Backup saved", restored: "Crate restored", badFile: "That file is not a Polaris Selector backup.",
       manualRec: "New record", tap: "tap", pcOut: (p, ok) => ok ? `Set the pitch to <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b> – past the fader, try half or double time`,
     },
     es: {
@@ -142,7 +142,7 @@
       proL2: ["Toda tu colección", "Sets de hasta 40 discos", "Cada noche en la Bitácora: el oráculo aprende", "Escuchar sin límite", "La Cabina: toca el set en vivo", "Todas las actualizaciones"],
       buy: "Obtener Pro · US$29", haveKey: "Ya tengo una clave", email: "Correo con el que pagaste", keyL: "Clave de licencia", activate: "Activar", badKey: "Esa clave no corresponde a este correo. Cópiala otra vez completa.",
       thanks: "Pro es tuyo. Gracias por apoyar a Polaris Sound Lab.", trialLeft: (d) => `Te quedan ${d} días de prueba completa.`, trialOver: "Terminó tu prueba: tu colección sigue siendo tuya.", already: "Pro está activo en este equipo.",
-      backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
+      noRoom: "No hay espacio: tus últimos cambios NO se guardaron.", noRoomB: "Respaldar ahora", backup: "Respaldo guardado", restored: "Colección restaurada", badFile: "Ese archivo no es un respaldo de Polaris Selector.",
       manualRec: "Disco nuevo", tap: "toca", pcOut: (p, ok) => ok ? `Pon el pitch en <b>${p > 0 ? "+" : ""}${p}%</b>` : `<b>${p > 0 ? "+" : ""}${p}%</b>: se pasa del fader, prueba medio o doble tempo`,
     },
   };
@@ -151,7 +151,14 @@
   const st = (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } })();
   st.records ||= []; st.log ||= []; st.first ||= Date.now(); st.lang ||= (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
   st.oracle ||= { venue: "club", mood: "groovy", count: 10, range: 8, keylock: false }; st.listens ||= { m: "", n: 0 };
-  const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch {} };
+  /** the crate goes to the phone's storage. If there's no room, the cover memory (it can be learned again) makes way; if that isn't enough, we say so: never pretend */
+  const save = () => {
+    const put = () => { try { const j = JSON.stringify(st); localStorage.setItem(LS, j); return localStorage.getItem(LS) === j; } catch { return false; } };
+    let ok = put(); if (!ok) { try { localStorage.removeItem("polaris-selector-fp"); } catch {} ok = put(); }
+    const b = document.getElementById("unsaved");
+    if (ok) { if (b) b.remove(); } else if (!b && document.body) { document.body.insertAdjacentHTML("beforeend", `<div id="unsaved" role="alert"><span></span><button type="button"></button></div>`); const e = document.getElementById("unsaved"); e.firstChild.textContent = t("noRoom"); e.lastChild.textContent = t("noRoomB"); e.lastChild.onclick = () => $("#exportBtn").click(); }
+    return ok;
+  };
   // Remove the legacy persisted token, leaving the collection and preferences intact.
   if (st.discogs && Object.prototype.hasOwnProperty.call(st.discogs, "token")) {
     delete st.discogs.token;
@@ -1066,13 +1073,23 @@
   }
 
   $("#exportBtn").onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: "polaris-selector", v: 3, records: st.records, log: st.log }, null, 1)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `polaris-selector-${new Date().toISOString().slice(0, 10)}.json`; a.click(); toast(t("backup"));
+    const blob = new Blob([JSON.stringify({ app: "polaris-selector", v: 4, records: st.records, log: st.log, covers: fpStore }, null, 1)], { type: "application/json" });
+    const name = `polaris-selector-${new Date().toISOString().slice(0, 10)}.json`, file = new File([blob], name, { type: "application/json" });
+    // inside the phone app a download goes nowhere: the share sheet saves it to Files, Mail or wherever you choose
+    if (NATIVE && navigator.canShare && navigator.canShare({ files: [file] })) return void navigator.share({ files: [file], title: name }).then(() => toast(t("backup")), () => {});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); toast(t("backup"));
   };
   $("#importFile").onchange = async (e) => {
     try { const j = JSON.parse(await e.target.files[0].text()); if (j.app !== "polaris-selector" || !Array.isArray(j.records)) throw 0;
-      const ids = new Set(st.records.map((r) => r.id)); st.records.push(...j.records.filter((r) => !ids.has(r.id)));
-      const lids = new Set(st.log.map((s) => s.id)); st.log.push(...(j.log || []).filter((s) => !lids.has(s.id))); save(); toast(t("restored")); renderCrate();
+      // only what is really a record or a set goes in; if it can't be saved, nothing changes
+      const obj = (x) => x && typeof x === "object" && !Array.isArray(x), txt = (x) => (typeof x === "string" ? x : typeof x === "number" ? String(x) : "");
+      const good = j.records.filter((r) => obj(r) && txt(r.id) && (txt(r.title) || txt(r.artist))).map((r) => ({ ...r, id: txt(r.id), title: txt(r.title), artist: txt(r.artist), label: txt(r.label), year: txt(r.year), genre: txt(r.genre), cover: txt(r.cover), tracks: (Array.isArray(r.tracks) ? r.tracks : []).filter(obj) }));
+      if (j.records.length && !good.length) throw 0;
+      const was = [st.records, st.log], ids = new Set(st.records.map((r) => r.id)), lids = new Set(st.log.map((s) => s.id));
+      st.records = [...st.records, ...good.filter((r) => !ids.has(r.id) && ids.add(r.id))]; st.log = [...st.log, ...(Array.isArray(j.log) ? j.log : []).filter((s) => obj(s) && s.id && !lids.has(s.id))];
+      if (!save()) { [st.records, st.log] = was; save(); renderCrate(); return void (e.target.value = ""); }
+      if (obj(j.covers)) { for (const id in j.covers) if (!fpStore[id] && obj(j.covers[id])) fpStore[id] = j.covers[id]; fpLib = null; fpSave(); }
+      toast(t("restored")); renderCrate();
     } catch { toast(t("badFile")); } e.target.value = "";
   };
   $("#demoBtn").onclick = () => {
@@ -1239,8 +1256,8 @@
   $("#stickerBtn").onclick = () => { if (!st.records.length) return toast(t("stkEmpty")); stickerModal(); };
 
   // ------------------------------------------------------------ listen
-  let micStream = null, micCtx = null;
-  function stopListen() { if (micStream) micStream.getTracks().forEach((x) => x.stop()); if (micCtx) micCtx.close().catch(() => {}); micStream = micCtx = null; $$(".orb").forEach((o) => o.classList.remove("on")); }
+  let micStream = null, micCtx = null, micTick = 0;
+  function stopListen() { clearInterval(micTick); if (micStream) micStream.getTracks().forEach((x) => x.stop()); if (micCtx) micCtx.close().catch(() => {}); micStream = micCtx = null; $$(".orb").forEach((o) => o.classList.remove("on")); }
   async function listen(out, done, secs = 20) {
     const m = new Date().toISOString().slice(0, 7); if (st.listens.m !== m) st.listens = { m, n: 0 };
     if (!full() && st.listens.n >= FREE.listens) { upsell(t("listenLimit", FREE.listens)); return; }
@@ -1252,11 +1269,11 @@
     const total = Math.round(micCtx.sampleRate * secs);
     $$(".orb").forEach((o) => o.classList.add("on"));
     src.connect(proc); proc.connect(micCtx.destination);
-    const t0 = Date.now(), tick = setInterval(() => { out.innerHTML = `${t("listening")} ${Math.max(0, secs - Math.round((Date.now() - t0) / 1000))}s`; }, 250);
+    const t0 = Date.now(); micTick = setInterval(() => { out.innerHTML = `${t("listening")} ${Math.max(0, secs - Math.round((Date.now() - t0) / 1000))}s`; }, 250);
     proc.onaudioprocess = (e) => {
       if (got >= total) return; const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d)); got += d.length;
       if (got >= total) {
-        clearInterval(tick); const sr0 = micCtx.sampleRate; stopListen();
+        const sr0 = micCtx.sampleRate; stopListen();
         const pcm = new Float32Array(got); let o = 0; for (const c of chunks) { pcm.set(c, o); o += c.length; }
         const step = sr0 >= 88000 ? 4 : 2, sr = sr0 / step, ds = new Float32Array(Math.floor(pcm.length / step));
         for (let i = 0; i < ds.length; i++) { let s = 0; for (let k = 0; k < step; k++) s += pcm[i * step + k]; ds[i] = s / step; }
