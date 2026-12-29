@@ -1,0 +1,14 @@
+name: Selector · vocabulary of the live catalogue
+on: { workflow_dispatch: {}, push: { branches: [selector-camera], paths: [".github/workflows/selector-vocab.yml"] } }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          B=https://github.com/${{ github.repository }}/releases/download/selector-catalog; N=$(curl -sSL --retry 5 $B/current.txt); echo "live: $N"
+          curl -sSL --retry 5 -o words.bin $B/words-$N.bin; python3 workers/selector/catalog/vocab.py words.bin vocab-$N.bin; ls -la; sha256sum vocab-$N.bin
+          gh release upload selector-catalog vocab-$N.bin --clobber

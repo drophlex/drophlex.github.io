@@ -970,10 +970,11 @@
     } finally { dgRunning = false; }
   }
   function csvRows(text) {
+    const h1 = text.slice(0, text.search(/[\r\n]|$/)), sep = [",", ";", "\t"].sort((a, b) => h1.split(b).length - h1.split(a).length)[0]; // Excel in Spanish writes ";"
     const rows = []; let row = [], cell = "", q = false;
     for (let i = 0; i < text.length; i++) { const c = text[i];
       if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
-      else if (c === '"') q = true; else if (c === ",") { row.push(cell); cell = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; } else cell += c; }
+      else if (c === '"') q = true; else if (c === sep) { row.push(cell); cell = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; } else cell += c; }
     if (cell || row.length) { row.push(cell); rows.push(row); } return rows.filter((r) => r.some((x) => x.trim()));
   }
   function discogsModal() {
@@ -999,10 +1000,11 @@
         btn.disabled = false;
       };
       $("#dgCsv", m).onchange = async (e) => {
-        const f = e.target.files[0]; if (!f) return; const rows = csvRows(await f.text()), head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
-        const col = (n) => head.indexOf(n), iA = col("artist"), iT = col("title"), iL = col("label"), iY = col("released"), iR = col("release_id");
+        const f = e.target.files[0]; if (!f) return; let text = await f.text(); if (text.includes("\ufffd")) text = new TextDecoder("windows-1252").decode(await f.arrayBuffer()); // saved again by an old Excel
+        const rows = csvRows(text.replace(/^\ufeff/, "")), head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
+        const col = (n) => head.indexOf(n), iA = col("artist"), iT = col("title"), iL = col("label"), iY = col("released"), iR = col("release_id"), iC = col("catalog#");
         if (iT < 0 || iR < 0) { msg.textContent = t("badFile"); return; }
-        const list = rows.map((r) => dgRecord({ id: +r[iR], title: r[iT], year: r[iY], artists: [{ name: r[iA] }], labels: [{ name: (r[iL] || "").split(",")[0] }] })).filter((r) => r.discogsId);
+        const list = rows.map((r) => dgRecord({ id: +r[iR], title: r[iT], year: r[iY], artists: [{ name: r[iA] }], labels: [{ name: (r[iL] || "").split(",")[0].trim(), catno: (r[iC] || "").split(",")[0].trim() }] })).filter((r) => r.discogsId);
         pick(list);
       };
       /** the Discogs collection is a list to choose from: your Selector crate only gets the ones you tick */
