@@ -661,7 +661,7 @@ extension StickerPrinter: UIPrintInteractionControllerDelegate {
 /// Discogs' own site, whole and untouched, with one bar of ours under it. The only thing read is the address: when it is a record, the button lights up.
 /// Nothing is taken from the page, no word is typed for the person, and whatever Discogs asks (cookies, a check, a sign-in) is between them and Discogs.
 final class PolarisWeb: UIViewController, WKNavigationDelegate, WKUIDelegate {
-    private let start: URL, words: [String: String], web: WKWebView, add = UIButton(type: .system), note = UILabel()
+    private let start: URL, words: [String: String], web: WKWebView, add = UIButton(type: .system), note = UILabel(), name = UILabel()
     private var done: ((String?) -> Void)?, eyes: [NSKeyValueObservation] = [], failed = false
 
     init(_ url: URL, words: [String: String], done: @escaping (String?) -> Void) {
@@ -689,8 +689,8 @@ final class PolarisWeb: UIViewController, WKNavigationDelegate, WKUIDelegate {
             let b = UIButton(type: .system); b.setImage(UIImage(systemName: icon, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal); b.tintColor = ink
             b.accessibilityLabel = say; b.addTarget(self, action: act, for: .touchUpInside); b.widthAnchor.constraint(equalToConstant: 48).isActive = true; b.heightAnchor.constraint(equalToConstant: 48).isActive = true; return b
         }
-        let close = small("xmark", w("close"), #selector(shut)), again = small("arrow.clockwise", w("reload"), #selector(reload)), name = UILabel()
-        name.text = "discogs.com"; name.font = .systemFont(ofSize: 15, weight: .semibold); name.textColor = ink; name.textAlignment = .center
+        let close = small("xmark", w("close"), #selector(shut)), again = small("arrow.clockwise", w("reload"), #selector(reload))
+        name.text = "discogs.com"; name.lineBreakMode = .byTruncatingMiddle; name.font = .systemFont(ofSize: 15, weight: .semibold); name.textColor = ink; name.textAlignment = .center
         let old = small("chevron.left", w("back"), #selector(prev))
         let top = UIStackView(arrangedSubviews: [close, old, name, again]); top.alignment = .center
         note.font = .preferredFont(forTextStyle: .subheadline); note.adjustsFontForContentSizeCategory = true; note.textColor = ink; note.numberOfLines = 0; note.textAlignment = .center
@@ -708,6 +708,7 @@ final class PolarisWeb: UIViewController, WKNavigationDelegate, WKUIDelegate {
     }
     private func look() {
         let r = Self.record(web.url), on = r?.0 == "release"
+        if let h = web.url?.host { name.text = h.hasPrefix("www.") ? String(h.dropFirst(4)) : h } // always the real place
         note.text = failed ? w("fail") : on ? w("ready") : r != nil ? w("pick") : w("idle")
         add.setTitle(w("add"), for: .normal); add.isEnabled = on && !failed
         add.backgroundColor = on ? UIColor(red: 1, green: 0.302, blue: 0.102, alpha: 1) : UIColor(white: 0, alpha: 0.08)

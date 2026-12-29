@@ -41,7 +41,7 @@ class PolarisWeb extends Dialog {
     private final Activity act;
     private WebView web;
     private Button add;
-    private TextView note;
+    private TextView note, name;
     private String link;
     private boolean told, failed;
 
@@ -76,7 +76,7 @@ class PolarisWeb extends Dialog {
         super.onCreate(s); requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(act); box.setOrientation(LinearLayout.VERTICAL); box.setBackgroundColor(0xFFF2EFE6);
         LinearLayout top = new LinearLayout(act); top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView name = new TextView(act); name.setText("discogs.com"); name.setTypeface(Typeface.DEFAULT_BOLD); name.setTextSize(15); name.setTextColor(0xFF1C1C1E); name.setGravity(Gravity.CENTER);
+        name = new TextView(act); name.setText("discogs.com"); name.setTypeface(Typeface.DEFAULT_BOLD); name.setTextSize(15); name.setTextColor(0xFF1C1C1E); name.setGravity(Gravity.CENTER);
         top.addView(small("\u2715", w("close"), this::cancel)); top.addView(small("\u2039", w("back"), () -> { if (web.canGoBack()) web.goBack(); })); top.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1)); top.addView(small("\u21bb", w("reload"), () -> { failed = false; if (web.getUrl() == null) web.loadUrl(start); else web.reload(); }));
         web = new WebView(act); WebSettings st = web.getSettings(); st.setJavaScriptEnabled(true); st.setDomStorageEnabled(true); st.setSupportMultipleWindows(true); st.setAllowFileAccess(false); st.setAllowContentAccess(false);
         web.setWebViewClient(new WebViewClient() {
@@ -101,6 +101,7 @@ class PolarisWeb extends Dialog {
     }
 
     private void look(String url) {
+        String h = url == null ? null : Uri.parse(url).getHost(); if (h != null) name.setText(h.startsWith("www.") ? h.substring(4) : h); // always the real place
         String[] r = record(url); link = r != null && r[0].equals("release") && !failed ? r[1] : null;
         note.setText(w(failed ? "fail" : link != null ? "ready" : r != null ? "pick" : "idle"));
         add.setEnabled(link != null); add.setTextColor(link != null ? 0xFF1B0D06 : 0x80000000);
