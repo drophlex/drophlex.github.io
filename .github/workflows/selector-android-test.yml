@@ -1,0 +1,39 @@
+name: Polaris Selector · Android test app
+# "Selector Test": installed by hand, beside the store's app and with its own crate. Not for Google Play.
+on:
+  push: { branches: [selector-camera], paths: [".github/workflows/selector-android-test.yml", "native/selector/android/test-build.txt"] }
+permissions: { contents: write }
+concurrency: selector-android-test
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Web app into the Android project
+        working-directory: native/selector
+        run: npm ci && npm run sync
+      # a key made here and kept in this branch's cache, so a new test build installs over the last one. It is never published
+      - id: key
+        uses: actions/cache@v4
+        with: { path: ~/selector-test-key, key: selector-test-key-1 }
+      - name: Make the test key
+        if: steps.key.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/selector-test-key; openssl rand -hex 24 > ~/selector-test-key/pass
+          keytool -genkeypair -keystore ~/selector-test-key/test.jks -storetype PKCS12 -storepass "$(cat ~/selector-test-key/pass)" -alias selector-test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Selector Test, O=Polaris Sound Lab" 2>/dev/null
+      - name: Build it
+        working-directory: native/selector/android
+        env: { BUILD_NUMBER: "${{ github.run_number }}" }
+        run: |
+          export TEST_KEYSTORE=$HOME/selector-test-key/test.jks TEST_KEYSTORE_PASS="$(cat ~/selector-test-key/pass)"; echo "::add-mask::$TEST_KEYSTORE_PASS"
+          chmod +x gradlew && ./gradlew --no-daemon assembleTesting
+          B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); f=$(ls app/build/outputs/apk/testing/*.apk); $B/apksigner verify --verbose "$f" | head -4; $B/aapt dump badging "$f" | grep -E "^package|application-label:|sdkVersion|share|SEND" ; mkdir -p /tmp/o; cp "$f" /tmp/o/Selector-Test.apk; sha256sum /tmp/o/Selector-Test.apk
+      - name: Publish it
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view selector-test >/dev/null 2>&1 || gh release create selector-test --prerelease --latest=false --target selector-camera --title "Selector Test for Android" --notes "Test build of Polaris Selector. It installs beside the store version and keeps its own collection. Not the final app."
+          gh release upload selector-test /tmp/o/Selector-Test.apk --clobber
