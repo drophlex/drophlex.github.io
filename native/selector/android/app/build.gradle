@@ -26,14 +26,14 @@ android {
                 storeFile file(ks["storeFile"]); storePassword ks["storePassword"]; keyAlias ks["keyAlias"]; keyPassword ks["keyPassword"]
             }
         }
-        testing { // the hand-installed "Selector Test": its own key, never the store's
+        handmade { // the hand-installed "Selector Test": its own key, never the store's
             def f = System.getenv("TEST_KEYSTORE"); if (f) { storeFile file(f); storePassword System.getenv("TEST_KEYSTORE_PASS"); keyAlias "selector-test"; keyPassword System.getenv("TEST_KEYSTORE_PASS") }
         }
     }
     buildTypes {
-        testing { // sits beside the store's app, with its own crate
+        handmade { // sits beside the store's app, with its own crate
             applicationIdSuffix ".test"; versionNameSuffix "-test"; minifyEnabled false; matchingFallbacks = ['release']
-            if (System.getenv("TEST_KEYSTORE")) signingConfig signingConfigs.testing
+            if (System.getenv("TEST_KEYSTORE")) signingConfig signingConfigs.handmade
         }
         release {
             minifyEnabled false

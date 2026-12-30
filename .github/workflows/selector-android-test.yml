@@ -30,8 +30,8 @@ jobs:
         env: { BUILD_NUMBER: "${{ github.run_number }}" }
         run: |
           export TEST_KEYSTORE=$HOME/selector-test-key/test.jks TEST_KEYSTORE_PASS="$(cat ~/selector-test-key/pass)"; echo "::add-mask::$TEST_KEYSTORE_PASS"
-          chmod +x gradlew && ./gradlew --no-daemon assembleTesting
-          B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); f=$(ls app/build/outputs/apk/testing/*.apk); $B/apksigner verify --verbose "$f" | head -4; $B/aapt dump badging "$f" | grep -E "^package|application-label:|sdkVersion|share|SEND" ; mkdir -p /tmp/o; cp "$f" /tmp/o/Selector-Test.apk; sha256sum /tmp/o/Selector-Test.apk
+          chmod +x gradlew && ./gradlew --no-daemon assembleHandmade
+          B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); f=$(ls app/build/outputs/apk/handmade/*.apk); $B/apksigner verify --verbose "$f" | head -4; $B/aapt dump badging "$f" | grep -E "^package|application-label:|sdkVersion|share|SEND" ; mkdir -p /tmp/o; cp "$f" /tmp/o/Selector-Test.apk; sha256sum /tmp/o/Selector-Test.apk
       - name: Publish it
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
