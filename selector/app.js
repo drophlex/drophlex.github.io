@@ -240,7 +240,7 @@
     p.textContent = isPro ? t("pro") : trialDays() > 0 ? t("trial", trialDays()) : IOS_TRIAL && !st.trialStart ? t("tryFree") : t("free");
   }
   const night = () => document.documentElement.dataset.theme === "night";
-  function setTheme(n) { document.documentElement.dataset.theme = n ? "night" : "day"; $('meta[name="theme-color"]').content = n ? "#161617" : "#f6f5f1"; sysBars(n); window.dispatchEvent(new Event("themechange")); }
+  function setTheme(n) { document.documentElement.dataset.theme = n ? "night" : "day"; $('meta[name="theme-color"]').content = n ? "#161617" : "#f1eada"; sysBars(n); window.dispatchEvent(new Event("themechange")); }
   /* phone app: clock and battery always readable – dark on the day paper, light at night */
   function sysBars(n) {
     if (!NATIVE) return; const P = window.Capacitor.Plugins || {}, style = n ? "DARK" : "LIGHT";
