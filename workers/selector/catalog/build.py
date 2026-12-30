@@ -62,7 +62,7 @@ def one(x):
             if k and k not in al: al.append(k)
     k = key(full)
     if not k: return None
-    f = [k, m[1], ms[2] if ms else "", "1" if ms and "true" in ms[1] else "", y, clean(c[1]) if c else "", full, t, label, "\x1f".join(cats[:4]), " ".join(sorted(bc)[:3]), ", ".join(clean(z) for z in g), "\x1f".join(p + "\x1e" + n for p, n in tr if n), " ".join(al)]
+    f = [k, m[1], ms[2] if ms and ms[2].strip("0") else "", "1" if ms and "true" in ms[1] else "", y, clean(c[1]) if c else "", full, t, label, "\x1f".join(cats[:4]), " ".join(sorted(bc)[:3]), ", ".join(clean(z) for z in g), "\x1f".join(p + "\x1e" + n for p, n in tr if n), " ".join(al)]
     return "\t".join(z.replace("\t", " ").replace("\n", " ") for z in f)
 def worker(q, d, w):
     out = [open(f"{d}/p{i:02d}.{w}.tsv", "w", encoding="utf8", buffering=1 << 18) for i in range(NP)]; n = v = bad = 0

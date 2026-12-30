@@ -398,7 +398,7 @@
   const fromDG = (x) => { const parts = String(x.title || "").split(" - ").map(oneName), artist = parts.length > 1 ? dgName(parts.shift()) : "";
     return { src: "dg", id: x.id, title: parts.join(" - "), artist, year: x.year ? String(x.year) : "", label: dgName((x.label || [])[0] || ""), fmt: [...new Set(x.format || [])].slice(0, 3).join(" · "),
       thumb: x.thumb || x.cover_image || "", cover: x.cover_image || x.thumb || "", codes: (x.some ? [] : x.barcode || []).map((b) => V.canon(b)).filter((b) => b.length >= 8 && b.length <= 13), styles: x.style || [], genres: x.genre || [],
-      catno: x.catno && x.catno !== "none" ? x.catno : "", master: x.master_id || 0, country: x.country || "", n: x.n || 0, /* 0: nobody said how many pressings there are */ fit: x.fit, some: !!x.some }; };
+      catno: x.catno && x.catno !== "none" ? x.catno : "", master: x.master_id || 0, country: x.country || "", ...(!x.master_id && x.n > 1 ? { mixed: true } : {}), n: !x.master_id && x.n > 1 ? 1 : x.n || 0, /* no album number: it is its own record, whatever the group says */ /* 0: nobody said how many pressings there are */ fit: x.fit, some: !!x.some }; };
   const isVinyl = (c) => /vinyl|\blp\b|12"|10"|7"/i.test(c.fmt);
   const hasToken = () => !!dgAuth() || srv.discogs;
   const dgSearch = (qs) => hasToken() ? dgGet(`${DG}/database/search?${qs}&type=release&per_page=12`).then((j) => (j.results || []).map(fromDG)).catch(() => []) : Promise.resolve([]);
@@ -480,7 +480,7 @@
       findCache.set(k, fetch(`${API}/f?q=${encodeURIComponent(q.slice(0, 90))}`, { signal: ctl.signal }).then((r) => { if (!r.ok) throw new Error(r.status === 429 ? "busy" : "net"); return r.json(); }).then((j) => Object.assign((j.results || []).map(fromDG), { more: j.more || 0 })).finally(() => clearTimeout(tm)).catch((e) => { findCache.delete(k); throw e; })); if (findCache.size > 200) findCache.delete(findCache.keys().next().value); }
     return findCache.get(k).then((l) => Object.assign(l.map((c) => ({ ...c })), { more: l.more }));
   }
-  const pressings = (id) => fetch(`${API}/e/${id}`).then((r) => (r.ok ? r.json() : { results: [] })).then((j) => (j.results || []).map(fromDG));
+  const pressings = (id) => fetch(`${API}/e/${id}`).then((r) => (r.ok ? r.json() : { results: [] })).then((j) => (j.results || []).filter((x, i, l) => x.master_id || l.length < 2 || x.id === +id).map(fromDG)); // without an album number they aren't pressings of the same record
   /** a Discogs link (or r123, m123, [r=123]) pasted in any search box, however it was copied: what it points to, its number and the words it carries */
   function dgLink(q) {
     const x = String(q).trim(), tag = x.match(/^\[?([rm])=?(\d{2,9})\]?$/i); if (tag) return { kind: /r/i.test(tag[1]) ? "release" : "master", id: +tag[2], words: "" };
@@ -507,7 +507,8 @@
     const get = (u) => fetch(API + u).then((r) => { if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status === 429 ? "busy" : "net"); });
     const near = l.words ? findOnline(l.words).catch(() => []) : Promise.resolve([]);
     if (l.kind === "release") {
-      const j = await get(`/r/${l.id}`), lab = (j && j.labels && j.labels[0]) || {};
+      let j = await get(`/r/${l.id}`); if (!j || loose(j)) { const d = await within(dgOne(l.id).catch(() => null), 7000, null), kind = d && (d.formats || []).some((f) => /vinyl|shellac|acetate|lathe/i.test(f.name)); if (d && (j || kind)) j = { ...d, n: 1, master_id: d.master_id || 0 }; else if (j) { const by = (j.artists[0] || {}).name || "", w = l.words && RD.squash(l.words).startsWith(RD.squash(by)) ? l.words.slice(by.length).replace(/^[\s-]+/, "") : l.words; j = { ...j, title: w || j.title, n: 1 }; } }
+      const lab = (j && j.labels && j.labels[0]) || {};
       if (j) return [{ link: l, ...fromDG({ id: j.id, master_id: j.master_id, n: j.n, title: `${(j.artists[0] || {}).name || ""} - ${j.title}`, year: j.year, country: j.country, label: [lab.name || ""], catno: lab.catno, format: ["Vinyl"], style: j.styles }), exact: true }];
     } else {
       const m = await get(`/m/${l.id}`).catch(() => null), hit = m && (m.results || []).map(fromDG)[0] || (await near).find((c) => c.master === l.id);
@@ -900,7 +901,7 @@
       /** the best answer, big: yes or no. The other candidates are one tap away, and so is the exact pressing */
       let asked = 0;
       const answer = (list, sure, ev, f, q) => {
-        const tk = ++asked, c = list[0], mine = mineOf(c); if (mine) return found(mine, f && f[0], list.length > 1 ? () => answer(list.slice(1), false, ev, f, q) : () => help(q));
+        const tk = ++asked, c = list[0], mine = mineOf(c), n0 = run; if (c.mixed && !c.trued && !mine) { c.trued = 1; dgOne(c.id).then((d) => { if (!d) return; const by = (d.artists || []).map((a) => dgName(a.anv || a.name)).join(", "); if (RD.squash(d.title) === RD.squash(c.title)) return; Object.assign(c, { title: d.title, artist: by || c.artist }); if (tk === asked && alive(n0) && $('[data-a="add"]', out)) answer(list, false, ev, f, q); }).catch(() => 0); } // its name may be another record's: Discogs says the right one if (mine) return found(mine, f && f[0], list.length > 1 ? () => answer(list.slice(1), false, ev, f, q) : () => help(q));
         freeze(); const n = run, code = ev.codes[0] || "", others = list.slice(1, 5), many = c.src === "dg" && (c.n !== 1 || c.some);
         // the numbers read on the record: they say which pressing it is
         const want = [...new Set([...ev.cats, ...(seen.cats || [])].filter((x) => !x.weak).map((x) => x.key))], has = (x) => String(x.catno || "").split(/[,;/]/).map(RD.catKey).some((k) => k && want.includes(k));
@@ -1186,15 +1187,17 @@
   }
   /** our catalogue only knows the album's list: the pressing you chose is asked for by its number, one by one, at Discogs itself. No answer: the album's list stays, and says so */
   let dgCool = 0;
-  async function pressDG(id) {
-    if (Date.now() < dgCool || !navigator.onLine) return {}; const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
-    try {
-      const a = await fetch(`${DG}/releases/${id}`, { headers: { Accept: "application/vnd.discogs.v2.discogs+json" }, credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal }); if (!a.ok) { dgCool = Date.now() + 65e3; return {}; }
-      const j = await a.json(); if (j.id !== id || !(j.tracklist || []).length) return {};
-      const fmt = (j.formats || []).map((f) => [(+f.qty > 1 ? f.qty + "× " : "") + (f.name === "Vinyl" && (f.descriptions || []).length ? "" : f.name), ...(f.descriptions || [])].filter((x) => x.trim()).join(", ").replace("× , ", "× ")).join(" + ").slice(0, 120);
-      return { own: true, tracklist: j.tracklist, fmt, identifiers: j.identifiers || [] };
-    } catch { dgCool = Date.now() + 20e3; return {}; } finally { clearTimeout(tm); }
+  /** one release, straight from Discogs. In the app the phone asks (its own voice, no browser rules); elsewhere the browser does */
+  async function dgOne(id) {
+    if (Date.now() < dgCool || !navigator.onLine) return null; const url = `${DG}/releases/${id}`, H = nativePlugin("CapacitorHttp"); let j = null, code = 0;
+    if (H && H.get) try { const a = await within(H.get({ url, headers: { Accept: "application/json", "User-Agent": `PolarisSelector/${VER} +https://polarissoundlab.com` }, connectTimeout: 8000, readTimeout: 9000 }), 10000, null); if (a) { code = a.status; if (code === 200) j = typeof a.data === "string" ? JSON.parse(a.data) : a.data; } } catch {}
+    if (!j && code !== 429 && code !== 404) { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000); try { const a = await fetch(url, { headers: { Accept: "application/json" }, credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal }); code = a.status; if (a.ok) j = await a.json(); } catch {} finally { clearTimeout(tm); } }
+    if (!j) dgCool = Date.now() + (code === 429 ? 65e3 : 8e3); return j && j.id === id && j.title ? j : null;
   }
+  const dgFmt = (j) => (j.formats || []).map((f) => [(+f.qty > 1 ? f.qty + "× " : "") + (f.name === "Vinyl" && (f.descriptions || []).length ? "" : f.name), ...(f.descriptions || [])].filter((x) => x.trim()).join(", ").replace("× , ", "× ")).join(" + ").slice(0, 120);
+  async function pressDG(id) { const j = await dgOne(id); return j ? { own: true, sure: true, title: j.title, artists: j.artists, year: j.year, country: j.country, labels: j.labels, tracklist: j.tracklist || [], fmt: dgFmt(j), identifiers: j.identifiers || [] } : {}; }
+  /** records without an album number were filed together by artist in our catalogue: they are different records, so neither the title nor the songs of the group can be trusted */
+  const loose = (j) => !!j && !j.master_id && j.n > 1 && !j.own;
   /** the songs of the right pressing take the place of the other's. What you measured comes along with the song of the same name, and what has no place here is kept aside in case you change back */
   function newSongs(r, list) {
     const old = r.tracks || [], pool = [...old, ...(r.trkPrev || [])], used = new Set(), nm = (x) => RD.squash(x.title || ""), at = new Map();
@@ -1214,10 +1217,11 @@
         const id0 = r.discogsId;
         try {
           if (!navigator.onLine) throw new Error("net");
-          let j = await dgGet(`${DG}/releases/${id0}`); const tracks = []; if (r.how && !r.dgAny && j.n > 1 && !j.own && r.discogsId === id0) j = { ...j, ...(await pressDG(id0)) }; if (r.discogsId !== id0 || !st.records.includes(r)) continue; // the pressing changed while we asked: this answer is of another record
+          let j = await dgGet(`${DG}/releases/${id0}`); const tracks = []; if (r.how && !r.dgAny && j.n > 1 && !j.own && r.discogsId === id0) j = { ...j, ...(await pressDG(id0)) }; if (loose(j)) j = { ...j, tracklist: [], mixed: 1 }; if (r.discogsId !== id0 || !st.records.includes(r)) continue; // the pressing changed while we asked: this answer is of another record
           (j.tracklist || []).forEach((tr) => { const one = (z) => tracks.push({ pos: z.position || "", title: z.title, bpm: 0, key: "", energy: 0, ...(secsOf(z.duration) ? { len: secsOf(z.duration) } : {}) }); if (tr.type_ === "index" && tr.sub_tracks) tr.sub_tracks.forEach(one); else if (tr.type_ !== "heading") one(tr); });
           const own = !!j.own || !(j.n > 1), theirs = !(r.tracks || []).length; // the songs of this very pressing, or the album's
-          if (j.fmt && !r.dgAny) r.fmt = j.fmt;
+          if (j.fmt && !r.dgAny) r.fmt = j.fmt; if (j.sure && !r.dgAny && RD.squash(r.title) !== RD.squash(j.title)) { r.title = j.title; const by = (j.artists || []).map((a) => dgName(a.anv || a.name)).join(", "); if (by) r.artist = by; if (r.cvk !== "press") { r.cover = ""; delete r.cvk; delete r.cvAt; } } // it had come in with the name of another record
+          if (j.mixed && r.trkAlb && r.how) { const had = r.tracks || []; if (had.some((x) => x.bpm || x.key || x.energy || x.fire)) r.trkPrev = had; r.tracks = []; delete r.trkAlb; r.trkTry = Date.now(); } // better no songs than another record's
           if (tracks.length && (theirs || !r.dgAny && r.trkAlb && own || r.trkOld && !r.dgAny)) { newSongs(r, tracks); if (r.dgAny || !own) r.trkAlb = 1; else delete r.trkAlb; } delete r.trkOld; if (j.master_id) r.master ||= j.master_id;
           if (r.ttlTmp) { r.title = j.title || r.title; r.artist ||= (j.artists || []).map((a) => dgName(a.anv || a.name)).join(", "); delete r.ttlTmp; }
           if (!r.dgAny) { const o = pressOf(j); r.catno ||= o.catno || ""; r.country ||= o.country || ""; r.year ||= j.year ? String(j.year) : ""; r.label ||= dgName(((j.labels || [])[0] || {}).name); const bc = (j.identifiers || []).find((x) => x.type === "Barcode"); if (bc && !r.barcode) r.barcode = bc.value.replace(/\D/g, ""); }
@@ -1237,7 +1241,7 @@
   }
   const secsOf = (x) => { const p = String(x || "").split(":").map(Number); return p.length > 1 && p.every((n) => n >= 0) ? p.reduce((a, b) => a * 60 + b, 0) : 0; };
   /** records that once lost their pending mark to a failure get it back */
-  const refill = () => { let n = 0; for (const r of st.records) if (r.discogsId && !r.demo && !r.dgPending && !r.dgGone && (!(r.tracks || []).length || r.trkAlb && !r.dgAny && (r.trkAsk || 0) < Date.now() - 2 * DAY && (r.trkAsk = Date.now()))) { r.dgPending = true; n++; } if (n) save(); dgFill(); };
+  const refill = () => { let n = 0; for (const r of st.records) if (r.discogsId && !r.demo && !r.dgPending && !r.dgGone && (!(r.tracks || []).length || r.trkAlb && !r.dgAny && (r.trkTry || 0) < Date.now() - DAY / 4 && (r.trkTry = Date.now()))) { r.dgPending = true; n++; } if (n) save(); dgFill(); };
   addEventListener("online", () => { for (const r of st.records) delete r.dgAt; dgFill(); findCovers(); });
   function csvRows(text) {
     const h1 = text.slice(0, text.search(/[\r\n]|$/)), sep = [",", ";", "\t"].sort((a, b) => h1.split(b).length - h1.split(a).length)[0]; // Excel in Spanish writes ";"
