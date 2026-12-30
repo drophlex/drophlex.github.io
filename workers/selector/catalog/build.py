@@ -2,9 +2,10 @@
    zcat releases.xml.gz | python3 build.py parse DIR      → DIR/p??.tsv, one line per vinyl release
    python3 build.py pack DIR catalog.bin                  → one file the server reads by ranges
    Layout: "PSLCAT02" · u32 nS · u32 nI · u32 maxId · u32 0 · (nS+1) f64 offsets · (nI+1) f64 offsets · u16 shard per release id · gzip blocks"""
-import sys, re, os, gzip, json, struct, unicodedata, html, array
+import sys, re, os, gzip, json, struct, unicodedata, html, array, pickle
 from multiprocessing import Process, Queue, Pool
 NS, NI, NP = 16384, 16384, 64
+MA, MP = 1200, 1500 # albums of one artist, and pressings of one album, kept together in the artist's own drawer
 
 _K = re.compile(r"[^0-9a-z]+")
 def words(s):
@@ -88,42 +89,55 @@ def parse(d):
     if any(p.exitcode for p in ps): sys.exit("a worker failed")
 
 def pack1(a):
-    d, p = a; sh = {}; idx = {}; ids = []
+    d, p = a; sh = {}; idx = {}
     for f in sorted(x for x in os.listdir(d) if x.startswith(f"p{p:02d}.")):
         for l in open(f"{d}/{f}", encoding="utf8"):
             r = l.rstrip("\n").split("\t"); s = h(r[0]) % NS
-            sh.setdefault(s, {}).setdefault(r[0], {}).setdefault(r[2] or "r" + r[1], []).append(r); ids.append((int(r[1]), s))
-    blocks = {}
+            sh.setdefault(s, {}).setdefault(r[0], {}).setdefault(r[2] or "r" + r[1], []).append(r)
+    raw = {}; over = [[] for _ in range(NP)]; ids = []
     def ix(k, v): idx.setdefault(k, {}); idx[k][v] = idx[k].get(v, 0) + 1
     for s, arts in sh.items():
         o = {}
         for k, albums in arts.items():
-            L = []
-            for m, rs in albums.items():
-                rs.sort(key=lambda r: (r[4] or "9999", int(r[1]))); best = next((r for r in rs if r[3] and r[12]), None) or next((r for r in rs if r[12]), rs[0])
+            L = []; A = []
+            for m, rs in albums.items(): rs.sort(key=lambda r: (r[4] or "9999", int(r[1])))
+            for z, (m, rs) in enumerate(sorted(albums.items(), key=lambda x: -len(x[1]))):
+                best = next((r for r in rs if r[3] and r[12]), None) or next((r for r in rs if r[12]), rs[0])
+                for c in range(0, len(rs), MP): A.append((m, rs[c:c + MP], best, s if z < MA and not c else h(f"{k}\x1f{m}\x1f{c}") % NS, len(rs), not c))
+            # one drawer can't hold 360,000 compilations by Various, nor 2,000 pressings of one album: what doesn't fit goes to other drawers, and every number knows which. Nothing is left out
+            for m, rs, best, at_s, n, first in A:
                 # a pressing that says it another way ("The Man-Machine" of "Die Mensch-Maschine") keeps its own title and artist
-                L.append([best[7], best[6], best[11], best[12], int(m) if m[0] != "r" else 0, [[int(r[1]), int(r[4] or 0), r[5], r[8], r[9].replace("\x1f", ", ")] + ([r[7] if r[7] != best[7] else 0, r[6] if r[6] != best[6] else 0] if r[7] != best[7] or r[6] != best[6] else []) for r in rs[:1500]]])
-                kept = {str(p[0]) for p in L[-1][5]}; n = len(rs); at = f"{s}.{rs[0][1]}"
-                for z in {key(r[7]) for r in rs}: ix("t" + z, f"{at}.{n}")
-                if m[0] != "r": ix("m" + m, at) # the album by its Discogs master number
+                al = [best[7], best[6], best[11], best[12], int(m) if m[0] != "r" else 0, [[int(r[1]), int(r[4] or 0), r[5], r[8], r[9].replace("\x1f", ", ")] + ([r[7] if r[7] != best[7] else 0, r[6] if r[6] != best[6] else 0] if r[7] != best[7] or r[6] != best[6] else []) for r in rs]]
+                if at_s == s and first: L.append(al)
+                else: over[at_s % NP].append((at_s, k + "\x1f", al))
+                at = f"{at_s}.{rs[0][1]}"
+                if first:
+                    for z in {key(r[7]) for r in rs}: ix("t" + z, f"{at}.{n}")
+                    if m[0] != "r": ix("m" + m, at) # the album by its Discogs master number
                 for r in rs:
-                    me = f"{s}.{r[1]}" + ("" if r[1] in kept else f"~{rs[0][1]}") # not listed: say whose album it is
+                    ids.append((int(r[1]), at_s)); me = f"{at_s}.{r[1]}"
                     for c in r[9].split("\x1f"):
                         c = ck(c)
                         if 3 <= len(c) <= 20: ix("c" + c, me)
                     for b in r[10].split(): ix("b" + b, me)
                     for z in r[13].split(): ix("a" + z, k)
                     ix("a" + k, k)
-            L.sort(key=lambda x: -len(x[5])); o[k] = L[:1200]
-        blocks[s] = gzip.compress(json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0)
+            o[k] = L
+        raw[s] = o
+    pickle.dump(raw, open(f"{d}/raw{p:02d}", "wb"))
+    for q in range(NP): pickle.dump(over[q], open(f"{d}/ov{p:02d}.{q:02d}", "wb"))
     with open(f"{d}/ix{p:02d}", "w", encoding="utf8") as f:
         for k, v in idx.items():
             vs = sorted(v.items(), key=lambda x: -(int(x[0].rsplit(".", 1)[1]) if k[0] == "t" else x[1]))[:60]
             f.write(f"{h(k) % NI}\t{k}\t{' '.join(x if k[0] != 'a' else f'{x}:{n}' for x, n in vs)}\n")
+    return p, array.array("I", [x for t in ids for x in t]).tobytes()
+def pack2(a):
+    d, p = a; raw = pickle.load(open(f"{d}/raw{p:02d}", "rb")); pos = {}
+    for q in range(NP):
+        for s, k, al in pickle.load(open(f"{d}/ov{q:02d}.{p:02d}", "rb")): raw.setdefault(s, {}).setdefault(k, []).append(al)
     with open(f"{d}/bl{p:02d}", "wb") as f:
-        pos = {}
-        for s, b in blocks.items(): pos[s] = (f.tell(), len(b)); f.write(b)
-    return p, pos, array.array("I", [x for t in ids for x in t]).tobytes()
+        for s, o in raw.items(): b = gzip.compress(json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0); pos[s] = (f.tell(), len(b)); f.write(b)
+    return p, pos
 def idx1(a):
     d, g = a; out = {}
     for l in open(f"{d}/ig{g:02d}", encoding="utf8"):
@@ -139,7 +153,7 @@ def idx1(a):
     return r
 def pack(d, out):
     with Pool() as P:
-        res = {p: (pos, ids) for p, pos, ids in P.imap_unordered(pack1, [(d, i) for i in range(NP)])}
+        got = dict(P.imap_unordered(pack1, [(d, i) for i in range(NP)])); res = {p: (pos, got[p]) for p, pos in P.imap_unordered(pack2, [(d, i) for i in range(NP)])}
         G = [open(f"{d}/ig{g:02d}", "w", encoding="utf8") for g in range(64)]
         for p in range(NP):
             for l in open(f"{d}/ix{p:02d}", encoding="utf8"): G[int(l.split("\t", 1)[0]) % 64].write(l)
