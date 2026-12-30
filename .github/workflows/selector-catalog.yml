@@ -7,6 +7,7 @@ on:
       trial: { description: "build it and leave it beside the live one, without switching the server to it", type: boolean, default: false }
       tracks: { description: "only the track list of every pressing (tracks.bin); the catalogue in use is not touched", type: boolean, default: false }
       parts: { description: "month (202612) of the vinyl-only parts left in the draft release selector-dump; Discogs refuses GitHub's download", default: "" }
+      promote: { description: "switch the server to an edition already built, such as 202612-8, or back to reuse-5; builds nothing", default: "" }
   schedule: [{ cron: "23 9 6 * *" }]
   push:
     branches: [main]
@@ -14,7 +15,19 @@ on:
 permissions: { contents: write }
 concurrency: selector-catalog
 jobs:
+  promote:
+    if: ${{ inputs.promote }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Point the server at that edition
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", N: "${{ inputs.promote }}" }
+        run: |
+          [[ "$N" =~ ^[A-Za-z0-9_-]{4,20}$ ]]; gh release view selector-catalog --json assets -q '.assets[].name' > /tmp/have
+          for k in catalog words vocab; do grep -qx "$k-$N.bin" /tmp/have; done
+          YM=${N%%-*}; if grep -qx "tracks-$YM.bin" /tmp/have; then echo "$YM" > tracks.txt; else echo none > tracks.txt; fi
+          echo "$N" > current.txt; gh release upload selector-catalog tracks.txt --clobber; gh release upload selector-catalog current.txt --clobber; cat current.txt tracks.txt
   build:
+    if: ${{ !inputs.promote }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
