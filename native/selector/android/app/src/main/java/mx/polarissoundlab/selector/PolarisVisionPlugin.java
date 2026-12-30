@@ -214,6 +214,24 @@ public class PolarisVisionPlugin extends Plugin {
         });
     }
 
+    private String shared = "";
+
+    private void takeShared(android.content.Intent i) {
+        if (i == null || !android.content.Intent.ACTION_SEND.equals(i.getAction()) || (i.getFlags() & android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        CharSequence t = i.getCharSequenceExtra(android.content.Intent.EXTRA_TEXT); if (t == null) return;
+        shared = t.length() > 3000 ? t.subSequence(0, 3000).toString() : t.toString();
+        i.setAction(android.content.Intent.ACTION_MAIN); i.removeExtra(android.content.Intent.EXTRA_TEXT); // once only
+    }
+
+    @Override
+    protected void handleOnNewIntent(android.content.Intent i) { super.handleOnNewIntent(i); takeShared(i); if (!shared.isEmpty()) notifyListeners("shared", new JSObject()); }
+
+    /** the link another app shared with this one, handed over once */
+    @PluginMethod
+    public void shared(PluginCall call) {
+        getActivity().runOnUiThread(() -> { if (shared.isEmpty()) takeShared(getActivity().getIntent()); JSObject r = new JSObject(); r.put("text", shared); shared = ""; call.resolve(r); });
+    }
+
     /** Discogs' own site over the app, with one bar of ours under it. Only the address is read: when it is a record, the button lights up */
     @PluginMethod
     public void discogs(PluginCall call) {

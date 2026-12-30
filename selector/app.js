@@ -586,7 +586,7 @@
   const dgThree = (go) => `<section class="dgx${go ? " rdy" : ""}"><b class="dgh">${t(go ? "dgxBack" : "dgxH")}</b><div class="dgs"><i>1</i><button type="button" data-a="dg">${t("dgx1")} ↗</button></div><div class="dgs"><i>2</i><span>${t("dgx2")}</span></div><div class="dgs"><i>3</i><button type="button" class="btn" data-a="paste">${t("dgx3")}</button></div><p class="dgm" role="status">${go ? "" : t("dgxKeep")}</p></section>`;
   /** o.q(): the words · o.keep(): what has to be waiting on return · o.onText(text): what was pasted. The clipboard is only read when Paste is touched */
   function dgBind(root, o) {
-    const x = $(".dgx", root); if (!x) return; let went = 0; const wb = $('[data-a="web"]', x); if (wb) wb.onclick = async () => { if (wb.disabled) return; wb.disabled = true; await webAdd(o); wb.disabled = false; };
+    const x = $(".dgx", root); if (!x) return; x._take = o.onText; let went = 0; const wb = $('[data-a="web"]', x); if (wb) wb.onclick = async () => { if (wb.disabled) return; wb.disabled = true; await webAdd(o); wb.disabled = false; };
     const ready = () => { x.classList.add("rdy"); $(".dgh", x).textContent = t("dgxBack"); $(".dgm", x).textContent = ""; };
     if (!wb) $('[data-a="dg"]', x).onclick = () => { went = Date.now(); trip.set({ q: o.q(), ...(o.keep ? o.keep() : {}) }); window.open(`https://www.discogs.com/search/?q=${encodeURIComponent(o.q())}&type=release&format_exact=Vinyl`, "_blank", "noopener"); };
     $('[data-a="paste"]', x).onclick = async (e) => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; const z = (await clip()).trim(); b.disabled = false; if (!x.isConnected) return; if (z) o.onText(z.slice(0, 3000)); else { $(".dgm", x).textContent = t("pasteNo"); if (o.empty) o.empty(); } };
@@ -602,6 +602,13 @@
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(tripBack, 350, false); }); setTimeout(tripBack, 1800);
   const linkModal = (z) => { modal(`<div class="eyebrow">${t("pasteLnk")}</div><div class="lnk"></div>`, (m) => linkCard($(".lnk", m), z)); };
+  /** a link shared from another app (Discogs, the browser, the picture search): it lands on the record you were looking for, with its photo, or on its own */
+  async function takeShared() {
+    if (!pvPlugin || !pvPlugin.shared) return; let z = ""; try { z = ((await pvPlugin.shared()) || {}).text || ""; } catch {} if (!(z = z.trim())) return;
+    const at = $("#modal").hidden ? null : $("#modal .dgx"); if (at && at._take) { at._take(z); return; }
+    const x = trip.get() || {}, r = x.rid && st.records.find((y) => y.id === x.rid); if (!$("#modal").hidden) closeModal();
+    modal(`<div class="eyebrow">${t("pasteLnk")}</div><div class="lnk"></div>`, (m) => linkCard($(".lnk", m), z, x, r || undefined));
+  }
   $("#pasteLnk").onclick = async () => { if (tripBack(true)) return; const z = (await clip()).trim(); if (z) linkModal(z); else toast(t("pasteNo")); };
   /** what a pasted link is, shown before anything is saved. `x`: your photo and code from before the trip; `rec`: the record it corrects */
   async function linkCard(el, text, x = {}, rec) {
@@ -735,6 +742,7 @@
   let pvWeb = false, buildNo = ""; const VER = ((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/v=([\d.]+)/)?.[1] || "";
   const showVer = () => $$(".ver").forEach((e) => { e.textContent = `Selector ${VER}${buildNo ? " · build " + buildNo : ""}`; }); showVer();
   const pvPlugin = nativePlugin("PolarisVision");
+  if (pvPlugin) { takeShared(); try { pvPlugin.addListener && pvPlugin.addListener("shared", takeShared); } catch {} }
   if (pvPlugin) Promise.race([pvPlugin.available(), new Promise((_, no) => setTimeout(no, 3000))]).then((r) => { pvOk = !!(r && r.text); pvCam = !!(r && r.cam); pvWeb = !!(r && r.web); if (r && r.build) buildNo = String(r.build); showVer(); }, () => { pvOk = false; }); else pvOk = false;
   const PV = () => (pvOk ? pvPlugin : null);
   /** a picture (data URL) on a canvas */
