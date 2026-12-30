@@ -34,7 +34,8 @@ jobs:
           B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); f=$(ls app/build/outputs/apk/handmade/*.apk); $B/apksigner verify --verbose "$f" | head -4; $B/aapt dump badging "$f" | grep -E "^package|application-label:|sdkVersion|share|SEND" ; mkdir -p /tmp/o; cp "$f" /tmp/o/Selector-Test.apk; sha256sum /tmp/o/Selector-Test.apk
       - name: Does Discogs answer for one release, and to a page of the app?
         continue-on-error: true
-        run: curl -s -m 20 -D - -H 'Origin: https://localhost' -A 'PolarisSelector/3.17 +https://polarissoundlab.com' https://api.discogs.com/releases/615774 | grep -iE '^HTTP|access-control|ratelimit|"title"' | cut -c1-600
+        run: |
+          curl -s -m 20 -D - -H 'Origin: https://localhost' -A 'PolarisSelector/3.17 +https://polarissoundlab.com' https://api.discogs.com/releases/615774 | grep -iE '^HTTP|access-control|ratelimit|"title"' | cut -c1-600
       - name: Publish it
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
