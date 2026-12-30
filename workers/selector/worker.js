@@ -160,6 +160,20 @@ async function search(p, t, ctx) {
   }
   return [...out.values()].sort((a, b) => b[0] - a[0]).slice(0, max).map((x) => x[1]);
 }
+// ---- the songs and format of each pressing (tracks.bin, built by catalog/tracks.py): the catalogue keeps one list per album, and a 7" with two songs isn't its 12" with four
+let trk = null;
+async function songs(id, ctx) {
+  try {
+    if (!trk || Date.now() - trk.at > 36e5) {
+      if (ctx.left < 8) return null; ctx.left--; const r = await fetch(BASE + "tracks.txt", { cf: { cacheTtl: 1800, cacheEverything: true } }), v = r.ok ? (await r.text()).trim() : ""; if (!/^\d{6}$/.test(v)) { trk = { at: Date.now(), v: "" }; return null; }
+      ctx.left -= 2; const a = await range(0, 16, `${BASE}tracks-${v}.bin`), d = new DataView(a.buffer); if (String.fromCharCode(...a.slice(0, 8)) !== "PSLTRK01") return null; trk = { at: Date.now(), v, sh: d.getUint32(8, true), nB: d.getUint32(12, true) };
+    }
+    const file = `${BASE}tracks-${trk.v}.bin`, k = id >>> trk.sh; if (!trk.v || k >= trk.nB) return null;
+    const j = await gunzip(await cached(`trk${trk.v}/${k}`, async () => { const o = new DataView((await range(16 + 8 * k, 32 + 8 * k, file)).buffer), a = o.getFloat64(0, true), b = o.getFloat64(8, true); return b > a ? range(a, b, file) : new Response(new Response("{}").body.pipeThrough(new CompressionStream("gzip"))).arrayBuffer().then((x) => new Uint8Array(x)); }, ctx));
+    if (!Object.hasOwn(j, id)) return null; const [fmt, l] = j[id].split("\x1d");
+    return { fmt: fmt.replace(/^Vinyl, /, ""), tracklist: l ? l.split("\x1f").map((x) => { const [position, title, n] = x.split("\x1e"); return { position, title, type_: "track", ...(+n ? { duration: `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` } : {}) }; }) : [] };
+  } catch { return null; }
+}
 async function release(id, t, ctx) {
   if (id > t.mx) return null; const b = await range(t.ids + id * 2, t.ids + id * 2 + 2), sh = b[0] + b[1] * 256; if (!sh) return null;
   const j = await reader(t, ctx).shard(sh - 1);
@@ -366,7 +380,7 @@ export default {
       if (u.pathname === "/f") { const q = s(u.searchParams.get("q") || "", 140); if (!q) return json({ error: "query" }, 400); const [t, w] = await Promise.all([open(ctx), openWords(ctx)]); const l = await forgiving(q, t, w, ctx); return json({ results: l, more: l.more || 0 }, 200, old); }
       if (/^\/e\/\d{1,9}$/.test(u.pathname)) { const r = await editions(+u.pathname.slice(3), await open(ctx), ctx); return r ? json({ results: r }, 200, old) : json({ error: "none" }, 404); }
       if (/^\/m\/\d{1,9}$/.test(u.pathname)) { const rd = reader(await open(ctx), ctx), r = await byIds(rd, (await rd.look("m" + +u.pathname.slice(3))).slice(0, 4)); return r.length ? json({ results: r.sort((a, b) => b.n - a.n) }, 200, old) : json({ error: "none" }, 404); }
-      if (/^\/r\/\d{1,9}$/.test(u.pathname)) { const r = await release(+u.pathname.slice(3), await open(ctx), ctx); return r ? json(r, 200, old) : json({ error: "none" }, 404); }
+      if (/^\/r\/\d{1,9}$/.test(u.pathname)) { const id = +u.pathname.slice(3), [r, own] = await Promise.all([release(id, await open(ctx), ctx), songs(id, ctx)]); if (r && own) { r.fmt = own.fmt; if (own.tracklist.length) { r.tracklist = own.tracklist; r.own = true; } } return r ? json(r, 200, own ? old : {}) : json({ error: "none" }, 404); }
     } catch (e) { console.log(String((e && e.stack) || e)); return json({ error: "net" }, 502); }
     return json({ error: "path" }, 404);
   },

@@ -544,7 +544,7 @@
   const edSure = (c) => !c.some && (c.src !== "dg" || c.n === 1 || !!c.exact || !!c.picked), edNo = (c) => (edSure(c) || c.numRead ? c.catno : "");
   /** add a found record to the crate (or open it if it's already there) */
   async function addCand(c, extra = {}, quiet = false) {
-    const have = ownOf(c); if (have) { toast(t("haveIt")); return have; }
+    const have = ownOf(c); if (have) { if (have.dgAny && c.src === "dg" && edSure(c) && !c.some) { if (!setEdition(have, c)) return null; return have; } toast(t("haveIt")); return have; } // it was there without its pressing: now it's known
     if (!canAddRecord()) return null;
     if (c.src === "mb") { const v = c.rg && !c.fmt.match(/vinyl/i) ? await within(mb(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`rgid:${c.rg} AND format:(vinyl OR "12\\" vinyl" OR "7\\" vinyl" OR "10\\" vinyl")`)}&fmt=json&limit=25`, 1).then((j) => (j.releases || []).sort((a, b) => (b.status === "Official") - (a.status === "Official") || String(a.date || "9").localeCompare(String(b.date || "9")))[0]).catch(() => null), 4000, null) : null; const e2 = c.rg ? { ...extra, rg: c.rg, dgAny: true } : extra; return addFromMB(v ? v.id : c.id, e2, quiet); }
     if (c.src === "ph" && !c.link) { const rec = { id: uid(), artist: c.artist || "", title: c.title, label: c.label || "", year: c.year || "", genre: "", cover: c.cover || "", tracks: [], added: Date.now(), ...extra }; if (!keep(rec)) return null; renderCrate(); setTimeout(findCovers, 800); return rec; }
@@ -648,7 +648,7 @@
       for (const k of ["dgAny", "dgGone", "dgGuessRelease", "mbRel", "fmt", "discs", "dgAt", "dgN", "cvAt", "cvN"]) delete r[k]; if (!r.codeSeen) delete r.barcode; if (r.cvk === "press") { r.cover = ""; delete r.cvk; }
       if (id) r.discogsId = id; r.how = c.link ? "link" : "pick"; r.dgUrl = c.link ? dgUrl(c.link) : `https://www.discogs.com/release/${id}`; if (c.asIs) { for (const k of ["year", "label", "catno", "country"]) r[k] = ""; if (c.later) r.dgPending = true; else r.dgGone = 1; } /* what described the other pressing doesn't describe this one */ else { Object.assign(r, { year: c.year || "", label: c.label || "", catno: c.catno || "", country: c.country || "" }); r.dgPending = true; }
       if (c.master) r.master = c.master; if (r.ttlTmp && !c.asIs) { r.title = c.title; r.artist = c.artist; delete r.ttlTmp; }
-      if (other) { r.title = c.title; r.artist = c.artist; if (!(r.tracks || []).some((x) => x.bpm || x.key || x.energy || x.fire)) r.tracks = []; if (isWeb(r.cover)) r.cover = ""; } else if (r.trkAlb === undefined && (r.tracks || []).length) r.trkAlb = 1;
+      if (other) { r.title = c.title; r.artist = c.artist; if (!(r.tracks || []).some((x) => x.bpm || x.key || x.energy || x.fire)) r.tracks = []; if (isWeb(r.cover)) r.cover = ""; } if ((r.tracks || []).length) r.trkAlb = r.trkOld = 1; // these are the other pressing's songs until this one's arrive
     }
     if (!save()) { const o = JSON.parse(was); for (const k of Object.keys(r)) delete r[k]; Object.assign(r, o); return false; } dgFill(); setTimeout(findCovers, 1500); renderCrate(); return true;
   }
@@ -915,7 +915,7 @@
         $('[data-a="no"]', out).onclick = () => help(q);
         if (many) $('[data-a="ed"]', out).onclick = () => { asked++; editionsOf(c, (e) => swap(e), () => answer(list, sure, ev, f, q), has); };
         $$(".srow", out).forEach((el, i) => { el.onclick = () => { const k = others[i]; answer([k, ...list.filter((x) => x !== k)], false, ev, f, q); }; });
-        if (many && want.length && !has(c)) within(pressings(c.id).catch(() => []), 5000, []).then((l) => { const e = l.filter(has); if (e.length && tk === asked && alive(n) && $('[data-a="ed"]', out)) swap(e[0], e.length === 1); }); // only if nobody chose meanwhile
+        if (many && want.length && (!has(c) || !edSure(c))) within(pressings(c.id).catch(() => []), 5000, []).then((l) => { const e = l.filter(has); if ((has(c) ? e.length === 1 : e.length) && tk === asked && alive(n) && $('[data-a="ed"]', out)) swap(e[0], e.length === 1); }); // only if nobody chose meanwhile
       };
       const rowOf = (o, i, btn) => `<div class="srow${btn ? " add" : ""}" data-n="${i}" role="button">${cov(o.thumb || o.cover)}<div><b>${esc(o.title)}</b><small>${esc([o.artist, o.year, edNo(o)].filter(Boolean).join(" · "))}</small></div>${btn ? `<button class="btn gold sm" data-n="${i}">${mineOf(o) ? "✓" : o.asIs && o.link ? t("save") : t("addIt")}</button>` : `<span class="go">›</span>`}</div>`;
       /** every pressing of the album: year, label, number, country */
@@ -1184,6 +1184,24 @@
     const capped = false; fresh.forEach((r) => { r.dgColl = true; });
     st.records.push(...fresh); if (!save()) { const no = new Set(fresh); st.records = st.records.filter((x) => !no.has(x)); renderCrate(); return { added: 0, known, capped }; } renderCrate(); dgFill(); learnCovers(); return { added: fresh.length, known, capped };
   }
+  /** our catalogue only knows the album's list: the pressing you chose is asked for by its number, one by one, at Discogs itself. No answer: the album's list stays, and says so */
+  let dgCool = 0;
+  async function pressDG(id) {
+    if (Date.now() < dgCool || !navigator.onLine) return {}; const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+    try {
+      const a = await fetch(`${DG}/releases/${id}`, { headers: { Accept: "application/vnd.discogs.v2.discogs+json" }, credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal }); if (!a.ok) { dgCool = Date.now() + 65e3; return {}; }
+      const j = await a.json(); if (j.id !== id || !(j.tracklist || []).length) return {};
+      const fmt = (j.formats || []).map((f) => [(+f.qty > 1 ? f.qty + "× " : "") + (f.name === "Vinyl" && (f.descriptions || []).length ? "" : f.name), ...(f.descriptions || [])].filter((x) => x.trim()).join(", ").replace("× , ", "× ")).join(" + ").slice(0, 120);
+      return { own: true, tracklist: j.tracklist, fmt, identifiers: j.identifiers || [] };
+    } catch { dgCool = Date.now() + 20e3; return {}; } finally { clearTimeout(tm); }
+  }
+  /** the songs of the right pressing take the place of the other's. What you measured comes along with the song of the same name, and what has no place here is kept aside in case you change back */
+  function newSongs(r, list) {
+    const old = r.tracks || [], pool = [...old, ...(r.trkPrev || [])], used = new Set(), nm = (x) => RD.squash(x.title || ""), at = new Map();
+    r.tracks = list.map((n, k) => { const i = pool.findIndex((x, z) => !used.has(z) && nm(x) && nm(x) === nm(n)); if (i < 0) return n; used.add(i); if (i < old.length) at.set(i, k); const o = { ...pool[i], pos: n.pos, title: n.title }; if (n.len) o.len = n.len; else delete o.len; return o; });
+    const left = pool.filter((x, i) => !used.has(i) && (x.bpm || x.key || x.energy || x.fire)).slice(0, 40); if (left.length) r.trkPrev = left; else delete r.trkPrev;
+    for (const s of st.log || []) for (const x of s.tracks || []) if (x.rid === r.id && x.ti >= 0 && x.ti < old.length) x.ti = at.has(x.ti) ? at.get(x.ti) : -1; // your logged mixes keep pointing at their song
+  }
   let dgRunning = false, dgTm = 0;
   /** the details come in behind. They only fill what is empty; a failure is written down and tried again later, never forgotten */
   async function dgFill() {
@@ -1196,9 +1214,11 @@
         const id0 = r.discogsId;
         try {
           if (!navigator.onLine) throw new Error("net");
-          const j = await dgGet(`${DG}/releases/${id0}`), tracks = []; if (r.discogsId !== id0 || !st.records.includes(r)) continue; // the pressing changed while we asked: this answer is of another record
+          let j = await dgGet(`${DG}/releases/${id0}`); const tracks = []; if (r.how && !r.dgAny && j.n > 1 && !j.own && r.discogsId === id0) j = { ...j, ...(await pressDG(id0)) }; if (r.discogsId !== id0 || !st.records.includes(r)) continue; // the pressing changed while we asked: this answer is of another record
           (j.tracklist || []).forEach((tr) => { const one = (z) => tracks.push({ pos: z.position || "", title: z.title, bpm: 0, key: "", energy: 0, ...(secsOf(z.duration) ? { len: secsOf(z.duration) } : {}) }); if (tr.type_ === "index" && tr.sub_tracks) tr.sub_tracks.forEach(one); else if (tr.type_ !== "heading") one(tr); });
-          if (!(r.tracks || []).length) { r.tracks = tracks; if (r.dgAny || j.n > 1) r.trkAlb = 1; else delete r.trkAlb; } if (j.master_id) r.master ||= j.master_id;
+          const own = !!j.own || !(j.n > 1), theirs = !(r.tracks || []).length; // the songs of this very pressing, or the album's
+          if (j.fmt && !r.dgAny) r.fmt = j.fmt;
+          if (tracks.length && (theirs || !r.dgAny && r.trkAlb && own || r.trkOld && !r.dgAny)) { newSongs(r, tracks); if (r.dgAny || !own) r.trkAlb = 1; else delete r.trkAlb; } delete r.trkOld; if (j.master_id) r.master ||= j.master_id;
           if (r.ttlTmp) { r.title = j.title || r.title; r.artist ||= (j.artists || []).map((a) => dgName(a.anv || a.name)).join(", "); delete r.ttlTmp; }
           if (!r.dgAny) { const o = pressOf(j); r.catno ||= o.catno || ""; r.country ||= o.country || ""; r.year ||= j.year ? String(j.year) : ""; r.label ||= dgName(((j.labels || [])[0] || {}).name); const bc = (j.identifiers || []).find((x) => x.type === "Barcode"); if (bc && !r.barcode) r.barcode = bc.value.replace(/\D/g, ""); }
           if (!r.genre && j.styles) r.genre = j.styles.slice(0, 2).join(", ");
@@ -1217,7 +1237,7 @@
   }
   const secsOf = (x) => { const p = String(x || "").split(":").map(Number); return p.length > 1 && p.every((n) => n >= 0) ? p.reduce((a, b) => a * 60 + b, 0) : 0; };
   /** records that once lost their pending mark to a failure get it back */
-  const refill = () => { let n = 0; for (const r of st.records) if (r.discogsId && !r.demo && !r.dgPending && !r.dgGone && !(r.tracks || []).length) { r.dgPending = true; n++; } if (n) save(); dgFill(); };
+  const refill = () => { let n = 0; for (const r of st.records) if (r.discogsId && !r.demo && !r.dgPending && !r.dgGone && (!(r.tracks || []).length || r.trkAlb && !r.dgAny && (r.trkAsk || 0) < Date.now() - 2 * DAY && (r.trkAsk = Date.now()))) { r.dgPending = true; n++; } if (n) save(); dgFill(); };
   addEventListener("online", () => { for (const r of st.records) delete r.dgAt; dgFill(); findCovers(); });
   function csvRows(text) {
     const h1 = text.slice(0, text.search(/[\r\n]|$/)), sep = [",", ";", "\t"].sort((a, b) => h1.split(b).length - h1.split(a).length)[0]; // Excel in Spanish writes ";"
