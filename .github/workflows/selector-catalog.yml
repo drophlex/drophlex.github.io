@@ -6,6 +6,7 @@ on:
       limit_gb: { description: "read only the first N GB of the dump (0 = all)", default: "0" }
       trial: { description: "build it and leave it beside the live one, without switching the server to it", type: boolean, default: false }
       tracks: { description: "only the track list of every pressing (tracks.bin); the catalogue in use is not touched", type: boolean, default: false }
+      parts: { description: "month (202612) of the vinyl-only parts left in the draft release selector-dump; Discogs refuses GitHub's download", default: "" }
   schedule: [{ cron: "23 9 6 * *" }]
   push:
     branches: [main]
@@ -25,8 +26,16 @@ jobs:
           mkdir -p /tmp/o; N="reuse-${{ github.run_number }}"; echo "N=$N" >> $GITHUB_ENV; cd /tmp/o
           curl -sSL --retry 5 -o catalog-$N.bin https://github.com/${{ github.repository }}/releases/download/selector-catalog/catalog.bin
           time python3 $GITHUB_WORKSPACE/workers/selector/catalog/words.py catalog-$N.bin words-$N.bin; echo "$N" > current.txt; ls -la
+      - name: Take the parts from the draft release
+        if: ${{ !inputs.reuse && inputs.parts }}
+        env: { GH_TOKEN: "${{ github.token }}", YM: "${{ inputs.parts }}" }
+        run: |
+          mkdir -p /tmp/p; echo "YM=$YM" >> $GITHUB_ENV; sums=$GITHUB_WORKSPACE/workers/selector/catalog/vinilos-$YM.sha256
+          gh api "repos/${{ github.repository }}/releases?per_page=100" --paginate -q '.[]|select(.name=="selector-dump")|.assets[]|"\(.id) \(.name)"' | sort -k2 > /tmp/list; cat /tmp/list
+          while read id n; do case "$n" in vinilos-*.gz) curl -sSL --fail --retry 5 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" "https://api.github.com/repos/${{ github.repository }}/releases/assets/$id" -o "/tmp/p/$n";; esac; done < /tmp/list
+          cd /tmp/p; sha256sum -c "$sums"; for f in $(awk '{print $2}' "$sums"); do cat $f >> /tmp/r.gz; rm $f; done; ls -la /tmp/r.gz
       - name: Find the newest dump (CC0, published monthly by Discogs)
-        if: ${{ !inputs.reuse }}
+        if: ${{ !inputs.reuse && !inputs.parts }}
         run: |
           for b in 0 1 2 3; do ym=$(date -u -d "$(date -u +%Y-%m-01) -$b month" +%Y%m); f="data/${ym:0:4}/discogs_${ym}01_releases.xml.gz"
             for u in "https://discogs-data-dumps.s3-us-west-2.amazonaws.com/$f" "https://data.discogs.com/?download=$(echo $f | sed 's#/#%2F#g')"; do
@@ -37,13 +46,15 @@ jobs:
       - name: Track list and format of every pressing
         if: ${{ !inputs.reuse }}
         run: |
-          set -o pipefail; mkdir -p /tmp/o; df -h / | tail -1; curl -sSL --retry 5 "$URL" -o /tmp/r.gz; ls -la /tmp/r.gz
+          set -o pipefail; mkdir -p /tmp/o; df -h / | tail -1; [ -f /tmp/r.gz ] || curl -sSL --retry 5 "$URL" -o /tmp/r.gz; ls -la /tmp/r.gz
           time (gzip -dc /tmp/r.gz | python3 workers/selector/catalog/tracks.py /tmp/trk /tmp/o/tracks-$YM.bin); rm -rf /tmp/trk; ls -la /tmp/o; echo "$YM" > /tmp/o/tracks.txt
       - name: Publish the track lists
-        if: ${{ !inputs.reuse && !inputs.trial }}
+        if: ${{ !inputs.reuse }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release upload selector-catalog /tmp/o/tracks-$YM.bin --clobber; gh release upload selector-catalog /tmp/o/tracks.txt --clobber
+          gh release upload selector-catalog /tmp/o/tracks-$YM.bin --clobber
+          if [ "${{ inputs.trial }}" = true ]; then echo "trial: tracks.txt stays as it was"; exit 0; fi
+          gh release upload selector-catalog /tmp/o/tracks.txt --clobber
       - name: Read it
         if: ${{ !inputs.reuse && !inputs.tracks }}
         run: |
