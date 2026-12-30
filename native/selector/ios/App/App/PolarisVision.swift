@@ -61,7 +61,7 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
             #if targetEnvironment(simulator)
             cam = SimCamera.picture != nil
             #endif
-            call.resolve(["text": true, "codes": true, "engine": "apple-vision", "cam": cam, "print": true, "web": true,
+            call.resolve(["text": true, "codes": true, "engine": "apple-vision", "cam": cam, "print": true, "web": true, "lens": true,
                           "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""])
         }
     }
@@ -74,7 +74,7 @@ public class PolarisVisionPlugin: CAPPlugin, CAPBridgedPlugin {
             guard let host = self.bridge?.viewController, host.presentedViewController == nil else { call.reject("busy"); return }
             var c = URLComponents(string: "https://www.discogs.com/search/")!
             c.queryItems = [URLQueryItem(name: "q", value: call.getString("q") ?? ""), URLQueryItem(name: "type", value: "release"), URLQueryItem(name: "format_exact", value: "Vinyl")]
-            let page = PolarisWeb(c.url!, words: call.getObject("words") as? [String: String] ?? [:]) { link in call.resolve(["link": link ?? ""]) }
+            let page = PolarisWeb(c.url!, image: call.getString("image"), words: call.getObject("words") as? [String: String] ?? [:]) { link in call.resolve(["link": link ?? ""]) }
             page.modalPresentationStyle = .fullScreen; host.present(page, animated: true)
         }
     }
@@ -661,11 +661,11 @@ extension StickerPrinter: UIPrintInteractionControllerDelegate {
 /// Discogs' own site, whole and untouched, with one bar of ours under it. The only thing read is the address: when it is a record, the button lights up.
 /// Nothing is taken from the page, no word is typed for the person, and whatever Discogs asks (cookies, a check, a sign-in) is between them and Discogs.
 final class PolarisWeb: UIViewController, WKNavigationDelegate, WKUIDelegate {
-    private let start: URL, words: [String: String], web: WKWebView, add = UIButton(type: .system), note = UILabel(), name = UILabel()
+    private let start: URL, image: String?, words: [String: String], web: WKWebView, add = UIButton(type: .system), note = UILabel(), name = UILabel()
     private var done: ((String?) -> Void)?, eyes: [NSKeyValueObservation] = [], failed = false
 
-    init(_ url: URL, words: [String: String], done: @escaping (String?) -> Void) {
-        start = url; self.words = words; self.done = done; web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration()); super.init(nibName: nil, bundle: nil)
+    init(_ url: URL, image: String? = nil, words: [String: String], done: @escaping (String?) -> Void) {
+        start = url; self.image = (image ?? "").isEmpty ? nil : image; self.words = words; self.done = done; web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration()); super.init(nibName: nil, bundle: nil)
     }
     required init?(coder: NSCoder) { fatalError() }
     private func w(_ k: String) -> String { words[k] ?? k }
@@ -690,7 +690,7 @@ final class PolarisWeb: UIViewController, WKNavigationDelegate, WKUIDelegate {
             b.accessibilityLabel = say; b.addTarget(self, action: act, for: .touchUpInside); b.widthAnchor.constraint(equalToConstant: 48).isActive = true; b.heightAnchor.constraint(equalToConstant: 48).isActive = true; return b
         }
         let close = small("xmark", w("close"), #selector(shut)), again = small("arrow.clockwise", w("reload"), #selector(reload))
-        name.text = "discogs.com"; name.lineBreakMode = .byTruncatingMiddle; name.font = .systemFont(ofSize: 15, weight: .semibold); name.textColor = ink; name.textAlignment = .center
+        name.text = image == nil ? "discogs.com" : "google.com"; name.lineBreakMode = .byTruncatingMiddle; name.font = .systemFont(ofSize: 15, weight: .semibold); name.textColor = ink; name.textAlignment = .center
         let old = small("chevron.left", w("back"), #selector(prev))
         let top = UIStackView(arrangedSubviews: [close, old, name, again]); top.alignment = .center
         note.font = .preferredFont(forTextStyle: .subheadline); note.adjustsFontForContentSizeCategory = true; note.textColor = ink; note.numberOfLines = 0; note.textAlignment = .center
@@ -704,7 +704,19 @@ final class PolarisWeb: UIViewController, WKNavigationDelegate, WKUIDelegate {
             foot.topAnchor.constraint(equalTo: web.bottomAnchor), foot.leadingAnchor.constraint(equalTo: g.leadingAnchor), foot.trailingAnchor.constraint(equalTo: g.trailingAnchor), foot.bottomAnchor.constraint(equalTo: g.bottomAnchor)])
         web.navigationDelegate = self; web.uiDelegate = self; web.allowsBackForwardNavigationGestures = true
         eyes = [web.observe(\.url) { [weak self] _, _ in DispatchQueue.main.async { self?.look() } }]
-        look(); web.load(URLRequest(url: start))
+        look(); begin()
+    }
+    /// the search on Discogs or, with a photo, Google's own picture search: the page sends the photo the person chose, the way a browser's "search this image" does
+    private func begin() {
+        guard let i = image else { web.load(URLRequest(url: start)); return }
+        web.loadHTMLString(Self.picture(i), baseURL: nil)
+    }
+    static func picture(_ b64: String) -> String {
+        let clean = b64.filter { $0.isASCII && ($0.isLetter || $0.isNumber || "+/=".contains($0)) }, lang = Locale.current.languageCode == "es" ? "es" : "en"
+        return """
+        <!doctype html><meta name="viewport" content="width=device-width"><form id="f" method="post" enctype="multipart/form-data" action="https://lens.google.com/v3/upload?ep=ccm&s=&st=\(Int(Date().timeIntervalSince1970 * 1000))&hl=\(lang)"><input id="i" type="file" name="encoded_image" hidden></form>
+        <script>const s=atob("\(clean)"),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);const t=new DataTransfer();t.items.add(new File([u],"record.jpg",{type:"image/jpeg"}));document.getElementById("i").files=t.files;document.getElementById("f").submit()</script>
+        """
     }
     private func look() {
         let r = Self.record(web.url), on = r?.0 == "release"
@@ -718,11 +730,14 @@ final class PolarisWeb: UIViewController, WKNavigationDelegate, WKUIDelegate {
     @objc private func take() { if let r = Self.record(web.url), r.0 == "release" { UINotificationFeedbackGenerator().notificationOccurred(.success); end(r.1) } }
     @objc private func shut() { end(nil) }
     @objc private func prev() { if web.canGoBack { web.goBack() } }
-    @objc private func reload() { failed = false; look(); if web.url == nil { web.load(URLRequest(url: start)) } else { web.reload() } }
+    @objc private func reload() { failed = false; look(); if web.url?.host == nil { begin() } else { web.reload() } }
     func webView(_ v: WKWebView, didCommit n: WKNavigation!) { failed = false; look() }
     func webView(_ v: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { if (e as NSError).code != NSURLErrorCancelled && (e as NSError).code != 102 { failed = true; look() } }
     func webViewWebContentProcessDidTerminate(_ v: WKWebView) { v.reload() }
-    func webView(_ v: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) { let k = a.request.url?.scheme?.lowercased() ?? ""; decisionHandler(["https", "http", "about", "blob", "data"].contains(k) ? .allow : .cancel) }
+    func webView(_ v: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        // a touched link to another site opens here, never in that site's own app: there the button would be lost
+        if a.navigationType == .linkActivated, a.targetFrame?.isMainFrame == true, a.request.httpMethod == "GET", let h = a.request.url?.host, h != v.url?.host, a.request.url?.scheme == "https" { decisionHandler(.cancel); v.load(a.request); return }
+        let k = a.request.url?.scheme?.lowercased() ?? ""; decisionHandler(["https", "http", "about", "blob", "data"].contains(k) ? .allow : .cancel) }
     /// a link that wants another window opens in this one
     func webView(_ v: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? { if a.targetFrame == nil { v.load(a.request) }; return nil }
 }

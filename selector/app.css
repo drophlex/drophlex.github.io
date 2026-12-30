@@ -647,3 +647,4 @@ nav button.on{color:#b5330c!important}nav button.on svg{color:var(--act)}:root[d
 .mbox{border-top:5px solid var(--act)}
 .has .hero .sec:before{display:block}#v-booth .btn.gold,#v-booth .btn.gold:hover{background:var(--act);border-color:var(--act);color:#1b0d06}
 body:has(#v-booth.on) nav button.on{color:#ff7a50!important}
+.lens{margin:16px 0 10px}.lens p{margin:8px 0 0;font:450 14.5px/1.4 var(--sans);color:var(--ink)}.lens+.dgx.one .btn.act{background:var(--card);border-color:var(--ink);color:var(--ink)}

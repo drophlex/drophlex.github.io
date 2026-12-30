@@ -65,7 +65,7 @@ public class PolarisVisionPlugin extends Plugin {
         r.put("engine", "mlkit");
         r.put("live", false);
         r.put("print", true);
-        r.put("web", true);
+        r.put("web", true); r.put("lens", true);
         try { r.put("build", String.valueOf(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0)))); } catch (Exception e) { r.put("build", ""); }
         call.resolve(r);
     }
@@ -236,8 +236,8 @@ public class PolarisVisionPlugin extends Plugin {
     @PluginMethod
     public void discogs(PluginCall call) {
         final JSObject words = call.getObject("words", new JSObject());
-        final String q = call.getString("q", "");
-        getActivity().runOnUiThread(() -> new PolarisWeb(getActivity(), q, words, (link) -> { JSObject r = new JSObject(); r.put("link", link == null ? "" : link); call.resolve(r); }).show());
+        final String q = call.getString("q", ""), image = call.getString("image", "");
+        getActivity().runOnUiThread(() -> new PolarisWeb(getActivity(), q, image, words, (link) -> { JSObject r = new JSObject(); r.put("link", link == null ? "" : link); call.resolve(r); }).show());
     }
 
     /** your photos, one small file each */

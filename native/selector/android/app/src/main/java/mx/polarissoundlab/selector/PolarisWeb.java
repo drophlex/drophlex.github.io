@@ -37,7 +37,7 @@ class PolarisWeb extends Dialog {
 
     private final Done done;
     private final JSObject words;
-    private final String start;
+    private final String start, image;
     private final Activity act;
     private WebView web;
     private Button add;
@@ -45,9 +45,9 @@ class PolarisWeb extends Dialog {
     private String link;
     private boolean told, failed;
 
-    PolarisWeb(Activity a, String q, JSObject words, Done done) {
+    PolarisWeb(Activity a, String q, String image, JSObject words, Done done) {
         super(a, android.R.style.Theme_Material_Light_NoActionBar);
-        act = a; this.words = words; this.done = done;
+        act = a; this.image = image == null ? "" : image.replaceAll("[^A-Za-z0-9+/=]", ""); this.words = words; this.done = done;
         start = new Uri.Builder().scheme("https").authority("www.discogs.com").path("/search/").appendQueryParameter("q", q).appendQueryParameter("type", "release").appendQueryParameter("format_exact", "Vinyl").build().toString();
     }
 
@@ -76,8 +76,8 @@ class PolarisWeb extends Dialog {
         super.onCreate(s); requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(act); box.setOrientation(LinearLayout.VERTICAL); box.setBackgroundColor(0xFFF2EFE6);
         LinearLayout top = new LinearLayout(act); top.setGravity(Gravity.CENTER_VERTICAL);
-        name = new TextView(act); name.setText("discogs.com"); name.setTypeface(Typeface.DEFAULT_BOLD); name.setTextSize(15); name.setTextColor(0xFF1C1C1E); name.setGravity(Gravity.CENTER);
-        top.addView(small("\u2715", w("close"), this::cancel)); top.addView(small("\u2039", w("back"), () -> { if (web.canGoBack()) web.goBack(); })); top.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1)); top.addView(small("\u21bb", w("reload"), () -> { failed = false; if (web.getUrl() == null) web.loadUrl(start); else web.reload(); }));
+        name = new TextView(act); name.setText(image.isEmpty() ? "discogs.com" : "google.com"); name.setTypeface(Typeface.DEFAULT_BOLD); name.setTextSize(15); name.setTextColor(0xFF1C1C1E); name.setGravity(Gravity.CENTER);
+        top.addView(small("\u2715", w("close"), this::cancel)); top.addView(small("\u2039", w("back"), () -> { if (web.canGoBack()) web.goBack(); })); top.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1)); top.addView(small("\u21bb", w("reload"), () -> { failed = false; String u = web.getUrl(); if (u == null || !u.startsWith("http")) open(); else web.reload(); }));
         web = new WebView(act); WebSettings st = web.getSettings(); st.setJavaScriptEnabled(true); st.setDomStorageEnabled(true); st.setSupportMultipleWindows(true); st.setAllowFileAccess(false); st.setAllowContentAccess(false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { String k = String.valueOf(r.getUrl().getScheme()); return !(k.equals("https") || k.equals("http")); }
@@ -97,7 +97,14 @@ class PolarisWeb extends Dialog {
         setContentView(box, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ViewCompat.setOnApplyWindowInsetsListener(box, (v, i) -> { Insets b = i.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime()); v.setPadding(b.left, b.top, b.right, b.bottom); return WindowInsetsCompat.CONSUMED; });
         setOnDismissListener((d) -> { web.stopLoading(); web.destroy(); if (!told) done.with(null); });
-        look(null); web.loadUrl(start);
+        look(null); open();
+    }
+
+    /** the search on Discogs or, with a photo, Google's own picture search: the page sends the photo the person chose, the way a browser's "search this image" does */
+    private void open() {
+        if (image.isEmpty()) { web.loadUrl(start); return; }
+        String lang = java.util.Locale.getDefault().getLanguage().equals("es") ? "es" : "en";
+        web.loadDataWithBaseURL(null, "<!doctype html><meta name=viewport content='width=device-width'><form id=f method=post enctype='multipart/form-data' action='https://lens.google.com/v3/upload?ep=ccm&s=&st=" + System.currentTimeMillis() + "&hl=" + lang + "'><input id=i type=file name=encoded_image hidden></form><script>const s=atob('" + image + "'),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);const t=new DataTransfer();t.items.add(new File([u],'record.jpg',{type:'image/jpeg'}));document.getElementById('i').files=t.files;document.getElementById('f').submit()</script>", "text/html", "utf-8", null);
     }
 
     private void look(String url) {
